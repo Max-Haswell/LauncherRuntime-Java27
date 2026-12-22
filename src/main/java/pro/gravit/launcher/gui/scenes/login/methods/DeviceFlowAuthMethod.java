@@ -6,7 +6,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
-import javafx.scene.web.WebView;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pro.gravit.launcher.core.api.method.details.AuthDeviceFlowDetails;
@@ -16,7 +15,6 @@ import pro.gravit.launcher.gui.core.impl.FxOverlay;
 import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.scenes.login.AuthFlow;
 import pro.gravit.launcher.gui.scenes.login.LoginScene;
-import pro.gravit.utils.helper.JVMHelper;
 
 import java.awt.*;
 import java.net.URI;
@@ -63,14 +61,16 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
     @Override
     public CompletableFuture<AuthFlow.LoginAndPasswordResult> auth(AuthDeviceFlowDetails details) {
         overlay.future = new CompletableFuture<>();
-        details.dataSupplier().get().thenAccept((data) -> {
-            accessor.runInFxThread(() -> {
-                overlay.follow(details.url(), data.deviceCode(), data.userCode(), (r) -> {
-                    overlay.future.complete(new AuthFlow.LoginAndPasswordResult(null, new AuthDeviceCodePassword(r)));
-                });
-            });
+        CompletableFuture<AuthFlow.LoginAndPasswordResult> result = overlay.future;
+        details.dataSupplier().get().whenComplete((data, error) -> {
+            if (error != null) {
+                result.completeExceptionally(error);
+                return;
+            }
+            accessor.runInFxThread(() -> overlay.follow(details.url(), data.deviceCode(), data.userCode(), code ->
+                    result.complete(new AuthFlow.LoginAndPasswordResult(null, new AuthDeviceCodePassword(code)))));
         });
-        return overlay.future;
+        return result;
     }
 
     @Override
@@ -95,7 +95,6 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
     }
 
     public static class DeviceFlowAuthOverlay extends FxOverlay {
-        private WebView webView;
         private Button submitBtn;
         private Label codeLabel;
         private LoginScene.LoginSceneAccessor accessor;
@@ -132,7 +131,8 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
 
         public void follow(String url, String deviceCode, String userCode, Consumer<String> redirectCallback) {
             logger.info("Open external browser with URL {}", url);
-            codeLabel.setText("Code: " + userCode);
+            codeLabel.setText("Code: " + userCode + " — " + url);
+            codeLabel.setOnMouseClicked(evt -> application.openURL(url));
             codeLabel.setOnMouseClicked(evt -> {
                 try {
                     Clipboard clipboard = Clipboard.getSystemClipboard();
@@ -146,7 +146,7 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
             });
             // try to open immediately
             try {
-                if (JVMHelper.OS_TYPE == JVMHelper.OS.MUSTDIE && Desktop.isDesktopSupported()) Desktop.getDesktop().browse(new URI(url));
+                if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(new URI(url));
             } catch (Exception ex) {
                 accessor.errorHandle(ex);
             }
@@ -154,10 +154,6 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
             submitBtn.setOnAction((e) -> {
                 if (redirectCallback != null) redirectCallback.accept(deviceCode);
             });
-        }
-
-        public WebView getWebView() {
-            return webView;
         }
 
         @Override

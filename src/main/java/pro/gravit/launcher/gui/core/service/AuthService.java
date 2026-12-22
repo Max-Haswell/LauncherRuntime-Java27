@@ -50,7 +50,8 @@ public class AuthService {
     }
 
     public boolean isFeatureAvailable(String name) {
-        return authAvailability.getFeatures() != null && authAvailability.getFeatures().contains(name);
+        return authAvailability != null && authAvailability.getFeatures() != null
+                && authAvailability.getFeatures().contains(name);
     }
 
     public String getUsername() {

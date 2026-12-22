@@ -24,6 +24,27 @@ CheckBox,
 ComboBox {
     -fx-cursor: hand;
 }
+
+/* Modern glass surfaces and consistent keyboard focus */
+.button {
+    -fx-background-radius: 12px;
+    -fx-padding: 10px 18px;
+    -fx-font-weight: bold;
+}
+.button:focused, .text-field:focused, .combo-box:focused {
+    -fx-border-color: -fx-green;
+    -fx-border-width: 1.5px;
+    -fx-border-radius: 12px;
+}
+.text-field, .password-field, .combo-box {
+    -fx-background-radius: 12px;
+}
+
+Button,
+CheckBox,
+ComboBox {
+    -fx-cursor: hand;
+}
 .root {
     -fx-background-color: transparent;
     /* Подключение Font Family Шрифтов */

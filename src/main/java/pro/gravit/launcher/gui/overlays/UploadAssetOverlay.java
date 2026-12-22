@@ -72,16 +72,18 @@ public class UploadAssetOverlay extends CenterOverlay {
                     TextureUploadExtension.class);
             textureUploadExtension.uploadTexture(name, skinBytes, options == null ? null : new TextureUploadFeatureAPI.UploadSettings(options.modelSlim())).thenAccept((texture) -> {
                 URI skinUrl = URI.create(texture.getUrl());
-                if("SKIN".equals(name)) {
-                    application.skinManager.addOrReplaceSkin(application.authService.getUsername(), skinUrl);
-                    for(var scene : application.gui.getComponents()) {
-                        if(scene.isInit() && scene instanceof SceneSupportUserBlock supportUserBlock) {
-                            supportUserBlock.getUserBlock().resetAvatar();
+                contextHelper.runInFxThread(() -> {
+                    if ("SKIN".equals(name)) {
+                        application.skinManager.addOrReplaceSkin(application.authService.getUsername(), skinUrl);
+                        for (var scene : application.gui.getComponents()) {
+                            if (scene.isInit() && scene instanceof SceneSupportUserBlock supportUserBlock) {
+                                supportUserBlock.getUserBlock().resetAvatar();
+                            }
                         }
                     }
-                }
-                contextHelper.runInFxThread(() -> {
-                    application.messageManager.createNotification(application.getTranslation("runtime.overlay.uploadasset.success.header"), application.getTranslation("runtime.overlay.uploadasset.success.description"));
+                    application.messageManager.createNotification(
+                            application.getTranslation("runtime.overlay.uploadasset.success.header"),
+                            application.getTranslation("runtime.overlay.uploadasset.success.description"));
                     hide(0, null);
                 });
             }).handle(this::errorHandle);

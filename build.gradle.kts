@@ -4,8 +4,8 @@ plugins {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.toVersion(27)
+    targetCompatibility = JavaVersion.toVersion(27)
 }
 
 tasks.jar {
@@ -20,7 +20,7 @@ tasks.jar {
 }
 
 javafx {
-    version = "22"
+    version = "27"
     modules("javafx.fxml", "javafx.controls", "javafx.web")
 }
 

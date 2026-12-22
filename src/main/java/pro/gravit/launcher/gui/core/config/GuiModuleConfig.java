@@ -28,7 +28,7 @@ public class GuiModuleConfig {
     public static Object getDefault() {
         GuiModuleConfig config = new GuiModuleConfig();
         config.createAccountURL = "https://gravitlauncher.com/createAccount.php";
-        config.forgotPassURL = "https://gravitlauncher.com/fogotPass.php";
+        config.forgotPassURL = "https://gravitlauncher.com/forgotPass.php";
         config.lazy = false;
         config.disableOfflineMode = false;
         config.autoAuth = false;

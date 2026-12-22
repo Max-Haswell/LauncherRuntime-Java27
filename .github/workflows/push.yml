@@ -1,66 +1,66 @@
-name: push
+name: Build and publish release
+
 on:
   push:
-#  create:
-#    tags:
-#      - v*
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sequential-release-publisher
+  cancel-in-progress: false
+
 jobs:
-  launcher:
-    name: LauncherRuntime
+  build-release:
+    name: Build and publish the next version
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           submodules: recursive
+          fetch-depth: 0
 
-      - name: Cache Gradle
-        uses: actions/cache@v4
+      - name: Set up JDK 27
+        uses: actions/setup-java@v4
         with:
-          path: ~/.gradle/caches
-          key: gravit-${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle') }}-launcher-runtime
+          distribution: temurin
+          java-version: '27'
+          cache: gradle
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v1
-        with:
-          java-version: 21
+      - name: Build
+        run: ./gradlew --no-daemon clean build
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Build with Gradle
-        run: ./gradlew  build
-
-      - name: Create artifacts
+      - name: Package runtime and module
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p artifacts
-          cd runtime
-          zip -r -9 ../artifacts/runtime.zip *
-          cd ../build/libs
-          cp *.jar ../../artifacts
+          (cd runtime && zip -r -9 ../artifacts/runtime.zip .)
+          cp build/libs/*.jar artifacts/
 
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: LauncherRuntime
-          path: artifacts
-
-      - name: Get version value, set to env
-        if: startsWith(github.event.ref, 'refs/tags')
-        run: echo "LAUNCHER_VERSION=$(echo ${{ github.event.ref }} | awk -F\/ '{print $3}')" >> $GITHUB_ENV
-
-      - name: Create release
-        id: create_release
-        uses: softprops/action-gh-release@v1
-        if: startsWith(github.event.ref, 'refs/tags')
+      - name: Determine next sequential release version
+        id: version
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        #       Список настроек тута: https://github.com/softprops/action-gh-release#-customizing
-        #       Можно сделать пуш описания релиза из файла
-        with:
-          name: GravitLauncher Runtime ${{ env.LAUNCHER_VERSION }}
-          draft: false
-          prerelease: false
-          files: |
-            ./artifacts/runtime.zip
-            ./artifacts/*.jar
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '[.[].tagName | select(test("^v[0-9]+$")) | ltrimstr("v") | tonumber] | max // 0')
+          next=$((latest + 1))
+          echo "tag=v${next}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${next}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$RELEASE_TAG" artifacts/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "LauncherRuntime $RELEASE_TAG" \
+            --generate-notes

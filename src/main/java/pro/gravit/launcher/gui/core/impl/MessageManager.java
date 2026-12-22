@@ -20,7 +20,8 @@ public class MessageManager {
     }
 
     public void createNotification(String head, String message) {
-        createNotification(head, message, application.getCurrentScene() != null);
+        createNotification(head, message,
+                application.getMainStage() != null && application.getCurrentScene() != null);
     }
 
     public void initDialogInScene(FxScene scene, AbstractDialog dialog) {

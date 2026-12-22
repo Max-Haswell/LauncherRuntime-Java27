@@ -21,7 +21,6 @@ import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.core.impl.FxOverlay;
 import pro.gravit.launcher.gui.scenes.login.AuthFlow;
 import pro.gravit.launcher.gui.scenes.login.LoginScene;
-import pro.gravit.utils.helper.JVMHelper;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -153,12 +152,13 @@ public class WebAuthMethod extends AbstractAuthMethod<AuthWebDetails> {
                     });
                 }
             } else {
-                codeLabel.setText("");
+                codeLabel.setText(url);
                 codeLabel.setUserData(null);
             }
+            codeLabel.setOnMouseClicked(evt -> application.openURL(url));
             // try to open immediately
             try {
-                if (JVMHelper.OS_TYPE == JVMHelper.OS.MUSTDIE && Desktop.isDesktopSupported()) Desktop.getDesktop().browse(new URI(url));
+                if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(new URI(url));
             } catch (Exception ex) {
                 accessor.errorHandle(ex);
             }

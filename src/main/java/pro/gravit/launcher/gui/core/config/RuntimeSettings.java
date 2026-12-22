@@ -36,9 +36,16 @@ public class RuntimeSettings extends UserSettings {
         runtimeSettings.updatesDir = DirBridge.defaultUpdatesDir;
         runtimeSettings.locale = config.locale == null
                 ? LAUNCHER_LOCALE.RUSSIAN
-                : LAUNCHER_LOCALE.valueOf(config.locale);
+                : parseLocale(config.locale);
         runtimeSettings.theme = null;
         return runtimeSettings;
+    }
+
+    private static LAUNCHER_LOCALE parseLocale(String value) {
+        for (LAUNCHER_LOCALE locale : LAUNCHER_LOCALE.values()) {
+            if (locale.name.equalsIgnoreCase(value) || locale.name().equalsIgnoreCase(value)) return locale;
+        }
+        return LAUNCHER_LOCALE.RUSSIAN;
     }
 
     public void apply() {

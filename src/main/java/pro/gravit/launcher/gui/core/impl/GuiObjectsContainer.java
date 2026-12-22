@@ -86,6 +86,7 @@ public class GuiObjectsContainer {
             components.clear();
             application.getMainStage().resetStyles();
             init();
+            background.init();
             application.getMainStage().pushBackground(background);
             for (FxComponent s : components.values()) {
                 if (sceneName.equals(s.getName())) {

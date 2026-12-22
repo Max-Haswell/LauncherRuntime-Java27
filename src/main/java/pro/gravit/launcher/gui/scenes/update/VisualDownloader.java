@@ -1,6 +1,5 @@
 package pro.gravit.launcher.gui.scenes.update;
 
-import javafx.beans.property.DoubleProperty;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import pro.gravit.launcher.core.backend.LauncherBackendAPI;
@@ -71,24 +70,28 @@ public class VisualDownloader extends LauncherBackendAPI.DownloadCallback {
 
 
     private void updateProgress(long newValue) {
-        DoubleProperty property = progressBar.progressProperty();
-        property.set((double) newValue / (double) totalSize.get());
+        long total = totalSize.get();
+        double progress = total <= 0 ? 0.0 : Math.min(1.0, (double) newValue / total);
         long lastTime = lastUpdateTime.get();
         long currentTime = System.currentTimeMillis();
         if (currentTime - lastTime >= 130) {
             double bytesSpeed = (double) (newValue - lastDownloaded.get()) / (double) (currentTime - lastTime) * 1000.0;
             String speedFormat = "%.1f".formatted(bytesSpeed * 8 / (1000.0 * 1000.0));
             ContextHelper.runInFxThreadStatic(() -> {
+                progressBar.progressProperty().set(progress);
                 volume.setText("%.1f/%.1f MB".formatted((double) newValue / (1024.0 * 1024.0),
                                                            (double) totalSize.get() / (1024.0 * 1024.0)));
                 speed.setText(speedFormat);
             });
             lastUpdateTime.set(currentTime);
             lastDownloaded.set(newValue);
+        } else {
+            ContextHelper.runInFxThreadStatic(() -> progressBar.progressProperty().set(progress));
         }
     }
 
     public void cancel() {
-        cancelCallback.run();
+        Runnable cancel = cancelCallback;
+        if (cancel != null) cancel.run();
     }
 }

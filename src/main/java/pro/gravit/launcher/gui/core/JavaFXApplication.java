@@ -83,7 +83,7 @@ public class JavaFXApplication extends Application {
     }
 
     public FxScene getCurrentScene() {
-        return (FxScene) mainStage.getVisualComponent();
+        return mainStage == null ? null : (FxScene) mainStage.getVisualComponent();
     }
 
     public PrimaryStage getMainStage() {
@@ -137,6 +137,7 @@ public class JavaFXApplication extends Application {
                 logger.error("", e);
             }
             Platform.exit();
+            return;
         }
         /*if (offlineService.isOfflineMode()) {
             if (!offlineService.isAvailableOfflineMode() && !debugMode) {
@@ -262,7 +263,12 @@ public class JavaFXApplication extends Application {
 
     public boolean openURL(String url) {
         try {
-            getHostServices().showDocument(url);
+            java.net.URI uri = java.net.URI.create(url);
+            String scheme = uri.getScheme();
+            if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
+                throw new IllegalArgumentException("Only http/https URLs are allowed");
+            }
+            getHostServices().showDocument(uri.toASCIIString());
             return true;
         } catch (Throwable e) {
             logger.error("", e);

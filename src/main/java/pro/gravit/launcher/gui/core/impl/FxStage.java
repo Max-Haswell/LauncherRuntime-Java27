@@ -97,12 +97,11 @@ public abstract class FxStage {
         long startNanos = System.nanoTime();
         String oldSceneName = this.visualComponent == null ? "null" : this.visualComponent.getName();
         if (visualComponent == null) {
-            if(!stackPane.getChildren().isEmpty()) {
+            if (!stackPane.getChildren().isEmpty() && scenePosition.get() < stackPane.getChildren().size()) {
                 stackPane.getChildren().set(scenePosition.get(), new Pane());
             }
+            this.visualComponent = null;
             return;
-        } else if(addToFlow) {
-            sceneFlow.add(visualComponent.getName());
         }
         visualComponent.currentStage = this;
         long initStartedAt = System.nanoTime();
@@ -130,6 +129,9 @@ public abstract class FxStage {
         visualComponent.postInit();
         long postInitFinishedAt = System.nanoTime();
         this.visualComponent = visualComponent;
+        if (addToFlow) {
+            sceneFlow.add(visualComponent.getName());
+        }
         logger.info("Scene set oldScene={} newScene={} addToFlow={} initMs={} resetMs={} mountMs={} postInitMs={} totalMs={} thread={}",
                 oldSceneName, visualComponent.getName(), addToFlow,
                 formatMs(initFinishedAt - initStartedAt),
@@ -149,17 +151,24 @@ public abstract class FxStage {
         if(sceneFlow.size() <= 1) {
             return null;
         }
-        FxComponent component;
-        do {
-            String name = sceneFlow.get(sceneFlow.size() - 2);
-            component = application.gui.getByName(name);
-            if(component == null) {
+        while (sceneFlow.size() > 1) {
+            sceneFlow.remove(sceneFlow.size() - 1);
+            String name = sceneFlow.get(sceneFlow.size() - 1);
+            FxComponent component = application.gui.getByName(name);
+            if (component == null) {
+                continue;
+            }
+            if (component.isDisableReturnBack()) {
+                if (sceneFlow.size() > 1) {
+                    sceneFlow.remove(sceneFlow.size() - 1);
+                    continue;
+                }
                 return null;
             }
-            sceneFlow.remove(sceneFlow.get(sceneFlow.size() - 1));
-        } while(component.isDisableReturnBack());
-        setScene(component, false);
-        return component;
+            setScene(component, false);
+            return component;
+        }
+        return null;
     }
 
     public void push(Node node) {
@@ -247,9 +256,10 @@ public abstract class FxStage {
     }
 
     public void enable() {
-        var value = disableCounter.decrementAndGet();
+        int value = disableCounter.updateAndGet(current -> Math.max(0, current - 1));
         logger.debug("Enable scene: stack_num: {} | blur: {} | counter: {}", stackPane.getChildren().size(), disablePane == null ? "null" : "not null", value);
-        if (value != 0) return;
+        if (value != 0 || disablePane == null || stackPane.getChildren().isEmpty()
+                || scenePosition.get() >= stackPane.getChildren().size()) return;
         Pane layout = (Pane) stackPane.getChildren().get(scenePosition.get());
         layout.setEffect(null);
         disablePane.setVisible(false);

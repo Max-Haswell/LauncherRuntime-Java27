@@ -28,23 +28,26 @@ public abstract class FxOverlay extends FxComponent {
         if(!Platform.isFxApplicationThread()) {
             throw new RuntimeException("hide() called from non FX application thread");
         }
-        if (useCounter.decrementAndGet() != 0) {
-            contextHelper.runInFxThread(() -> {
-                if (onFinished != null) {
-                    onFinished.handle(null);
-                }
-            });
+        int remaining = useCounter.updateAndGet(current -> Math.max(0, current - 1));
+        if (remaining != 0) {
+            if (onFinished != null) onFinished.handle(null);
+            return;
+        }
+        if (currentStage == null || !currentStage.contains(getFxmlRoot())) {
+            if (onFinished != null) onFinished.handle(null);
             return;
         }
         if (!isInit()) throw new IllegalStateException("Using method hide before init");
-        fadeTransition.set(JavaFxUtils.fade(getFxmlRoot(), delay, 1.0, 0.0, (f) -> {
-            if (onFinished != null) {
-                onFinished.handle(f);
+        FadeTransition transition = JavaFxUtils.fade(getFxmlRoot(), delay, 1.0, 0.0, (f) -> {
+            try {
+                if (onFinished != null) onFinished.handle(f);
+            } finally {
+                currentStage.pull(getFxmlRoot());
+                currentStage.enable();
+                fadeTransition.set(null);
             }
-            currentStage.pull(getFxmlRoot());
-            currentStage.enable();
-            fadeTransition.set(null);
-        }));
+        });
+        fadeTransition.set(transition);
     }
 
     protected abstract void doInit();
@@ -55,6 +58,7 @@ public abstract class FxOverlay extends FxComponent {
         if(!Platform.isFxApplicationThread()) {
             throw new RuntimeException("show() called from non FX application thread");
         }
+        this.currentStage = stage;
         if (!isInit()) {
             init();
         }
@@ -67,9 +71,9 @@ public abstract class FxOverlay extends FxComponent {
             return;
         }
         if (fadeTransition.get() != null) {
-            currentStage.disable();
-            fadeTransition.get().jumpTo(Duration.ZERO);
-            fadeTransition.get().stop();
+            FadeTransition closing = fadeTransition.getAndSet(null);
+            closing.stop();
+            getFxmlRoot().setOpacity(1.0);
             contextHelper.runInFxThread(() -> {
                 if (onFinished != null) {
                     onFinished.handle(null);
@@ -79,7 +83,6 @@ public abstract class FxOverlay extends FxComponent {
             return;
         }
         Node root = getFxmlRoot();
-        this.currentStage = stage;
         currentStage.enableMouseDrag(layout);
         currentStage.push(root);
         currentStage.disable();
