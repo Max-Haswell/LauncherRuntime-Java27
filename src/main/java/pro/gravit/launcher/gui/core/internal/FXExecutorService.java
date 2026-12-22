@@ -85,7 +85,11 @@ public class FXExecutorService implements ExecutorService {
     @Override
     public <T> T invokeAny(Collection<? extends Callable<T>> collection)
             throws InterruptedException, java.util.concurrent.ExecutionException {
-        return invokeAny(collection, Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+        try {
+            return invokeAny(collection, Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+        } catch (java.util.concurrent.TimeoutException impossible) {
+            throw new java.util.concurrent.ExecutionException(impossible);
+        }
     }
 
     @Override
