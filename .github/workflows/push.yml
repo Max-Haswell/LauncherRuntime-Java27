@@ -32,7 +32,18 @@ jobs:
           cache: gradle
 
       - name: Build
-        run: ./gradlew --no-daemon clean build
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon clean build 2>&1 | tee build.log
+
+      - name: Surface build diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f build.log ]]; then
+            tail -n 120 build.log | while IFS= read -r line; do echo "::error::$line"; done
+          fi
 
       - name: Package runtime and module
         shell: bash
