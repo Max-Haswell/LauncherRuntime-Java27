@@ -7,57 +7,35 @@
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Text?>
 
 <AnchorPane id="layout" fx:id="loginPane" prefHeight="560.0" prefWidth="930.0" styleClass="background" stylesheets="@login.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
-
-    <!-- Вертикальная полоса -->
-    <AnchorPane id="loginLeftPane" prefWidth="380.0" styleClass="vline" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="0.0">
-        <VBox alignment="CENTER" layoutX="35.0" layoutY="366.0" spacing="20.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-            <children>
-            <FlowPane alignment="CENTER" maxHeight="-Infinity" minHeight="-Infinity" orientation="VERTICAL" prefHeight="320.0">
-               <children>
-                    <ImageView id="logo" fitHeight="144.0" fitWidth="144.0" pickOnBounds="true" preserveRatio="true" smooth="false">
-                        <image>
-                            <Image url="@../../favicon.png" />
-                        </image>
-                    </ImageView>
-               </children>
-            </FlowPane>
-                <VBox spacing="10.0">
-                    <children>
-                        <!-- Чекбоксы -->
-                        <CheckBox id="autoenter" prefHeight="30.0" prefWidth="276.0" text="%runtime.scenes.login.autoenter" wrapText="true">
-                            <padding>
-                                <Insets left="5.0" />
-                            </padding>
-                        </CheckBox>
-                    </children>
-                    <padding>
-                        <Insets left="20.0" />
-                    </padding>
-                </VBox>
-                <ComboBox id="authList" maxWidth="1.7976931348623157E308" minHeight="60.0" />
-            </children>
-        </VBox>
+    <AnchorPane id="loginLeftPane" prefWidth="170.0" styleClass="vline" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="0.0">
+        <ImageView id="logo" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true" smooth="false" AnchorPane.leftAnchor="28.0" AnchorPane.topAnchor="30.0">
+            <image>
+                <Image url="@../../favicon.png" />
+            </image>
+        </ImageView>
     </AnchorPane>
     <AnchorPane id="header" prefHeight="70.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <HBox id="controls" spacing="10.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="20.0">
+            <fx:include source="../../components/buttons/languageToggle.fxml" />
             <fx:include source="../../components/buttons/settings.fxml" />
             <fx:include source="../../components/buttons/minimize.fxml" />
             <fx:include source="../../components/buttons/exit.fxml" />
         </HBox>
     </AnchorPane>
-    <VBox id="loginCard" alignment="CENTER" fillWidth="true" spacing="18.0" AnchorPane.bottomAnchor="52.0" AnchorPane.leftAnchor="410.0" AnchorPane.rightAnchor="52.0" AnchorPane.topAnchor="112.0">
+    <VBox id="loginCard" alignment="CENTER" fillWidth="true" spacing="10.0" AnchorPane.bottomAnchor="34.0" AnchorPane.leftAnchor="205.0" AnchorPane.rightAnchor="205.0" AnchorPane.topAnchor="94.0">
         <children>
             <Text styleClass="login-title" text="%runtime.scenes.login.welcomeTitle" />
             <StackPane id="content" />
+            <HBox id="authOptions" alignment="CENTER" spacing="22.0">
+                <CheckBox id="savePassword" mnemonicParsing="false" text="%runtime.scenes.login.savePassword" />
+                <CheckBox id="autoenter" mnemonicParsing="false" text="%runtime.scenes.login.autoenter" />
+            </HBox>
             <Button id="authButton" defaultButton="true" maxWidth="420.0" prefHeight="58.0" prefWidth="420.0" styleClass="unactiveButton" text="%runtime.scenes.login.goAuth" />
             <VBox id="loginLinks" alignment="CENTER" spacing="8.0">
                 <HBox alignment="CENTER">
@@ -68,6 +46,10 @@
                     <Text id="createAccount" text="%runtime.scenes.login.createAccount" />
                 </HBox>
             </VBox>
+            <ComboBox id="authList" maxWidth="1.7976931348623157E308" minHeight="44.0" />
         </children>
+        <padding>
+            <Insets top="16.0" right="30.0" bottom="16.0" left="30.0" />
+        </padding>
     </VBox>
 </AnchorPane>

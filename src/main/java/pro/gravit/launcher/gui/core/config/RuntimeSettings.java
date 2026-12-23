@@ -28,7 +28,7 @@ public class RuntimeSettings extends UserSettings {
     @LauncherNetworkAPI
     public List<ClientProfile> profiles;
     @LauncherNetworkAPI
-    public GlobalSettings globalSettings = GlobalSettings.makeGlobalSettings(new GuiModuleConfig());
+    public GlobalSettings globalSettings = new GlobalSettings();
 
     public static RuntimeSettings getDefault(GuiModuleConfig config) {
         RuntimeSettings runtimeSettings = new RuntimeSettings();
@@ -81,13 +81,13 @@ public class RuntimeSettings extends UserSettings {
 
     public static class GlobalSettings {
         @LauncherNetworkAPI
-        public boolean prismVSync = true;
+        public boolean prismVSync = false;
         @LauncherNetworkAPI
-        public boolean debugAllClients = true;
+        public boolean debugAllClients = false;
 
         public static GlobalSettings makeGlobalSettings(GuiModuleConfig config) {
             GlobalSettings settings = new GlobalSettings();
-            settings.debugAllClients = !config.disableDebugByDefault;
+            settings.debugAllClients = false;
             return settings;
         }
     }

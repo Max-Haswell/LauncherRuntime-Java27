@@ -19,6 +19,7 @@
         <Label id="headingDialog" maxWidth="400.0" prefHeight="32.0" text="%runtime.scenes.console.headingConsole" AnchorPane.leftAnchor="29.0" AnchorPane.topAnchor="34.0" />
         <!-- Кнопки управления -->
         <HBox id="controls" spacing="10.0" AnchorPane.rightAnchor="29.0" AnchorPane.topAnchor="34.0">
+            <fx:include source="../../components/buttons/languageToggle.fxml" />
             <fx:include source="../../components/buttons/minimize.fxml" />
             <fx:include source="../../components/buttons/exit.fxml" />
         </HBox>

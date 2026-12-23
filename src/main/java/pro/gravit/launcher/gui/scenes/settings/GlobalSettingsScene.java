@@ -8,7 +8,6 @@ import javafx.stage.DirectoryChooser;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.core.config.RuntimeSettings;
 import pro.gravit.launcher.gui.helper.LookupHelper;
-import pro.gravit.launcher.gui.scenes.settings.components.LanguageSelector;
 import pro.gravit.launcher.gui.scenes.settings.components.ThemeSelector;
 import pro.gravit.launcher.gui.stage.ConsoleStage;
 import pro.gravit.launcher.runtime.client.DirBridge;
@@ -24,7 +23,6 @@ public class GlobalSettingsScene extends BaseSettingsScene {
             LoggerFactory.getLogger(GlobalSettingsScene.class);
 
     private ThemeSelector themeSelector;
-    private LanguageSelector languageSelector;
     public GlobalSettingsScene(JavaFXApplication application) {
         super("scenes/settings/globalsettings.fxml", application);
     }
@@ -38,7 +36,6 @@ public class GlobalSettingsScene extends BaseSettingsScene {
     protected void doInit() {
         super.doInit();
         themeSelector = new ThemeSelector(application, componentList);
-        languageSelector = new LanguageSelector(application, componentList);
         LookupHelper.<ButtonBase>lookup(header, "#controls", "#console").setOnAction((e) -> {
             try {
                 if (application.gui.consoleStage == null) application.gui.consoleStage = new ConsoleStage(application);

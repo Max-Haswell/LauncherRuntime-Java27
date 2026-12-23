@@ -1,149 +1,100 @@
-/* Login screen: clear contrast over the scenic background. */
+/* Readable account screen over the voxel background. */
 .vline {
-    -fx-background-color: rgba(7, 13, 22, 0.72);
-    -fx-border-color: transparent rgba(255, 255, 255, 0.15) transparent transparent;
+    -fx-background-color: rgba(7, 13, 22, 0.74);
+    -fx-border-color: transparent rgba(255, 255, 255, 0.16) transparent transparent;
     -fx-border-width: 0 1px 0 0;
 }
+#loginLeftPane { -fx-padding: 20px; }
+#logo { -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 12, 0.2, 0, 3); }
 
-#loginLeftPane {
-    -fx-padding: 28px;
+#loginCard {
+    -fx-background-color: rgba(8, 15, 25, 0.7);
+    -fx-background-radius: 22px;
+    -fx-border-color: rgba(255, 255, 255, 0.24);
+    -fx-border-radius: 22px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 28, 0.2, 0, 8);
 }
-
-#logo {
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 22, 0.2, 0, 6);
-}
-
-#autoenter {
-    -fx-font-size: 13px;
+.login-title {
+    -fx-fill: #FFFFFF;
+    -fx-font-size: 25px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F5F7FA;
-    -fx-background-color: transparent;
-    -fx-background-image: none;
-    -fx-padding: 7px 4px;
+}
+#content { -fx-background-color: transparent; }
+
+/* Credentials fields supplied by the selected authentication method. */
+#login, #password, #totp, PasswordField, TextField {
+    -fx-background-color: rgba(255, 255, 255, 0.13);
+    -fx-background-radius: 11px;
+    -fx-border-color: rgba(255, 255, 255, 0.32);
+    -fx-border-radius: 11px;
+    -fx-border-width: 1px;
+    -fx-font-size: 14px;
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: rgba(255, 255, 255, 0.82);
+    -fx-font-weight: normal;
+    -fx-cursor: text;
+}
+#login:focused, #password:focused, #totp:focused, PasswordField:focused, TextField:focused {
+    -fx-background-color: rgba(255, 255, 255, 0.19);
+    -fx-border-color: -fx-green;
+    -fx-border-width: 1.5px;
+}
+#login, #password, #totp { -fx-padding: 0 12px 0 42px; }
+#login {
+    -fx-background-image: url('../../images/icons/user-light.png');
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: 13px center;
+}
+PasswordField, #password, #totp {
+    -fx-background-image: url('../../images/icons/lock-light.png');
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: 13px center;
 }
 
-#autoenter .box {
-    -fx-background-color: rgba(255, 255, 255, 0.12);
-    -fx-border-color: rgba(255, 255, 255, 0.68);
+#authOptions {
+    -fx-padding: 2px 0;
+}
+#savePassword, #autoenter {
+    -fx-font-size: 12px;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: transparent;
+    -fx-padding: 6px 3px;
+}
+#savePassword .box, #autoenter .box {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-border-color: rgba(255, 255, 255, 0.72);
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
     -fx-pref-width: 16px;
     -fx-pref-height: 16px;
 }
-
-#autoenter:selected .box {
+#savePassword:selected .box, #autoenter:selected .box {
     -fx-background-color: -fx-green;
     -fx-border-color: -fx-green;
 }
-
-#autoenter:selected .mark {
-    -fx-background-color: #10251D;
-}
+#savePassword:selected .mark, #autoenter:selected .mark { -fx-background-color: #10251D; }
 
 #authList {
     -fx-background-color: rgba(255, 255, 255, 0.12);
     -fx-background-radius: 10px;
-    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-color: rgba(255, 255, 255, 0.26);
     -fx-border-radius: 10px;
     -fx-text-fill: #FFFFFF;
 }
-
-#loginCard {
-    -fx-background-color: rgba(8, 15, 25, 0.64);
-    -fx-background-radius: 20px;
-    -fx-border-color: rgba(255, 255, 255, 0.2);
-    -fx-border-radius: 20px;
-    -fx-border-width: 1px;
-    -fx-padding: 30px 34px;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.38), 28, 0.18, 0, 8);
-}
-
-.login-title {
-    -fx-fill: #FFFFFF;
-    -fx-font-size: 26px;
-    -fx-font-weight: bold;
-}
-
-#content {
-    -fx-background-color: transparent;
-}
-
-/* Credentials fields are supplied by the selected auth method. */
-#login, #password, #totp, PasswordField, TextField {
-    -fx-background-color: rgba(255, 255, 255, 0.12);
-    -fx-background-radius: 11px;
-    -fx-border-color: rgba(255, 255, 255, 0.24);
-    -fx-border-radius: 11px;
-    -fx-border-width: 1px;
-    -fx-font-size: 14px;
-    -fx-text-fill: #FFFFFF;
-    -fx-prompt-text-fill: rgba(255, 255, 255, 0.72);
-    -fx-font-weight: normal;
-    -fx-cursor: text;
-}
-
-#login:focused, #password:focused, #totp:focused, PasswordField:focused, TextField:focused {
-    -fx-background-color: rgba(255, 255, 255, 0.17);
-    -fx-border-color: -fx-green;
-    -fx-border-width: 1.5px;
-}
-
-#1st, #2st, #3st, #4st, #5st, #6st {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0 5px 0 5px;
-    -fx-padding: 0;
-    -fx-hgap: 0;
-    -fx-vgap: 0;
-    -fx-background-radius: 0;
-}
-
-#login, #password, #totp {
-    -fx-padding: 0 12px 0 40px;
-}
-
-#login {
-    -fx-background-image: url('../../images/icons/user.png');
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: 13px center;
-}
-
-PasswordField, #password, #totp {
-    -fx-background-image: url('../../images/icons/lock.png');
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: 13px center;
-}
-
-#loginLinks {
-    -fx-padding: 4px 0 0 0;
-}
-
+#authList .list-cell, #authList .label { -fx-text-fill: #FFFFFF; }
+#loginLinks { -fx-padding: 1px 0 0 0; }
 #forgotPass, #createAccount {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-underline: true;
     -fx-cursor: hand;
 }
-
-#forgotPass {
-    -fx-fill: #F1F4F8;
-}
-
-#forgotPass:hover {
-    -fx-fill: #FFFFFF;
-}
-
-#createAccount {
-    -fx-fill: #70E5AE;
-}
-
-#createAccount:hover {
-    -fx-fill: #A1F3CD;
-}
-
-.textLogin {
-    -fx-fill: rgba(255, 255, 255, 0.82);
-    -fx-font-size: 12px;
-}
+#forgotPass { -fx-fill: #FFFFFF; }
+#forgotPass:hover { -fx-fill: #D7F9E9; }
+#createAccount { -fx-fill: #70E5AE; }
+#createAccount:hover { -fx-fill: #A1F3CD; }
+.textLogin { -fx-fill: rgba(255, 255, 255, 0.88); -fx-font-size: 12px; }
 
 #authButton {
     -fx-background-radius: 12px;
@@ -153,47 +104,22 @@ PasswordField, #password, #totp {
     -fx-text-fill: #10251D;
     -fx-cursor: hand;
 }
+#authButton.activeButton { -fx-background-color: -fx-green; }
+#authButton.activeButton:hover { -fx-background-color: -fx-green-hover; }
+#authButton.unactiveButton { -fx-background-color: rgba(255, 255, 255, 0.88); }
+#authButton.unactiveButton:hover { -fx-background-color: #FFFFFF; }
+#authButton.errorButton { -fx-background-color: -fx-red; -fx-text-fill: #FFFFFF; }
 
-#authButton.activeButton {
-    -fx-background-color: -fx-green;
-}
-
-#authButton.activeButton:hover {
-    -fx-background-color: -fx-green-hover;
-}
-
-#authButton.unactiveButton {
-    -fx-background-color: rgba(255, 255, 255, 0.82);
-}
-
-#authButton.unactiveButton:hover {
-    -fx-background-color: #FFFFFF;
-}
-
-#authButton.errorButton {
-    -fx-background-color: -fx-red;
-    -fx-text-fill: #FFFFFF;
-}
-
-#header #controls {
-    -fx-alignment: center;
-    -fx-spacing: 10px;
-}
-
+#header #controls { -fx-alignment: center; -fx-spacing: 8px; }
 #header .icon-button {
-    -fx-background-color: rgba(8, 15, 25, 0.46);
+    -fx-background-color: rgba(8, 15, 25, 0.64);
     -fx-background-radius: 9px;
-    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-color: rgba(255, 255, 255, 0.48);
     -fx-border-radius: 9px;
-    -fx-padding: 5px;
+    -fx-padding: 6px 9px;
 }
-
-#header .icon-button:hover {
-    -fx-background-color: rgba(255, 255, 255, 0.18);
-    -fx-opacity: 1;
-}
-
-#header .icon-button-color, #header .header-button {
-    -fx-fill: #FFFFFF;
-    -fx-stroke: #FFFFFF;
-}
+#header .icon-button:hover { -fx-background-color: rgba(255, 255, 255, 0.2); -fx-opacity: 1; }
+#header .icon-button-color, #header .header-button { -fx-fill: #FFFFFF; -fx-stroke: #FFFFFF; }
+#header .settings-button { -fx-text-fill: #FFFFFF; }
+#header .locale-button { -fx-text-fill: #FFFFFF; }
+#header .locale-button.locale-active { -fx-text-fill: #10251D; }

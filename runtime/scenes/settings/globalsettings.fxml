@@ -18,6 +18,7 @@
         <fx:include source="../../components/buttons/back.fxml" AnchorPane.leftAnchor="28.0" AnchorPane.topAnchor="34.0" />
         <Label maxWidth="400.0" prefHeight="32.0" styleClass="scene-header" text="%runtime.scenes.settings.header" AnchorPane.leftAnchor="80.0" AnchorPane.topAnchor="34.0" />
         <HBox id="controls" spacing="10.0" AnchorPane.rightAnchor="29.0" AnchorPane.topAnchor="34.0">
+            <fx:include source="../../components/buttons/languageToggle.fxml" />
             <fx:include source="../../components/buttons/console.fxml" />
             <fx:include source="../../components/buttons/minimize.fxml" />
             <fx:include source="../../components/buttons/exit.fxml" />
@@ -58,27 +59,6 @@
                                  </tooltip>
                               </ComboBox>
                               <Label maxHeight="1.7976931348623157E308" styleClass="settings-label" text="%runtime.scenes.settings.themeDesc" wrapText="true" />
-                           </children>
-                           <opaqueInsets>
-                              <Insets />
-                           </opaqueInsets>
-                           <VBox.margin>
-                              <Insets top="10.0" />
-                           </VBox.margin>
-                        </HBox>
-                     </children>
-                  </VBox>
-                  <VBox>
-                     <children>
-                        <Label styleClass="settings-header" text="%runtime.scenes.settings.header.language" />
-                        <HBox prefHeight="40.0" spacing="10.0">
-                           <children>
-                              <ComboBox id="languageCombo" maxHeight="1.7976931348623157E308" minWidth="296.0">
-                                 <tooltip>
-                                    <Tooltip anchorLocation="WINDOW_BOTTOM_LEFT" text="Empty Tooltip" />
-                                 </tooltip>
-                              </ComboBox>
-                              <Label maxHeight="1.7976931348623157E308" styleClass="settings-label" text="%runtime.scenes.settings.languageDesc" wrapText="true" />
                            </children>
                            <opaqueInsets>
                               <Insets />

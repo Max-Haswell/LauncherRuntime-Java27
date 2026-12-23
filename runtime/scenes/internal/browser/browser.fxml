@@ -13,6 +13,7 @@
         <Label id="headingDialog" maxWidth="280.0" prefHeight="32.0" text="BROWSER" AnchorPane.leftAnchor="74.0" AnchorPane.topAnchor="34.0" />
         <fx:include source="../../../components/buttons/back.fxml" AnchorPane.leftAnchor="28.0" AnchorPane.topAnchor="34.0" />
         <HBox id="controls" spacing="10.0" AnchorPane.rightAnchor="29.0" AnchorPane.topAnchor="34.0">
+            <fx:include source="../../../components/buttons/languageToggle.fxml" />
             <fx:include source="../../../components/buttons/minimize.fxml" />
             <fx:include source="../../../components/buttons/exit.fxml" />
         </HBox>

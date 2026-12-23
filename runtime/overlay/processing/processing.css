@@ -1,9 +1,37 @@
+#statusCard {
+    -fx-background-color: rgba(7, 14, 24, 0.78);
+    -fx-background-radius: 22px;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-radius: 22px;
+    -fx-padding: 30px 42px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.44), 28, 0.2, 0, 8);
+}
+
 #header-text {
-    -fx-font-weight: 800;
-    -fx-font-size: 18px;
-    -fx-text-fill: -fx-colors-text;
+    -fx-font-weight: bold;
+    -fx-font-size: 22px;
+    -fx-text-fill: #FFFFFF;
 }
 
 #description {
-    -fx-text-fill: -fx-colors-text;
+    -fx-text-fill: rgba(255, 255, 255, 0.9);
+    -fx-font-size: 14px;
+}
+
+#description.error {
+    -fx-text-fill: #FF8A8A;
+}
+
+#loadingSpinner {
+    -fx-progress-color: #48D792;
+}
+
+#header .icon-button {
+    -fx-background-color: rgba(7, 14, 24, 0.62);
+    -fx-background-radius: 9px;
+    -fx-border-color: rgba(255, 255, 255, 0.4);
+    -fx-border-radius: 9px;
+}
+#header .icon-button-color {
+    -fx-fill: #FFFFFF;
 }

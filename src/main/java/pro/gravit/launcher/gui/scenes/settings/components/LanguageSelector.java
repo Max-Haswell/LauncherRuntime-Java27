@@ -8,13 +8,6 @@ import javafx.util.StringConverter;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.core.config.RuntimeSettings;
 import pro.gravit.launcher.gui.helper.LookupHelper;
-import pro.gravit.launcher.runtime.client.DirBridge;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.Objects;
 
 public class LanguageSelector {
@@ -40,26 +33,11 @@ public class LanguageSelector {
             if (locale == null) return;
             if(locale == application.runtimeSettings.locale) return;
             try {
-                application.updateLocaleResources(locale.name);
-                application.runtimeSettings.locale = locale;
-                application.gui.reload();
-                writePrestarterLocale(locale);
+                application.changeLanguage(locale);
             } catch (Exception ex) {
                 logger.error("", ex);
             }
         });
-    }
-
-    private void writePrestarterLocale(RuntimeSettings.LAUNCHER_LOCALE locale) {
-        Path languageFile = DirBridge.dir.resolve("language.txt");
-        try {
-            Files.createDirectories(languageFile.getParent());
-            Files.writeString(languageFile, locale.name, StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
-            logger.info("Saved launcher language '{}' to {}", locale.name, languageFile);
-        } catch (IOException | SecurityException e) {
-            logger.warn("Could not write launcher language to {}", languageFile, e);
-        }
     }
 
     private class ThemeConverter extends StringConverter<RuntimeSettings.LAUNCHER_LOCALE> {

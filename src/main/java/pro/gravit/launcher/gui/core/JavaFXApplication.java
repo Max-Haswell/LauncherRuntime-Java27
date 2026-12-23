@@ -193,6 +193,28 @@ public class JavaFXApplication extends Application {
         }
     }
 
+    public void changeLanguage(RuntimeSettings.LAUNCHER_LOCALE locale) throws Exception {
+        if (locale == null || locale == runtimeSettings.locale) return;
+        updateLocaleResources(locale.name);
+        runtimeSettings.locale = locale;
+        gui.reload();
+        writePrestarterLocale(locale);
+    }
+
+    private void writePrestarterLocale(RuntimeSettings.LAUNCHER_LOCALE locale) {
+        Path languageFile = DirBridge.dir.resolve("language.txt");
+        try {
+            Files.createDirectories(languageFile.getParent());
+            Files.writeString(languageFile, locale.name, StandardCharsets.UTF_8,
+                    java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.TRUNCATE_EXISTING,
+                    java.nio.file.StandardOpenOption.WRITE);
+            logger.info("Saved launcher language '{}' to {}", locale.name, languageFile);
+        } catch (IOException | SecurityException e) {
+            logger.warn("Could not write launcher language to {}", languageFile, e);
+        }
+    }
+
     public void updateLocaleResources(String locale) throws IOException {
         try (InputStream input = getResource("runtime_%s.properties".formatted(locale))) {
             resources = new PropertyResourceBundle(input);

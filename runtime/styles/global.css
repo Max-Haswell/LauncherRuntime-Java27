@@ -322,3 +322,64 @@ Separator:vertical .line {
     -fx-border-color: transparent;
     -fx-background-insets: 2;
 }
+/* Compact global locale switch, text-labelled header actions */
+.language-toggle {
+    -fx-background-color: rgba(8, 15, 25, 0.46);
+    -fx-background-radius: 9px;
+    -fx-border-color: rgba(255, 255, 255, 0.30);
+    -fx-border-radius: 9px;
+    -fx-padding: 2px;
+}
+.locale-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 7px;
+    -fx-padding: 6px 8px;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+}
+.locale-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.15);
+}
+.locale-button.locale-active {
+    -fx-background-color: -fx-green;
+    -fx-text-fill: #10251D;
+}
+.settings-button, .logout-button {
+    -fx-background-radius: 9px;
+    -fx-border-color: rgba(255, 255, 255, 0.30);
+    -fx-border-radius: 9px;
+    -fx-padding: 6px 10px;
+    -fx-spacing: 7px;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-text-fill: -fx-colors-text;
+}
+.settings-button:hover, .logout-button:hover {
+    -fx-background-color: -fx-glass-hover;
+    -fx-opacity: 1;
+}
+.logout-button {
+    -fx-background-color: rgba(12, 20, 30, 0.52);
+    -fx-text-fill: #FFFFFF;
+}
+.settings-button .icon-button-color, .logout-button .icon-button-color {
+    -fx-fill: -fx-colors-text;
+}
+
+#header .icon-button {
+    -fx-background-color: rgba(8, 15, 25, 0.54);
+    -fx-background-radius: 9px;
+    -fx-border-color: rgba(255, 255, 255, 0.44);
+    -fx-border-radius: 9px;
+    -fx-padding: 6px;
+}
+#header .icon-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+    -fx-opacity: 1;
+}
+#header .icon-button-color, #header .header-button {
+    -fx-fill: #FFFFFF;
+    -fx-stroke: #FFFFFF;
+}
+#header .settings-button { -fx-text-fill: #FFFFFF; }
