@@ -42,7 +42,8 @@ jobs:
         shell: bash
         run: |
           if [[ -f build.log ]]; then
-            tail -n 120 build.log | while IFS= read -r line; do echo "::error::$line"; done
+            echo '### Gradle failure details' >> "$GITHUB_STEP_SUMMARY"
+            grep -n -A 3 -B 2 -E 'error:|What went wrong|Execution failed|BUILD FAILED' build.log | head -n 80 | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do echo "::error::$line"; done
           fi
 
       - name: Package runtime and module
