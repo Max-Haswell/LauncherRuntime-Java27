@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.scene.control.Alert;
+import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import pro.gravit.launcher.base.Launcher;
@@ -37,6 +39,8 @@ import pro.gravit.utils.helper.IOHelper;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -120,6 +124,7 @@ public class JavaFXApplication extends Application {
 
     @Override
     public void start(Stage stage) {
+        Thread.currentThread().setUncaughtExceptionHandler(this::showUncaughtUiError);
         debugMode = LauncherBackendAPIHolder.getApi().isTestMode();
         if(isFirstStart.get() || runtimeSettings.theme == null) {
             try {
@@ -193,12 +198,53 @@ public class JavaFXApplication extends Application {
         }
     }
 
-    public void changeLanguage(RuntimeSettings.LAUNCHER_LOCALE locale) throws Exception {
+    public void changeLanguage(RuntimeSettings.LAUNCHER_LOCALE locale) {
         if (locale == null || locale == runtimeSettings.locale) return;
-        updateLocaleResources(locale.name);
-        runtimeSettings.locale = locale;
-        gui.reload();
-        writePrestarterLocale(locale);
+        RuntimeSettings.LAUNCHER_LOCALE previousLocale = runtimeSettings.locale;
+        try {
+            updateLocaleResources(locale.name);
+            runtimeSettings.locale = locale;
+            gui.reload();
+            writePrestarterLocale(locale);
+        } catch (Throwable error) {
+            logger.error("Failed to switch launcher language to {}", locale.name, error);
+            runtimeSettings.locale = previousLocale;
+            try {
+                updateLocaleResources(previousLocale.name);
+                gui.reload();
+            } catch (Throwable rollbackError) {
+                error.addSuppressed(rollbackError);
+                logger.error("Could not restore launcher UI after language switch failure", rollbackError);
+            }
+            showErrorDialog("Language switch failed", error);
+        }
+    }
+
+    private void showUncaughtUiError(Thread thread, Throwable error) {
+        logger.error("Uncaught UI error on thread {}", thread.getName(), error);
+        Runnable show = () -> showErrorDialog("Unexpected launcher error", error);
+        if (Platform.isFxApplicationThread()) show.run();
+        else Platform.runLater(show);
+    }
+
+    private void showErrorDialog(String title, Throwable error) {
+        try {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle(title);
+            alert.setHeaderText(title);
+            alert.setContentText("The launcher encountered an error. You can close this dialog after reviewing the details.");
+            StringWriter trace = new StringWriter();
+            error.printStackTrace(new PrintWriter(trace));
+            TextArea details = new TextArea(trace.toString());
+            details.setEditable(false);
+            details.setWrapText(false);
+            details.setPrefWidth(760);
+            details.setPrefHeight(320);
+            alert.getDialogPane().setExpandableContent(details);
+            alert.showAndWait();
+        } catch (Throwable dialogError) {
+            logger.error("Could not display the launcher error dialog", dialogError);
+        }
     }
 
     private void writePrestarterLocale(RuntimeSettings.LAUNCHER_LOCALE locale) {

@@ -6,6 +6,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.Pane;
 import pro.gravit.launcher.core.api.features.ProfileFeatureAPI;
 import pro.gravit.launcher.core.backend.LauncherBackendAPIHolder;
@@ -68,15 +69,33 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
     public void reset() {
         ProfileFeatureAPI.ClientProfile profile = application.profileService.getCurrentProfile();
         LookupHelper.<Label>lookupIfPossible(layout, "#serverName").ifPresent((e) -> e.setText(profile.getName()));
-        LookupHelper.<ScrollPane>lookupIfPossible(layout, "#serverDescriptionPane").ifPresent((e) -> {
-            var label = (Label) e.getContent();
-            label.setText(profile.getDescription());
+        LookupHelper.<ScrollPane>lookupIfPossible(layout, "#serverDescriptionPane").ifPresent((pane) -> {
+            var news = (TextArea) pane.getContent();
+            if (news != null) news.setText(loadServerNews());
         });
         Pane serverButtonContainer = LookupHelper.lookup(layout, "#serverButton");
         serverButtonContainer.getChildren().clear();
         serverButton = application.serverButtonCacheService.attachServerInfoButton(profile, serverButtonContainer,
                 application.getTranslation("runtime.scenes.serverinfo.serverButton.game"), e -> runClient());
         this.userBlock.reset();
+    }
+
+    private String loadServerNews() {
+        Path newsFile = DirBridge.dir.resolve("server-news.txt");
+        try {
+            if (Files.exists(newsFile)) return Files.readString(newsFile, java.nio.charset.StandardCharsets.UTF_8);
+            try (var stream = getClass().getClassLoader().getResourceAsStream("runtime/server-news.txt")) {
+                if (stream != null) {
+                    String initial = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    Files.createDirectories(newsFile.getParent());
+                    Files.writeString(newsFile, initial, java.nio.charset.StandardCharsets.UTF_8);
+                    return initial;
+                }
+            }
+        } catch (IOException error) {
+            logger.warn("Unable to read server news from {}", newsFile, error);
+        }
+        return "Server news will appear here.";
     }
 
     private void confirmClientRedownload() {

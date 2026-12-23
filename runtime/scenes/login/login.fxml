@@ -14,11 +14,15 @@
 
 <AnchorPane id="layout" fx:id="loginPane" prefHeight="560.0" prefWidth="930.0" styleClass="background" stylesheets="@login.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
     <AnchorPane id="loginLeftPane" prefWidth="170.0" styleClass="vline" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="0.0">
-        <ImageView id="logo" fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true" smooth="false" AnchorPane.leftAnchor="28.0" AnchorPane.topAnchor="30.0">
-            <image>
-                <Image url="@../../favicon.png" />
-            </image>
-        </ImageView>
+        <Button id="brandLink" mnemonicParsing="false" styleClass="brand-link" AnchorPane.leftAnchor="16.0" AnchorPane.topAnchor="14.0">
+            <graphic>
+                <ImageView fitHeight="64.0" fitWidth="64.0" pickOnBounds="true" preserveRatio="true" smooth="false">
+                    <image>
+                        <Image url="@../../favicon.png" />
+                    </image>
+                </ImageView>
+            </graphic>
+        </Button>
     </AnchorPane>
     <AnchorPane id="header" prefHeight="70.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <HBox id="controls" spacing="10.0" AnchorPane.rightAnchor="24.0" AnchorPane.topAnchor="20.0">

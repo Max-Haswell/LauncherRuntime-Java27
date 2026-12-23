@@ -1,44 +1,55 @@
-/*-- Блок диалога --*/
+/* Compact, game-inspired dialog surfaces with readable contrast. */
 .dialog {
-    -fx-background-color: -fx-colors-base;
-    -fx-border-color: -fx-colors-base;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 30, 0.1, 0.0, 0.0);
-    -fx-border-radius: 20px;
-    -fx-background-radius: 20px;
-    -fx-padding: 10px;
+    -fx-background-color: #17211F;
+    -fx-border-color: #48D792;
+    -fx-border-width: 2px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.62), 24, 0.18, 0, 7);
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 12px;
 }
 #textDialog {
-    -fx-background-color: -fx-bg2;
-    -fx-background-radius: 10px;
-    -fx-text-fill: -fx-colors-text;
-    -fx-font-size: 12px;
-    -fx-padding: 10px 15px 10px 15px;
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 5px;
+    -fx-text-fill: #F2F6F4;
+    -fx-font-size: 13px;
+    -fx-padding: 12px 16px;
 }
 #headingDialog {
-    -fx-font-weight: 800;
-    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-font-size: 17px;
+    -fx-text-fill: #FFFFFF;
 }
-/*-- Текст диалога --*/
 .dialog-button {
-    -fx-background-color: transparent;
+    -fx-background-color: rgba(255, 255, 255, 0.04);
+    -fx-background-radius: 4px;
     -fx-border-style: solid;
     -fx-border-width: 2px;
-    -fx-border-radius: 3px;
+    -fx-border-radius: 4px;
+    -fx-font-weight: bold;
+    -fx-padding: 9px 18px;
 }
 .dialog-apply-button {
-    -fx-border-color: -fx-green;
-    -fx-text-fill: -fx-green;
+    -fx-border-color: #48D792;
+    -fx-text-fill: #70E5AE;
 }
 .dialog-apply-button:hover {
-    -fx-background-color: -fx-green;
-    -fx-text-fill: -fx-colors-base;
+    -fx-background-color: #48D792;
+    -fx-text-fill: #10251D;
 }
 .dialog-deny-button {
-    -fx-border-color: -fx-red;
-    -fx-text-fill: -fx-red;
+    -fx-border-color: #FF7373;
+    -fx-text-fill: #FF9292;
 }
 .dialog-deny-button:hover {
-    -fx-background-color: -fx-red;
-    -fx-text-fill: -fx-colors-base;
+    -fx-background-color: #DB4D4D;
+    -fx-text-fill: #FFFFFF;
 }
-
+.dialog-close-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5px;
+    -fx-padding: 4px;
+}
+.dialog-close-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+}

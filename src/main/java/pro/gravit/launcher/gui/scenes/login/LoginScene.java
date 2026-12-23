@@ -49,6 +49,8 @@ public class LoginScene extends FxScene {
 
     @Override
     public void doInit() {
+        LookupHelper.<ButtonBase>lookup(layout, "#brandLink")
+                .setOnAction(event -> application.openURL("https://haswell.tech/home"));
         LookupHelper.<ButtonBase>lookup(header, "#controls", "#settings").setOnAction((e) -> {
             try {
                 switchScene(application.gui.globalSettingsScene);

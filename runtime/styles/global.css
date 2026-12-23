@@ -383,3 +383,53 @@ Separator:vertical .line {
     -fx-stroke: #FFFFFF;
 }
 #header .settings-button { -fx-text-fill: #FFFFFF; }
+
+/* Keep header action buttons consistent and prevent the platform's white default fill. */
+#header .icon-button {
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-max-height: 42px;
+    -fx-min-width: 40px;
+    -fx-pref-width: 40px;
+    -fx-max-width: 40px;
+    -fx-background-color: rgba(8, 15, 25, 0.72);
+    -fx-background-insets: 0;
+    -fx-border-width: 1px;
+}
+#header .settings-button {
+    -fx-min-width: 142px;
+    -fx-pref-width: 142px;
+    -fx-max-width: 142px;
+    -fx-background-color: rgba(8, 15, 25, 0.72);
+    -fx-background-insets: 0;
+    -fx-text-fill: #FFFFFF;
+}
+#header .logout-button {
+    -fx-min-width: 116px;
+    -fx-pref-width: 116px;
+    -fx-max-width: 116px;
+    -fx-background-color: rgba(8, 15, 25, 0.72);
+    -fx-background-insets: 0;
+    -fx-text-fill: #FFFFFF;
+}
+#header .redownload-button {
+    -fx-min-width: 176px;
+    -fx-pref-width: 176px;
+    -fx-max-width: 176px;
+    -fx-background-color: rgba(8, 15, 25, 0.72);
+    -fx-background-insets: 0;
+    -fx-text-fill: #FFFFFF;
+}
+#header .settings-button:hover, #header .logout-button:hover, #header .redownload-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+}
+.brand-link {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 2px;
+    -fx-cursor: hand;
+}
+.brand-link:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 10px;
+}

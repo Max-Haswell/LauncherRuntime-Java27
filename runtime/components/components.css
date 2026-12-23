@@ -1,91 +1,74 @@
-/*-- Уведомления --*/
-.notification {
-    -fx-padding: 10px;
-    -fx-background-color: -fx-colors-base;
-    -fx-background-radius: 10px 0px 0px 10px;
-    -fx-effect: -fx-effect-dropshadow;
-}
-.notification HBox VBox {
-    -fx-padding: 0px 10px 0px 10px;
-    -fx-spacing: 5;
-}
-#notificationHeading {
-    -fx-fill: -fx-colors-text;
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
-}
-#notificationText {
-    -fx-text-fill: -fx-colors-text;
-    -fx-font-size: 10px;
-}
-/*-- Блок сервера --*/
+/* Server profile cards stay distinct from busy wallpaper. */
 .serverButtons {
-    -fx-background-color: -fx-glass;
+    -fx-background-color: rgba(8, 15, 25, 0.72);
     -fx-background-radius: 20px;
 }
 #serverButton {
-    -fx-background-radius: 20px;
+    -fx-background-radius: 18px;
+    -fx-background-color: rgba(8, 15, 25, 0.78);
+    -fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-border-width: 1px;
+    -fx-border-radius: 18px;
     -fx-cursor: hand;
-    -fx-background-color: -fx-glass;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 16, 0.16, 0, 4);
 }
 #serverButton:hover {
-    -fx-background-color: -fx-violet-hover2;
+    -fx-background-color: rgba(14, 35, 30, 0.88);
+    -fx-border-color: #48D792;
 }
-#serverButtonSelected,
-#serverButtonPressed {
-    -fx-background-color: -fx-violet-hover2;
+#serverButtonSelected, #serverButtonPressed {
+    -fx-background-color: rgba(14, 35, 30, 0.9);
+    -fx-border-color: #48D792;
 }
-/*-- Информация о сервере --*/
 #nameServer {
-    -fx-text-fill: -fx-colors-text;
+    -fx-text-fill: #FFFFFF;
     -fx-font-size: 20px;
-    -fx-wrap-text: false;
     -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.88), 4, 0.45, 0, 1);
 }
-#nameServer:hover {
-    -fx-text-fill: -fx-colors-text-hover;
-}
+#nameServer:hover { -fx-text-fill: #A1F3CD; }
 #genreServer {
-    -fx-text-fill: -fx-colors-text;
+    -fx-text-fill: rgba(255, 255, 255, 0.9);
     -fx-font-size: 12px;
 }
-/*-- Индикатор онлайна --*/
-.online-green {
-    -fx-background-color: -fx-green;
-}
-.online-violet {
-    -fx-background-color: -fx-violet;
-}
-#online,
-#speedLoad {
+.online-green, .online-violet {
     -fx-background-radius: 5px;
-    -fx-text-fill: -fx-colors-base;
-    -fx-font-size: 14px;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-padding: 8px;
+    -fx-padding: 7px;
 }
-/*-- Кнопка сохранить (для всех сцен) --*/
+.online-green { -fx-background-color: #2F9B68; }
+.online-violet { -fx-background-color: #6036C9; }
 #save {
     -fx-font-weight: bold;
-    -fx-font-size: 18px;
-    -fx-text-align: center;
-    -fx-text-fill: -fx-colors-base;
-    -fx-background-color: -fx-violet;
-    -fx-background-radius: 10px;
-    -fx-padding: 8px;
+    -fx-font-size: 16px;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: #6036C9;
+    -fx-background-radius: 8px;
+    -fx-padding: 9px;
 }
-#save:hover {
-    -fx-background-color: -fx-violet-hover;
-}
+#save:hover { -fx-background-color: #7A50E8; }
 #reset {
     -fx-font-weight: bold;
-    -fx-font-size: 14px;
-    -fx-text-align: center;
-    -fx-text-fill: -fx-colors-base;
-    -fx-background-color: -fx-red;
+    -fx-font-size: 12px;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: #B8323E;
     -fx-background-radius: 5px;
-    -fx-padding: 8px;
+    -fx-padding: 7px;
 }
-#reset:hover {
-    -fx-background-color: -fx-red-hover;
+#reset:hover { -fx-background-color: #D34955; }
+ScrollPane {
+    -fx-padding: 15px;
+    -fx-background-color: rgba(8, 15, 25, 0.64);
+    -fx-background-radius: 14px;
+    -fx-border-color: rgba(255, 255, 255, 0.18);
+    -fx-border-radius: 14px;
+}
+ScrollPane .viewport { -fx-background-color: transparent; }
+ScrollPane Label {
+    -fx-font-style: normal;
+    -fx-font-weight: normal;
+    -fx-font-size: 14px;
+    -fx-text-fill: #F4F7F5;
 }

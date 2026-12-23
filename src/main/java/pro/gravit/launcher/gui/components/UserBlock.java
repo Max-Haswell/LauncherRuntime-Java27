@@ -36,6 +36,8 @@ public class UserBlock extends FxComponent {
     protected void doInit() {
         avatar = LookupHelper.lookup(layout, "#avatar");
         originalAvatarImage = avatar.getImage();
+        LookupHelper.<Button>lookupIfPossible(layout, "#changeSkin")
+                .ifPresent(button -> button.setOnAction(event -> application.openURL("https://haswell.tech/account")));
         LookupHelper.<ImageView>lookupIfPossible(layout, "#avatar").ifPresent((h) -> {
             try {
                 JavaFxUtils.setStaticRadius(h, DesignConstants.AVATAR_IMAGE_RADIUS);
