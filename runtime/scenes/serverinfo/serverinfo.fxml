@@ -13,6 +13,7 @@
                 <Label id="serverName" maxWidth="400.0" prefHeight="32.0" styleClass="scene-header" text="ServerName" AnchorPane.leftAnchor="35.0" AnchorPane.topAnchor="34.0" />
                 <!-- Кнопки управления -->
                 <HBox id="controls" spacing="10.0" AnchorPane.rightAnchor="29.0" AnchorPane.topAnchor="34.0">
+                    <fx:include source="../../components/buttons/redownload.fxml" />
                     <fx:include source="../../components/buttons/clientSettings.fxml" />
                     <fx:include source="../../components/buttons/settings.fxml" />
                     <fx:include source="../../components/buttons/minimize.fxml" />

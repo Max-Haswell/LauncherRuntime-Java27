@@ -15,6 +15,12 @@ import pro.gravit.launcher.gui.components.UserBlock;
 import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.core.impl.FxScene;
 import pro.gravit.launcher.gui.scenes.interfaces.SceneSupportUserBlock;
+import pro.gravit.launcher.runtime.client.DirBridge;
+import pro.gravit.utils.helper.IOHelper;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
 
 public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
 
@@ -39,6 +45,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             }
         });
 
+        LookupHelper.<ButtonBase>lookup(header, "#controls", "#redownloadClient").setOnAction((e) -> confirmClientRedownload());
         LookupHelper.<ButtonBase>lookup(header, "#controls", "#clientSettings").setOnAction((e) -> {
             try {
                 if (application.profileService.getCurrentProfile() == null) return;
@@ -70,6 +77,55 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
         serverButton = application.serverButtonCacheService.attachServerInfoButton(profile, serverButtonContainer,
                 application.getTranslation("runtime.scenes.serverinfo.serverButton.game"), e -> runClient());
         this.userBlock.reset();
+    }
+
+    private void confirmClientRedownload() {
+        ProfileFeatureAPI.ClientProfile profile = application.profileService.getCurrentProfile();
+        if (profile == null) return;
+        application.messageManager.showApplyDialog(
+                application.getTranslation("runtime.scenes.serverinfo.redownload.title"),
+                String.format(application.getTranslation("runtime.scenes.serverinfo.redownload.confirm"), profile.getName()),
+                () -> {
+                    try {
+                        switchScene(application.gui.updateScene);
+                    } catch (Exception e) {
+                        errorHandle(e);
+                        return;
+                    }
+                    CompletableFuture.runAsync(() -> {
+                        try {
+                            Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
+                            Path clientDir = updatesRoot.resolve(profile.getDir()).normalize();
+                            if (clientDir.equals(updatesRoot) || !clientDir.startsWith(updatesRoot)) {
+                                throw new IOException("Refusing to delete a client directory outside the updates folder: " + clientDir);
+                            }
+                            if (java.nio.file.Files.exists(clientDir)) IOHelper.deleteDir(clientDir, true);
+                        } catch (IOException e) {
+                            throw new java.util.concurrent.CompletionException(e);
+                        }
+                    }).thenCompose(ignored -> LauncherBackendAPIHolder.getApi().downloadProfile(
+                            profile,
+                            LauncherBackendAPIHolder.getApi().makeClientProfileSettings(profile),
+                            application.gui.updateScene.makeDownloadCallback()))
+                            .thenAccept(readyProfile -> contextHelper.runInFxThread(() -> {
+                                try {
+                                    switchScene(application.gui.debugScene);
+                                    application.gui.debugScene.run(readyProfile);
+                                } catch (Exception e) {
+                                    errorHandle(e);
+                                }
+                            }))
+                            .exceptionally(error -> {
+                                contextHelper.runInFxThread(() -> {
+                                    try {
+                                        switchScene(application.gui.serverInfoScene);
+                                    } catch (Exception ignored) {
+                                    }
+                                    errorHandle(error);
+                                });
+                                return null;
+                            });
+                }, () -> {}, true);
     }
 
     private void runClient() {
