@@ -51,3 +51,6 @@ ProgressBar>.track {
 .progressError>.bar {
     -fx-background-color: -fx-errorGR;
 }
+#splashUpdate {
+    -fx-effect: dropshadow(gaussian, rgba(72, 215, 146, 0.45), 14, 0.2, 0, 0);
+}

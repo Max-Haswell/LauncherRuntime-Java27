@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
@@ -17,7 +16,11 @@
         </HBox>
     </AnchorPane>
     <VBox id="welcomeCard" alignment="CENTER" spacing="16.0" AnchorPane.bottomAnchor="120.0" AnchorPane.leftAnchor="160.0" AnchorPane.rightAnchor="160.0" AnchorPane.topAnchor="115.0">
-        <ProgressIndicator id="loadingSpinner" maxHeight="72.0" maxWidth="72.0" minHeight="72.0" minWidth="72.0" progress="-1.0" />
+        <ImageView id="splashAnimation" fitHeight="112.0" fitWidth="112.0" pickOnBounds="true" preserveRatio="true" smooth="false">
+            <image>
+                <Image url="@../../images/splash.gif" />
+            </image>
+        </ImageView>
         <ImageView id="playerHead" fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
             <Image url="@../../images/icons/default.png" />
         </ImageView>

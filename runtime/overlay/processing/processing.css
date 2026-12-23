@@ -22,8 +22,8 @@
     -fx-text-fill: #FF8A8A;
 }
 
-#loadingSpinner {
-    -fx-progress-color: #48D792;
+#splashAnimation {
+    -fx-effect: dropshadow(gaussian, rgba(72, 215, 146, 0.42), 20, 0.22, 0, 0);
 }
 
 #header .icon-button {
