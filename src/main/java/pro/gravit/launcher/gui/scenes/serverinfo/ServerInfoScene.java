@@ -95,7 +95,14 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                     CompletableFuture.runAsync(() -> {
                         try {
                             Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
-                            Path clientDir = updatesRoot.resolve(profile.getDir()).normalize();
+                            var cachedProfile = application.runtimeSettings.profiles == null ? null
+                                    : application.runtimeSettings.profiles.stream()
+                                            .filter(candidate -> candidate.getUUID().equals(profile.getUUID()))
+                                            .findFirst().orElse(null);
+                            if (cachedProfile == null) {
+                                throw new IOException("Could not resolve local directory for profile " + profile.getUUID());
+                            }
+                            Path clientDir = updatesRoot.resolve(cachedProfile.getDir()).normalize();
                             if (clientDir.equals(updatesRoot) || !clientDir.startsWith(updatesRoot)) {
                                 throw new IOException("Refusing to delete a client directory outside the updates folder: " + clientDir);
                             }
