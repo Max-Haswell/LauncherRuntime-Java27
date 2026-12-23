@@ -103,28 +103,17 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                         } catch (IOException e) {
                             throw new java.util.concurrent.CompletionException(e);
                         }
-                    }).thenCompose(ignored -> LauncherBackendAPIHolder.getApi().downloadProfile(
-                            profile,
-                            LauncherBackendAPIHolder.getApi().makeClientProfileSettings(profile),
-                            application.gui.updateScene.makeDownloadCallback()))
-                            .thenAccept(readyProfile -> contextHelper.runInFxThread(() -> {
-                                try {
-                                    switchScene(application.gui.debugScene);
-                                    application.gui.debugScene.run(readyProfile);
-                                } catch (Exception e) {
-                                    errorHandle(e);
-                                }
-                            }))
-                            .exceptionally(error -> {
-                                contextHelper.runInFxThread(() -> {
-                                    try {
-                                        switchScene(application.gui.serverInfoScene);
-                                    } catch (Exception ignored) {
-                                    }
-                                    errorHandle(error);
-                                });
-                                return null;
-                            });
+                    }).whenComplete((ignored, error) -> contextHelper.runInFxThread(() -> {
+                        if (error != null) {
+                            try {
+                                switchScene(application.gui.serverInfoScene);
+                            } catch (Exception ignoredFailure) {
+                            }
+                            errorHandle(error);
+                            return;
+                        }
+                        runClient();
+                    }));
                 }, () -> {}, true);
     }
 
