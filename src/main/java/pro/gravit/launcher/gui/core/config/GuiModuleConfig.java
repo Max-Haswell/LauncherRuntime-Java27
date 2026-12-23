@@ -27,8 +27,8 @@ public class GuiModuleConfig {
 
     public static Object getDefault() {
         GuiModuleConfig config = new GuiModuleConfig();
-        config.createAccountURL = "https://gravitlauncher.com/createAccount.php";
-        config.forgotPassURL = "https://gravitlauncher.com/forgotPass.php";
+        config.createAccountURL = "https://haswell.tech/index.php?do=register";
+        config.forgotPassURL = "https://haswell.tech/index.php?do=lostpassword";
         config.lazy = false;
         config.disableOfflineMode = false;
         config.autoAuth = false;

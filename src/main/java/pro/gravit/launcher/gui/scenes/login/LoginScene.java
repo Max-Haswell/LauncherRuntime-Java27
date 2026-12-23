@@ -84,14 +84,10 @@ public class LoginScene extends FxScene {
         });*/
 
         content = LookupHelper.lookup(layout, "#content");
-        if (application.guiModuleConfig.createAccountURL != null) {
-            LookupHelper.<Text>lookup(header, "#createAccount")
-                        .setOnMouseClicked((e) -> application.openURL(application.guiModuleConfig.createAccountURL));
-        }
-        if (application.guiModuleConfig.forgotPassURL != null) {
-            LookupHelper.<Text>lookup(header, "#forgotPass")
-                        .setOnMouseClicked((e) -> application.openURL(application.guiModuleConfig.forgotPassURL));
-        }
+        LookupHelper.<Text>lookup(layout, "#createAccount")
+                .setOnMouseClicked((e) -> application.openURL("https://haswell.tech/index.php?do=register"));
+        LookupHelper.<Text>lookup(layout, "#forgotPass")
+                .setOnMouseClicked((e) -> application.openURL("https://haswell.tech/index.php?do=lostpassword"));
         authList = LookupHelper.lookup(layout, "#authList");
         authList.setConverter(new AuthAvailabilityStringConverter());
         authList.setOnAction((e) -> changeAuthAvailability(authList.getSelectionModel().getSelectedItem()));

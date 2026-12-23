@@ -1,129 +1,199 @@
-/*-- Вертикальная полоса на главной сцене --*/
+/* Login screen: clear contrast over the scenic background. */
 .vline {
-    -fx-background-color: -fx-glass;
+    -fx-background-color: rgba(7, 13, 22, 0.72);
+    -fx-border-color: transparent rgba(255, 255, 255, 0.15) transparent transparent;
+    -fx-border-width: 0 1px 0 0;
 }
-#loginLeftPane{
-    -fx-padding: 32px;
+
+#loginLeftPane {
+    -fx-padding: 28px;
 }
-/*-- Ввод данных --*/
-#login,
-PasswordField {
-    -fx-background-color: -fx-glass;
-    -fx-background-radius: 10px;
-    -fx-font-size: 12px;
-    -fx-text-fill: -fx-header;
+
+#logo {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 22, 0.2, 0, 6);
+}
+
+#autoenter {
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
+    -fx-text-fill: #F5F7FA;
+    -fx-background-color: transparent;
+    -fx-background-image: none;
+    -fx-padding: 7px 4px;
+}
+
+#autoenter .box {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-border-color: rgba(255, 255, 255, 0.68);
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-pref-width: 16px;
+    -fx-pref-height: 16px;
+}
+
+#autoenter:selected .box {
+    -fx-background-color: -fx-green;
+    -fx-border-color: -fx-green;
+}
+
+#autoenter:selected .mark {
+    -fx-background-color: #10251D;
+}
+
+#authList {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 10px;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-radius: 10px;
+    -fx-text-fill: #FFFFFF;
+}
+
+#loginCard {
+    -fx-background-color: rgba(8, 15, 25, 0.64);
+    -fx-background-radius: 20px;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-radius: 20px;
+    -fx-border-width: 1px;
+    -fx-padding: 30px 34px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.38), 28, 0.18, 0, 8);
+}
+
+.login-title {
+    -fx-fill: #FFFFFF;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+#content {
+    -fx-background-color: transparent;
+}
+
+/* Credentials fields are supplied by the selected auth method. */
+#login, #password, #totp, PasswordField, TextField {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-background-radius: 11px;
+    -fx-border-color: rgba(255, 255, 255, 0.24);
+    -fx-border-radius: 11px;
+    -fx-border-width: 1px;
+    -fx-font-size: 14px;
+    -fx-text-fill: #FFFFFF;
+    -fx-prompt-text-fill: rgba(255, 255, 255, 0.72);
+    -fx-font-weight: normal;
     -fx-cursor: text;
 }
-PasswordField:focused,
-#login:focused {
-    -fx-text-fill: -fx-colors-text;
+
+#login:focused, #password:focused, #totp:focused, PasswordField:focused, TextField:focused {
+    -fx-background-color: rgba(255, 255, 255, 0.17);
+    -fx-border-color: -fx-green;
+    -fx-border-width: 1.5px;
 }
-#1st,
-#2st,
-#3st,
-#4st,
-#5st,
-#6st {
+
+#1st, #2st, #3st, #4st, #5st, #6st {
     -fx-background-color: transparent;
-    -fx-background-insets: 0.0 5.0 0.0 5.0;
+    -fx-background-insets: 0 5px 0 5px;
     -fx-padding: 0;
     -fx-hgap: 0;
     -fx-vgap: 0;
     -fx-background-radius: 0;
 }
-/*-- Чекбоксы --*/
-#savePassword,
-#autoenter {
-    -fx-font-size: 12px;
-    -fx-background-image: url('../../images/icons/checkbox_off.png');
-    -fx-text-fill: -fx-colors-text;
+
+#login, #password, #totp {
+    -fx-padding: 0 12px 0 40px;
 }
-#savePassword:selected,
-#autoenter:selected {
-    -fx-background-image: url('../../images/icons/checkbox_on.png');
-}
-/*-- Метод авторизации --*/
-#authList {
-    -fx-background-color: -fx-glass;
-    -fx-background-radius: 10px;
-}
-/*-- Поля --*/
+
 #login {
-      -fx-background-image:url('../../images/icons/user.png');
-      -fx-background-repeat: no-repeat;
-      -fx-background-position: left center;
-      -fx-padding: 0 0 0 24px;
+    -fx-background-image: url('../../images/icons/user.png');
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: 13px center;
 }
-PasswordField, #totp {
-      -fx-background-image:url('../../images/icons/lock.png');
-      -fx-background-repeat: no-repeat;
-      -fx-background-position: left center;
-      -fx-padding: 0 0 0 24px;
+
+PasswordField, #password, #totp {
+    -fx-background-image: url('../../images/icons/lock.png');
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: 13px center;
 }
-/*-- Ссылки --*/
-#createAccount {
-    -fx-font-weight: bold;
-    -fx-font-size: 9px;
-    -fx-text-align: left;
-    -fx-fill: -fx-green;
+
+#loginLinks {
+    -fx-padding: 4px 0 0 0;
 }
-#createAccount:hover,
-#createAccount:pressed {
-    -fx-fill: -fx-green-hover;
-    -fx-cursor: hand;
-}
-#forgotPass {
-    -fx-font-weight: bold;
-    -fx-font-size: 9px;
-    -fx-text-align: right;
-    -fx-fill: -fx-colors-text-secondary;
-}
-#forgotPass:hover,
-#forgotPass:pressed {
-    -fx-fill: -fx-colors-text-hover;
-    -fx-cursor: hand;
-}
-.textLogin {
-    -fx-fill: -fx-colors-text-secondary;
-    -fx-font-size: 9px;
-    -fx-text-align: left;
-}
-Rectangle {
-    -fx-fill: -fx-colors-text-secondary;
-    -fx-stroke: -fx-colors-text-secondary;
-}
-/*-- Веб авторизация (НЕ найдено в FXML) --*/
-/* #webAuth {
-    -fx-font-weight: bold;
+
+#forgotPass, #createAccount {
     -fx-font-size: 12px;
-    -fx-text-align: center;
-    -fx-text-fill: -fx-colors-base;
-    -fx-background-color: -fx-green;
-} */
-/*-- Кнопка входа --*/
-#authButton {
     -fx-font-weight: bold;
-    -fx-font-size: 24px;
-    -fx-text-fill: -fx-colors-text;
+    -fx-underline: true;
+    -fx-cursor: hand;
 }
-/* --START-- Enum AuthButtonState Button */
-.activeButton {
+
+#forgotPass {
+    -fx-fill: #F1F4F8;
+}
+
+#forgotPass:hover {
+    -fx-fill: #FFFFFF;
+}
+
+#createAccount {
+    -fx-fill: #70E5AE;
+}
+
+#createAccount:hover {
+    -fx-fill: #A1F3CD;
+}
+
+.textLogin {
+    -fx-fill: rgba(255, 255, 255, 0.82);
+    -fx-font-size: 12px;
+}
+
+#authButton {
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-font-weight: bold;
+    -fx-font-size: 19px;
+    -fx-text-fill: #10251D;
+    -fx-cursor: hand;
+}
+
+#authButton.activeButton {
     -fx-background-color: -fx-green;
 }
-.activeButton:hover {
+
+#authButton.activeButton:hover {
     -fx-background-color: -fx-green-hover;
 }
-.unactiveButton {
-    -fx-background-color: -fx-colors-unactive;
+
+#authButton.unactiveButton {
+    -fx-background-color: rgba(255, 255, 255, 0.82);
 }
-.unactiveButton:hover {
-    -fx-background-color: -fx-colors-unactive-hover;
+
+#authButton.unactiveButton:hover {
+    -fx-background-color: #FFFFFF;
 }
-.errorButton {
+
+#authButton.errorButton {
     -fx-background-color: -fx-red;
+    -fx-text-fill: #FFFFFF;
 }
-.errorButton:hover {
-    -fx-background-color: -fx-red-hover;
+
+#header #controls {
+    -fx-alignment: center;
+    -fx-spacing: 10px;
 }
-/* --END-- */
+
+#header .icon-button {
+    -fx-background-color: rgba(8, 15, 25, 0.46);
+    -fx-background-radius: 9px;
+    -fx-border-color: rgba(255, 255, 255, 0.3);
+    -fx-border-radius: 9px;
+    -fx-padding: 5px;
+}
+
+#header .icon-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.18);
+    -fx-opacity: 1;
+}
+
+#header .icon-button-color, #header .header-button {
+    -fx-fill: #FFFFFF;
+    -fx-stroke: #FFFFFF;
+}
