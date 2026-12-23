@@ -38,6 +38,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.PropertyResourceBundle;
@@ -129,6 +131,7 @@ public class JavaFXApplication extends Application {
         resetDirectory();
         // System loading
         if (runtimeSettings.locale == null) runtimeSettings.locale = RuntimeSettings.DEFAULT_LOCALE;
+        loadPrestarterLocale();
         try {
             updateLocaleResources(runtimeSettings.locale.name);
         } catch (Throwable e) {
@@ -168,6 +171,25 @@ public class JavaFXApplication extends Application {
             logger.error("", e);
             JavaRuntimeModule.errorHandleAlert(e);
             Platform.exit();
+        }
+    }
+
+    private void loadPrestarterLocale() {
+        Path languageFile = DirBridge.dir.resolve("language.txt");
+        try {
+            if (!Files.isRegularFile(languageFile)) return;
+            String code = Files.readString(languageFile, StandardCharsets.UTF_8)
+                    .replace("\uFEFF", "").trim();
+            for (RuntimeSettings.LAUNCHER_LOCALE locale : RuntimeSettings.LAUNCHER_LOCALE.values()) {
+                if (locale.name.equalsIgnoreCase(code)) {
+                    runtimeSettings.locale = locale;
+                    logger.info("Using language '{}' from {}", locale.name, languageFile);
+                    return;
+                }
+            }
+            logger.warn("Ignoring unknown language code in {}: '{}'", languageFile, code);
+        } catch (IOException | SecurityException e) {
+            logger.warn("Could not read language override from {}", languageFile, e);
         }
     }
 
