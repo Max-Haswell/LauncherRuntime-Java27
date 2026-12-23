@@ -78,11 +78,18 @@ public class GuiObjectsContainer {
     }
 
     public void reload() throws Exception {
-        String sceneName = application.getCurrentScene().getName();
+        reload(true);
+    }
+
+    /** Reload the UI, optionally rebuilding the backend resource layer (needed for theme changes). */
+    public void reload(boolean refreshResourceLayer) throws Exception {
+        FxScene currentScene = application.getCurrentScene();
+        if (currentScene == null) throw new IllegalStateException("Cannot reload UI before a scene is active");
+        String sceneName = currentScene.getName();
         ContextHelper.runInFxThreadStatic(() -> {
             application.getMainStage().setScene(null, false);
             application.getMainStage().pullBackground(background);
-            application.resetDirectory();
+            if (refreshResourceLayer) application.resetDirectory();
             components.clear();
             application.getMainStage().resetStyles();
             init();
