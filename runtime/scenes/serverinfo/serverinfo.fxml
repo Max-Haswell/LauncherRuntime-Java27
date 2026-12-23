@@ -11,7 +11,6 @@
     <AnchorPane id="header" prefHeight="80.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
         <AnchorPane prefHeight="80.0" prefWidth="630.0" AnchorPane.leftAnchor="300.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
-                <Label id="serverName" maxWidth="160.0" prefHeight="32.0" styleClass="scene-header" text="ServerName" textOverrun="ELLIPSIS" AnchorPane.leftAnchor="35.0" AnchorPane.topAnchor="34.0" />
                 <!-- Кнопки управления -->
                 <HBox id="controls" spacing="10.0" AnchorPane.rightAnchor="29.0" AnchorPane.topAnchor="34.0">
             <fx:include source="../../components/buttons/languageToggle.fxml" />
