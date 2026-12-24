@@ -12,7 +12,7 @@ import javafx.scene.layout.HBox;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pro.gravit.launcher.core.api.features.ProfileFeatureAPI;
-import pro.gravit.launcher.core.backend.LauncherBackendAPIHolder;
+import pro.gravit.launcher.runtime.client.ServerPinger;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.components.UserBlock;
 import pro.gravit.launcher.gui.helper.LookupHelper;
@@ -20,6 +20,7 @@ import pro.gravit.launcher.gui.core.impl.FxScene;
 import pro.gravit.launcher.gui.scenes.interfaces.SceneSupportUserBlock;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
     private static final Logger logger =
@@ -116,7 +117,16 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
             if (!pingInFlight.add(profileId)) continue;
             long startedAt = System.nanoTime();
             try {
-                LauncherBackendAPIHolder.getApi().pingProfileServers(profile).whenComplete((result, error) -> {
+                // The backend's profile-ping API caches a completed future by profile UUID.
+                // Build a fresh pinger for each scheduled refresh so the server is really
+                // checked again every three seconds and can recover from offline/restart states.
+                CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return new ServerPinger((pro.gravit.launcher.base.profiles.ClientProfile) profile).ping();
+                    } catch (java.io.IOException error) {
+                        throw new java.util.concurrent.CompletionException(error);
+                    }
+                }, application.workers).whenComplete((result, error) -> {
                     pingInFlight.remove(profileId);
                     if (error != null || result == null) {
                         logger.debug("Ping request failed for profile {}", profileId, error);
