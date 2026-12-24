@@ -15,11 +15,13 @@ import javafx.beans.value.ObservableValue;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import pro.gravit.launcher.core.api.features.ProfileFeatureAPI;
+import pro.gravit.launcher.gui.core.JavaFXApplication;
 
 import java.util.UUID;
 
 public class ServerButtonState {
     private final UUID profileId;
+    private final JavaFXApplication application;
     private final ObjectProperty<ProfileFeatureAPI.ClientProfile> profile = new SimpleObjectProperty<>();
     private final StringProperty name = new SimpleStringProperty("");
     private final StringProperty minecraftVersion = new SimpleStringProperty("");
@@ -41,8 +43,9 @@ public class ServerButtonState {
     private final ObjectProperty<EventHandler<MouseEvent>> mouseClickedHandler = new SimpleObjectProperty<>();
     private final ObjectProperty<Cursor> cursor = new SimpleObjectProperty<>(Cursor.HAND);
 
-    public ServerButtonState(ProfileFeatureAPI.ClientProfile profile, String fxmlPath, String imagePath, Image logo,
+    public ServerButtonState(JavaFXApplication application, ProfileFeatureAPI.ClientProfile profile, String fxmlPath, String imagePath, Image logo,
             ObservableValue<PingService.PingServerReport> pingReport) {
+        this.application = application;
         this.profileId = profile.getUUID();
         pingReport.addListener((observable, oldValue, newValue) -> updatePingReport(newValue));
         updateProfile(profile, fxmlPath, imagePath, logo);
@@ -64,7 +67,15 @@ public class ServerButtonState {
             playersOnline.set(0);
             maxPlayers.set(0);
             pingAvailable.set(false);
-            onlineText.set("0 / 0");
+            onlineText.set(application.getTranslation("runtime.server.status.checking", "Checking…"));
+            pingText.set("— ms");
+            return;
+        }
+        if (report.maxPlayers < 0) {
+            playersOnline.set(0);
+            maxPlayers.set(0);
+            pingAvailable.set(false);
+            onlineText.set(application.getTranslation("runtime.server.status.unavailable", "Unavailable"));
             pingText.set("— ms");
             return;
         }

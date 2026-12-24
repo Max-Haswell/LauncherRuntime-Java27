@@ -16,8 +16,8 @@
     <AnchorPane prefHeight="200.0" prefWidth="200.0" AnchorPane.bottomAnchor="95.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="15.0">
         <children>
             <HBox id="serverMetrics" alignment="CENTER" spacing="5.0" AnchorPane.rightAnchor="3.0" AnchorPane.topAnchor="-6.0">
-                <Label id="online" alignment="CENTER" minWidth="68.0" prefWidth="68.0" styleClass="online-count" text="0 / 0" />
-                <Label id="ping" alignment="CENTER" minWidth="58.0" prefWidth="58.0" styleClass="online-ping" text="— ms" />
+                <Label id="online" alignment="CENTER" minWidth="88.0" prefWidth="88.0" styleClass="online-count" text="0 / 0" />
+                <Label id="ping" alignment="CENTER" minWidth="52.0" prefWidth="52.0" styleClass="online-ping" text="— ms" />
             </HBox>
             <Label id="speedLoad" alignment="CENTER" maxWidth="75.0" prefWidth="75.0" styleClass="online-violet" text="0 m/s" visible="false" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="-6.0" />
             <Button id="reset" maxWidth="75.0" prefWidth="75.0" text="%runtime.components.serverButton.reset" visible="false" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="-6.0">

@@ -120,6 +120,7 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
                     pingInFlight.remove(profileId);
                     if (error != null || result == null) {
                         logger.debug("Ping request failed for profile {}", profileId, error);
+                        contextHelper.runInFxThread(() -> application.pingService.markUnavailable(profileId));
                         return;
                     }
                     long latencyMillis = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
@@ -128,6 +129,7 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
             } catch (Throwable error) {
                 pingInFlight.remove(profileId);
                 logger.debug("Could not request ping for profile {}", profileId, error);
+                contextHelper.runInFxThread(() -> application.pingService.markUnavailable(profileId));
             }
         }
     }

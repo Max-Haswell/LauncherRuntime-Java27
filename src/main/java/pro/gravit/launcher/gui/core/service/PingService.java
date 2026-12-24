@@ -35,6 +35,10 @@ public class PingService {
         getPingReportProperty(name).set(value);
     }
 
+    public void markUnavailable(UUID name) {
+        getPingReportProperty(name).set(new PingServerReport(name, -1, -1, -1));
+    }
+
     public void clear() {
         reports.values().forEach(report -> report.set(null));
     }

@@ -33,7 +33,7 @@ public class ServerButtonStateService {
             String fxmlPath = resolveServerButtonFxml(profile);
             ResolvedImage resolvedImage = resolveServerButtonImage(profile);
             if (currentState == null) {
-                return new ServerButtonState(profile, fxmlPath, resolvedImage.path(), resolvedImage.image(),
+                return new ServerButtonState(application, profile, fxmlPath, resolvedImage.path(), resolvedImage.image(),
                         pingService.getPingReportProperty(profileId));
             }
             currentState.updateProfile(profile, fxmlPath, resolvedImage.path(), resolvedImage.image());
