@@ -10,7 +10,7 @@
     -fx-border-width: 1px;
     -fx-border-radius: 16px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 20, 0.18, 0, 5);
-    -fx-padding: 8px;
+    -fx-padding: 4px;
 }
 #output {
     -fx-control-inner-background: #07101B;

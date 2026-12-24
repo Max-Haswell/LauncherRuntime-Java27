@@ -42,6 +42,7 @@ public class DebugScene extends FxScene {
         // on the JavaFX application thread, so create it here rather than in the FXML file.
         output = new WebView();
         output.setId("output");
+        output.setStyle("-fx-background-color: #142231;");
 
         // Rebuild this scene with explicit top and bottom anchors. Keep the toolbar at
         // the top and reserve the remaining area for the scrollable output.

@@ -1,9 +1,11 @@
 package pro.gravit.launcher.gui.scenes.debug;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.web.WebView;
+import javafx.util.Duration;
 import pro.gravit.launcher.core.backend.LauncherBackendAPI;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 
@@ -19,7 +21,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
             <!doctype html><html><head><meta charset=\"UTF-8\"><style>
             html,body{margin:0;width:100%;height:100%;background:#142231;color:#f7f9fc}
             body{overflow:auto;font:13px 'Cascadia Mono','Consolas',monospace;line-height:1.35}
-            pre{box-sizing:border-box;margin:0;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+            pre{box-sizing:border-box;margin:0;padding:4px 8px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
             ::selection{background:rgba(72,215,146,.6);color:white}
             </style><script>window.__follow=true;window.addEventListener('scroll',function(){window.__follow=(window.innerHeight+window.scrollY>=document.body.scrollHeight-12)})</script>
             </head><body><pre id=\"log\"></pre></body></html>
@@ -29,7 +31,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     private final Object syncObject = new Object();
     private final StringBuilder logHistory = new StringBuilder();
     private String pendingText = "";
-    private boolean isOutputRunned;
+    private final PauseTransition flushTimer = new PauseTransition(Duration.millis(100));
     private volatile boolean pageReady;
     private Runnable terminateProcessCallback;
     private final boolean exitWhenStarted;
@@ -40,6 +42,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     public ProcessLogOutput(WebView output, boolean exitWhenStarted) {
         this.output = output;
         this.exitWhenStarted = exitWhenStarted;
+        flushTimer.setOnFinished(event -> flushPending());
         output.getEngine().getLoadWorker().stateProperty().addListener((observable, oldState, newState) -> {
             if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
                 pageReady = true;
@@ -77,10 +80,10 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
             logHistory.append(text);
             if (logHistory.length() > MAX_LENGTH) logHistory.delete(0, logHistory.length() - MAX_LENGTH);
             pendingText += text;
-            if (isOutputRunned) return;
-            isOutputRunned = true;
         }
-        runOnFx(this::flushPending);
+        runOnFx(() -> {
+            if (pageReady) flushTimer.playFromStart();
+        });
     }
 
     private void flushPending() {
@@ -92,16 +95,12 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
         final String html;
         final boolean replace;
         synchronized (syncObject) {
-            if (pendingText.isEmpty()) {
-                isOutputRunned = false;
-                return;
-            }
+            if (pendingText.isEmpty()) return;
             String history = logHistory.length() > DISPLAY_LENGTH
                     ? logHistory.substring(logHistory.length() - DISPLAY_LENGTH) : null;
             replace = history != null;
             html = colorize(replace ? history : pendingText);
             pendingText = "";
-            isOutputRunned = false;
         }
         String safeHtml = escapeJavaScript(html);
         String action = replace
@@ -110,10 +109,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
         action += "if(window.__follow){window.scrollTo(0,document.body.scrollHeight);}";
         output.getEngine().executeScript(action);
         synchronized (syncObject) {
-            if (!pendingText.isEmpty() && !isOutputRunned) {
-                isOutputRunned = true;
-                Platform.runLater(this::flushPending);
-            }
+            if (!pendingText.isEmpty()) runOnFx(() -> flushTimer.playFromStart());
         }
     }
 
