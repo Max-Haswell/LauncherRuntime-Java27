@@ -48,7 +48,7 @@ public class DebugScene extends FxScene {
             container.getChildren().add(fallback);
             return fallback;
         });
-        outputScroll = LookupHelper.lookupIfPossible(layout, "#outputScroll").orElseGet(() -> {
+        outputScroll = LookupHelper.<ScrollPane>lookupIfPossible(layout, "#outputScroll").orElseGet(() -> {
             ScrollPane fallback = new ScrollPane(output);
             fallback.setId("outputScroll");
             Pane container = LookupHelper.<Pane>lookupIfPossible(layout, "#output-detail").orElse(layout);
