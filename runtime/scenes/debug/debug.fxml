@@ -14,7 +14,8 @@
    <!-- Навбар -->
    <AnchorPane id="header" prefHeight="100.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
       <fx:include source="../../components/buttons/back.fxml" AnchorPane.leftAnchor="28.0" AnchorPane.topAnchor="34.0" />
-      <Label maxWidth="400.0" prefHeight="32.0" styleClass="scene-header" text="%runtime.scenes.debug.headingDebug" AnchorPane.leftAnchor="73.0" AnchorPane.topAnchor="34.0" />
+      <Label maxWidth="400.0" prefHeight="32.0" styleClass="scene-header" text="%runtime.scenes.debug.headingDebug" AnchorPane.leftAnchor="73.0" AnchorPane.topAnchor="26.0" />
+      <Button id="projectSupport" styleClass="debug-support" text="%runtime.scenes.debug.projectSupport" AnchorPane.leftAnchor="73.0" AnchorPane.topAnchor="58.0" />
       <!-- Кнопки управления -->
       <HBox id="controls" spacing="10.0" AnchorPane.rightAnchor="29.0" AnchorPane.topAnchor="34.0">
             <fx:include source="../../components/buttons/languageToggle.fxml" />

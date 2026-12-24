@@ -7,6 +7,8 @@ public class GuiModuleConfig {
     public String createAccountURL;
     @LauncherInject(value = "modules.javaruntime.forgotpassurl")
     public String forgotPassURL;
+    @LauncherInject(value = "modules.javaruntime.supporturl")
+    public String supportURL;
     @LauncherInject(value = "modules.javaruntime.lazy")
     public boolean lazy;
     @LauncherInject(value = "modules.javaruntime.disableofflinemode")
@@ -29,6 +31,7 @@ public class GuiModuleConfig {
         GuiModuleConfig config = new GuiModuleConfig();
         config.createAccountURL = "https://haswell.tech/index.php?do=register";
         config.forgotPassURL = "https://haswell.tech/index.php?do=lostpassword";
+        config.supportURL = "https://haswell.tech/";
         config.lazy = false;
         config.disableOfflineMode = false;
         config.autoAuth = false;

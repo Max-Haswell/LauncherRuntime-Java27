@@ -22,10 +22,16 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.net.ConnectException;
+import java.net.UnknownHostException;
 import java.util.concurrent.CompletableFuture;
 
 public class DebugScene extends FxScene {
     private static final String PASTE_ENDPOINT = "https://paste.rs/";
+    private static final DateTimeFormatter DIAGNOSTIC_TIME = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
     private volatile ProcessLogOutput processLogOutput;
     private WebView output;
     private ButtonBase uploadButton;
@@ -70,6 +76,10 @@ public class DebugScene extends FxScene {
 
         uploadButton = LookupHelper.lookup(header, "#controls", "#uploadLog");
         uploadButton.setOnAction(event -> uploadLog());
+        ButtonBase projectSupport = LookupHelper.lookup(header, "#projectSupport");
+        projectSupport.setVisible(application.guiModuleConfig.supportURL != null
+                && !application.guiModuleConfig.supportURL.isBlank());
+        projectSupport.setOnAction(event -> application.openURL(application.guiModuleConfig.supportURL));
         LookupHelper.<ButtonBase>lookupIfPossible(header, "#controls", "#copy").ifPresent((x) -> x.setOnAction((e) -> processLogOutput.copyToClipboard()));
         LookupHelper.<ButtonBase>lookup(header, "#back").setOnAction((e) -> {
             processLogOutput.detach();
@@ -89,15 +99,36 @@ public class DebugScene extends FxScene {
                     application.getTranslation("runtime.scenes.debug.upload.empty", "No log output to upload yet."));
             return;
         }
-        application.messageManager.showApplyDialog(
-                application.getTranslation("runtime.scenes.debug.upload.confirm.title", "Upload debug log?"),
-                application.getTranslation("runtime.scenes.debug.upload.confirm.text",
-                        "The log will be uploaded to paste.rs. It may contain your Windows username or file paths."),
-                this::performLogUpload, () -> { }, true);
+        String sanitized = sanitizeLogForSharing(processLogOutput.getText());
+        ButtonType uploadType = new ButtonType(
+                application.getTranslation("runtime.scenes.debug.upload.send", "Upload sanitized log"),
+                ButtonBar.ButtonData.OK_DONE);
+        Alert preview = new Alert(Alert.AlertType.CONFIRMATION, "", uploadType, ButtonType.CANCEL);
+        preview.setTitle(application.getTranslation("runtime.scenes.debug.upload.confirm.title", "Upload debug log?"));
+        preview.setHeaderText(application.getTranslation("runtime.scenes.debug.upload.preview.title",
+                "Review the report before sending it"));
+        preview.setContentText(application.getTranslation("runtime.scenes.debug.upload.confirm.text",
+                "The report is sanitized, but review it for private information before upload."));
+        TextArea previewText = new TextArea(sanitized);
+        previewText.setEditable(false);
+        previewText.setWrapText(true);
+        previewText.setPrefColumnCount(72);
+        previewText.setPrefRowCount(18);
+        preview.getDialogPane().setExpandableContent(previewText);
+        preview.getDialogPane().setExpanded(true);
+        preview.showAndWait().filter(uploadType::equals).ifPresent(button -> performLogUpload(sanitized));
     }
 
-    private void performLogUpload() {
-        String log = processLogOutput.getText();
+    private String sanitizeLogForSharing(String original) {
+        String sanitized = original
+                .replaceAll("(?im)(authorization\\s*[:=]\\s*(?:bearer\\s+)?)[^\\s,;]+", "$1[REDACTED]")
+                .replaceAll("(?im)((?:access[_-]?token|refresh[_-]?token|password|passwd|secret|client[_-]?secret)\\s*[:=]\\s*)[^\\s,;]+", "$1[REDACTED]")
+                .replaceAll("(?i)(C:\\\\Users\\\\)[^\\\\\\r\\n]+", "$1[REDACTED]")
+                .replaceAll("(?i)(/Users/|/home/)[^/\\s]+", "$1[REDACTED]");
+        return sanitized;
+    }
+
+    private void performLogUpload(String log) {
         uploadButton.setDisable(true);
         CompletableFuture.supplyAsync(() -> {
             try {
@@ -194,20 +225,50 @@ public class DebugScene extends FxScene {
 
     public void run(LauncherBackendAPI.ReadyProfile readyProfile) {
         try {
+            append(buildDiagnosticHeader());
             readyProfile.run(processLogOutput);
         } catch (Throwable e) {
             errorHandle(e);
         }
     }
 
+    private String buildDiagnosticHeader() {
+        var profile = application.profileService.getCurrentProfile();
+        String profileName = profile == null || profile.getName() == null ? "unknown" : profile.getName();
+        String localTime = DIAGNOSTIC_TIME.format(Instant.now().atZone(ZoneId.systemDefault()));
+        return "\n=== %s | %s ===\nProject: %s\nProfile: %s\nLauncher Java: %s (%s)\nOS: %s %s\n"
+                .formatted(localTime, application.config.projectName, application.config.projectName, profileName,
+                        System.getProperty("java.version", "unknown"), System.getProperty("java.vendor", "unknown"),
+                        System.getProperty("os.name", "unknown"), System.getProperty("os.arch", "unknown"));
+    }
+
     public void append(String text) {
         processLogOutput.append(text);
+    }
+
+    private String classifyFailure(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof OutOfMemoryError) {
+                return application.getTranslation("runtime.scenes.debug.diagnosis.memory",
+                        "Memory allocation failed. Close other applications and review the client's memory settings.");
+            }
+            if (cause instanceof UnsupportedClassVersionError) {
+                return application.getTranslation("runtime.scenes.debug.diagnosis.java",
+                        "The selected Java runtime cannot run a required class. Check the bundled Java runtime selection.");
+            }
+            if (cause instanceof UnknownHostException || cause instanceof ConnectException) {
+                return application.getTranslation("runtime.scenes.debug.diagnosis.network",
+                        "A network host could not be reached. Check your connection, DNS, firewall, and the project's service status.");
+            }
+        }
+        return application.getTranslation("runtime.scenes.debug.diagnosis.generic",
+                "No known cause could be identified. Share the reviewed diagnostic log with project support.");
     }
 
     @Override
     public void errorHandle(Throwable e) {
         if (!(e instanceof EOFException)) {
-            processLogOutput.append(e.toString());
+            processLogOutput.append("\n[Launcher diagnosis] " + classifyFailure(e) + "\n" + e + "\n");
         }
     }
 

@@ -3,6 +3,17 @@
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.78), 4, 0.36, 0, 1);
 }
+.debug-support {
+    -fx-background-color: rgba(8, 15, 25, 0.7);
+    -fx-background-radius: 8px;
+    -fx-border-color: rgba(255, 255, 255, 0.32);
+    -fx-border-radius: 8px;
+    -fx-text-fill: #F2F6FA;
+    -fx-font-size: 11px;
+    -fx-padding: 4px 10px;
+}
+.debug-support:hover { -fx-background-color: rgba(255, 255, 255, 0.18); }
+.debug-support:focused { -fx-border-color: #48D792; }
 #output-detail {
     -fx-background-color: rgba(20, 34, 49, 0.97);
     -fx-background-radius: 16px;
