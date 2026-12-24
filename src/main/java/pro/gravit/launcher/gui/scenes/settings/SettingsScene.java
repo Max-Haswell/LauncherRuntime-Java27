@@ -1,6 +1,9 @@
 package pro.gravit.launcher.gui.scenes.settings;
 
 import javafx.scene.control.ButtonBase;
+import javafx.scene.control.Button;
+import javafx.geometry.Pos;
+import javafx.scene.layout.HBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.layout.Pane;
@@ -112,9 +115,16 @@ public class SettingsScene extends BaseSettingsScene implements SceneSupportUser
             } catch (Exception exception) {
                 errorHandle(exception);
             }
-        }, null, e -> {
-            applySceneState(profile, false);
-        }, "settings");
+        }, null, null, "settings");
+
+        Button discardChanges = new Button(application.getTranslation(
+                "runtime.scenes.settings.resetChanges", "Сбросить изменения"));
+        discardChanges.getStyleClass().add("settings-reset-button");
+        discardChanges.setOnAction(event -> applySceneState(profile, false));
+        HBox resetRow = new HBox(discardChanges);
+        resetRow.setAlignment(Pos.CENTER_RIGHT);
+        resetRow.getStyleClass().add("settings-reset-row");
+        settingsList.getChildren().add(Math.min(1, settingsList.getChildren().size()), resetRow);
 
         for(var flag : profileSettings.getAvailableFlags()) {
             add(flag.name(), profileSettings.hasFlag(flag), (value) -> {

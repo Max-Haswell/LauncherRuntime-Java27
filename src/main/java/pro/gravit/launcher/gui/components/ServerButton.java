@@ -64,11 +64,7 @@ public class ServerButton extends FxComponent {
         onlineLabel.textProperty().bind(state.onlineTextProperty());
         pingLabel.textProperty().bind(state.pingTextProperty());
         updateConnectionStyle(onlineLabel);
-        updateConnectionStyle(pingLabel);
-        state.connectionStatusProperty().addListener((observable, oldValue, newValue) -> {
-            updateConnectionStyle(onlineLabel);
-            updateConnectionStyle(pingLabel);
-        });
+        state.connectionStatusProperty().addListener((observable, oldValue, newValue) -> updateConnectionStyle(onlineLabel));
         saveButton = LookupHelper.lookup(layout, "#save");
         resetButton = LookupHelper.lookup(layout, "#reset");
         layout.cursorProperty().bind(state.cursorProperty());

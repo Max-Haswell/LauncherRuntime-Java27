@@ -18,6 +18,7 @@ import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.core.impl.FxScene;
 import pro.gravit.launcher.gui.scenes.interfaces.SceneSupportUserBlock;
 import pro.gravit.launcher.runtime.client.DirBridge;
+import pro.gravit.launcher.base.profiles.ClientProfile;
 import pro.gravit.utils.helper.IOHelper;
 
 import java.io.IOException;
@@ -117,24 +118,32 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             return application.getTranslation("runtime.scenes.serverinfo.news.empty",
                     "No news has been published yet.");
         }
-        return news;
+        return news.replace("\\r", "\r").replace("\\n", "\n");
+    }
+
+    private Path resolveClientDirectory(ProfileFeatureAPI.ClientProfile profile) throws IOException {
+        if (!(profile instanceof ClientProfile localProfile)
+                || localProfile.getDir() == null || localProfile.getDir().isBlank()) {
+            throw new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirUnavailable",
+                    "Не удалось определить папку клиента выбранного сервера."));
+        }
+        Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
+        Path clientDir = updatesRoot.resolve(localProfile.getDir()).normalize();
+        if (!clientDir.startsWith(updatesRoot) || clientDir.equals(updatesRoot)) {
+            throw new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirInvalid",
+                    "Путь к папке клиента выходит за пределы каталога игры."));
+        }
+        return clientDir;
     }
 
     private void openScreenshotsFolder() {
         ProfileFeatureAPI.ClientProfile profile = application.profileService.getCurrentProfile();
         if (profile == null) return;
         try {
-            var cachedProfile = application.runtimeSettings.profiles == null ? null
-                    : application.runtimeSettings.profiles.stream()
-                            .filter(candidate -> candidate.getUUID().equals(profile.getUUID()))
-                            .findFirst().orElse(null);
-            if (cachedProfile == null || cachedProfile.getDir() == null || cachedProfile.getDir().isBlank()) {
-                throw new IOException("Не удалось определить папку клиента для выбранного профиля");
-            }
-            Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
-            Path clientDir = updatesRoot.resolve(cachedProfile.getDir()).normalize();
-            if (!clientDir.startsWith(updatesRoot) || clientDir.equals(updatesRoot)) {
-                throw new IOException("Папка клиента находится вне каталога игровых файлов");
+            Path clientDir = resolveClientDirectory(profile);
+            if (!Files.isDirectory(clientDir)) {
+                throw new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirMissing",
+                        "Клиент ещё не установлен. Сначала запустите его один раз."));
             }
             Path screenshotsDir = clientDir.resolve("screenshots").normalize();
             if (!screenshotsDir.startsWith(clientDir)) {
@@ -167,14 +176,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                     CompletableFuture.runAsync(() -> {
                         try {
                             Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
-                            var cachedProfile = application.runtimeSettings.profiles == null ? null
-                                    : application.runtimeSettings.profiles.stream()
-                                            .filter(candidate -> candidate.getUUID().equals(profile.getUUID()))
-                                            .findFirst().orElse(null);
-                            if (cachedProfile == null) {
-                                throw new IOException("Could not resolve local directory for profile " + profile.getUUID());
-                            }
-                            Path clientDir = updatesRoot.resolve(cachedProfile.getDir()).normalize();
+                            Path clientDir = resolveClientDirectory(profile);
                             if (clientDir.equals(updatesRoot) || !clientDir.startsWith(updatesRoot)) {
                                 throw new IOException("Refusing to delete a client directory outside the updates folder: " + clientDir);
                             }

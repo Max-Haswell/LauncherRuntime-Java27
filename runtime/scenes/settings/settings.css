@@ -111,3 +111,20 @@ ComboBox .list-cell:filled:hover, ComboBox .list-cell:filled:selected {
     -fx-background-color: #276A50;
     -fx-border-color: #48D792;
 }
+.settings-reset-row {
+    -fx-padding: 2px 0 6px 0;
+}
+.settings-reset-button {
+    -fx-min-height: 34px;
+    -fx-padding: 6px 14px;
+    -fx-background-color: rgba(174, 53, 62, 0.88);
+    -fx-background-radius: 8px;
+    -fx-border-color: rgba(255, 180, 184, 0.58);
+    -fx-border-radius: 8px;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.settings-reset-button:hover {
+    -fx-background-color: #D34955;
+    -fx-border-color: #FFD2D4;
+}
