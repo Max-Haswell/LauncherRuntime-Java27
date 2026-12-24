@@ -41,8 +41,21 @@ public class DebugScene extends FxScene {
 
     @Override
     protected void doInit() {
-        output = LookupHelper.lookup(layout, "#output");
-        outputScroll = LookupHelper.lookup(layout, "#outputScroll");
+        output = LookupHelper.<TextFlow>lookupIfPossible(layout, "#output").orElseGet(() -> {
+            TextFlow fallback = new TextFlow();
+            fallback.setId("output");
+            Pane container = LookupHelper.<Pane>lookupIfPossible(layout, "#output-detail").orElse(layout);
+            container.getChildren().add(fallback);
+            return fallback;
+        });
+        outputScroll = LookupHelper.lookupIfPossible(layout, "#outputScroll").orElseGet(() -> {
+            ScrollPane fallback = new ScrollPane(output);
+            fallback.setId("outputScroll");
+            Pane container = LookupHelper.<Pane>lookupIfPossible(layout, "#output-detail").orElse(layout);
+            if (output.getParent() instanceof Pane parent) parent.getChildren().remove(output);
+            container.getChildren().add(fallback);
+            return fallback;
+        });
         processLogOutput = new ProcessLogOutput(output, outputScroll,
                 !application.runtimeSettings.globalSettings.debugAllClients);
         LookupHelper.<ButtonBase>lookupIfPossible(header, "#controls", "#kill").ifPresent((x) -> x.setOnAction((e) -> {

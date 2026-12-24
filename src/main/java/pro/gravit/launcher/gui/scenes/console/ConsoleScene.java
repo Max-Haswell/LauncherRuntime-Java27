@@ -6,6 +6,7 @@ import javafx.event.ActionEvent;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.Pane;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.core.impl.FxScene;
@@ -28,7 +29,15 @@ public class ConsoleScene extends FxScene {
 
     @Override
     protected void doInit() {
-        output = LookupHelper.lookup(layout, "#output");
+        output = LookupHelper.<TextArea>lookupIfPossible(layout, "#output").orElseGet(() -> {
+            logger.warn("Console FXML is missing #output; creating a fallback text area");
+            TextArea fallback = new TextArea();
+            fallback.setId("output");
+            fallback.setEditable(false);
+            Pane container = LookupHelper.<Pane>lookupIfPossible(layout, "#output-detail").orElse(layout);
+            container.getChildren().add(fallback);
+            return fallback;
+        });
         commandLine = LookupHelper.lookup(layout, "#commandInput");
         LogHelper.addOutput(this::append, LogHelper.OutputTypes.PLAIN);
         commandLine.setOnAction(this::send);
