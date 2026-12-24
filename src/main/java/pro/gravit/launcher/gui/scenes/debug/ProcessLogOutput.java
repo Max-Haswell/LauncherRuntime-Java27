@@ -1,38 +1,52 @@
 package pro.gravit.launcher.gui.scenes.debug;
 
 import javafx.application.Platform;
-import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
-import javafx.scene.input.ScrollEvent;
+import javafx.scene.web.WebView;
 import pro.gravit.launcher.core.backend.LauncherBackendAPI;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
-import pro.gravit.launcher.gui.core.impl.ContextHelper;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     static final int MAX_LENGTH = 4 * 1024 * 1024;
     private static final int DISPLAY_LENGTH = 512 * 1024;
-    private final TextArea output;
+    private static final Pattern LEVEL = Pattern.compile("\\b(INFO|ERROR|WARN)\\b");
+    private static final String PAGE = """
+            <!doctype html><html><head><meta charset=\"UTF-8\"><style>
+            html,body{margin:0;width:100%;height:100%;background:#07101b;color:#f1f5f9}
+            body{overflow:auto;font:13px 'Cascadia Mono','Consolas',monospace;line-height:1.35}
+            pre{box-sizing:border-box;margin:0;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+            ::selection{background:rgba(72,215,146,.6);color:white}
+            </style><script>window.__follow=true;window.addEventListener('scroll',function(){window.__follow=(window.innerHeight+window.scrollY>=document.body.scrollHeight-12)})</script>
+            </head><body><pre id=\"log\"></pre></body></html>
+            """;
+
+    private final WebView output;
     private final Object syncObject = new Object();
     private final StringBuilder logHistory = new StringBuilder();
     private String pendingText = "";
     private boolean isOutputRunned;
-    private volatile boolean followOutput = true;
+    private volatile boolean pageReady;
     private Runnable terminateProcessCallback;
     private final boolean exitWhenStarted;
     final AtomicBoolean isReadyToExit = new AtomicBoolean();
     private final AtomicBoolean isRunned = new AtomicBoolean();
     private final AtomicBoolean isAttached = new AtomicBoolean(true);
 
-    public ProcessLogOutput(TextArea output, boolean exitWhenStarted) {
+    public ProcessLogOutput(WebView output, boolean exitWhenStarted) {
         this.output = output;
         this.exitWhenStarted = exitWhenStarted;
-        output.addEventFilter(ScrollEvent.SCROLL, event -> {
-            if (event.getDeltaY() < 0) followOutput = false;
-            else if (event.getDeltaY() > 0) followOutput = true;
+        output.getEngine().getLoadWorker().stateProperty().addListener((observable, oldState, newState) -> {
+            if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
+                pageReady = true;
+                flushPending();
+            }
         });
+        output.getEngine().loadContent(PAGE, "text/html");
     }
 
     public String getText() {
@@ -46,7 +60,9 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
             logHistory.setLength(0);
             pendingText = "";
         }
-        ContextHelper.runInFxThreadStatic(output::clear);
+        runOnFx(() -> {
+            if (pageReady) output.getEngine().executeScript("document.getElementById('log').innerHTML='';window.scrollTo(0,0);window.__follow=true;");
+        });
     }
 
     public void copyToClipboard() {
@@ -57,43 +73,84 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
 
     public void append(String text) {
         if (text == null || text.isEmpty()) return;
-        boolean needRun = false;
         synchronized (syncObject) {
             logHistory.append(text);
-            if (logHistory.length() > MAX_LENGTH) {
-                logHistory.delete(0, logHistory.length() - MAX_LENGTH);
-            }
+            if (logHistory.length() > MAX_LENGTH) logHistory.delete(0, logHistory.length() - MAX_LENGTH);
             pendingText += text;
-            if (!isOutputRunned) {
-                needRun = true;
-                isOutputRunned = true;
-            }
+            if (isOutputRunned) return;
+            isOutputRunned = true;
         }
-        if (needRun) {
-            ContextHelper.runInFxThreadStatic(this::flushPending);
-        }
+        runOnFx(this::flushPending);
     }
 
     private void flushPending() {
-        String toRender;
-        String history;
+        if (!Platform.isFxApplicationThread()) {
+            runOnFx(this::flushPending);
+            return;
+        }
+        if (!pageReady) return;
+        final String html;
+        final boolean replace;
         synchronized (syncObject) {
-            toRender = pendingText;
+            if (pendingText.isEmpty()) {
+                isOutputRunned = false;
+                return;
+            }
+            String history = logHistory.length() > DISPLAY_LENGTH
+                    ? logHistory.substring(logHistory.length() - DISPLAY_LENGTH) : null;
+            replace = history != null;
+            html = colorize(replace ? history : pendingText);
             pendingText = "";
             isOutputRunned = false;
-            history = logHistory.length() > DISPLAY_LENGTH
-                    ? logHistory.substring(logHistory.length() - DISPLAY_LENGTH)
-                    : null;
         }
-        if (history != null) output.setText(history);
-        else output.appendText(toRender);
-        if (followOutput) Platform.runLater(() -> output.setScrollTop(Double.MAX_VALUE));
+        String safeHtml = escapeJavaScript(html);
+        String action = replace
+                ? "document.getElementById('log').innerHTML='" + safeHtml + "';"
+                : "document.getElementById('log').insertAdjacentHTML('beforeend','" + safeHtml + "');";
+        action += "if(window.__follow){window.scrollTo(0,document.body.scrollHeight);}";
+        output.getEngine().executeScript(action);
         synchronized (syncObject) {
             if (!pendingText.isEmpty() && !isOutputRunned) {
                 isOutputRunned = true;
                 Platform.runLater(this::flushPending);
             }
         }
+    }
+
+    private String colorize(String text) {
+        Matcher matcher = LEVEL.matcher(text);
+        StringBuilder html = new StringBuilder(text.length() + 128);
+        int position = 0;
+        while (matcher.find()) {
+            html.append(escapeHtml(text.substring(position, matcher.start())));
+            String color = switch (matcher.group()) {
+                case "INFO" -> "#48e08f";
+                case "ERROR" -> "#ff5d62";
+                case "WARN" -> "#ffd166";
+                default -> "#f1f5f9";
+            };
+            html.append("<span style=\"color:").append(color).append(";font-weight:700\">")
+                    .append(matcher.group()).append("</span>");
+            position = matcher.end();
+        }
+        html.append(escapeHtml(text.substring(position)));
+        return html.toString();
+    }
+
+    private static String escapeHtml(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                .replace("\"", "&quot;").replace("'", "&#39;");
+    }
+
+    private static String escapeJavaScript(String text) {
+        return text.replace("\\", "\\\\").replace("'", "\\'")
+                .replace("\r", "\\r").replace("\n", "\\n")
+                .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
+    }
+
+    private static void runOnFx(Runnable runnable) {
+        if (Platform.isFxApplicationThread()) runnable.run();
+        else Platform.runLater(runnable);
     }
 
     @Override
@@ -112,22 +169,19 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     public void onFinished(int code) {
         super.onFinished(code);
         isRunned.set(false);
-        if (!isAttached.get()) return;
-        append(String.format("\nProcess finished with exit code %s\n", code));
+        if (isAttached.get()) append(String.format("\nProcess finished with exit code %s\n", code));
     }
 
     @Override
     public void onNormalOutput(byte[] buf, int offset, int size) {
         super.onNormalOutput(buf, offset, size);
-        if (!isAttached.get()) return;
-        append(new String(buf, offset, size));
+        if (isAttached.get()) append(new String(buf, offset, size));
     }
 
     @Override
     public void onErrorOutput(byte[] buf, int offset, int size) {
         super.onErrorOutput(buf, offset, size);
-        if (!isAttached.get()) return;
-        append(new String(buf, offset, size));
+        if (isAttached.get()) append(new String(buf, offset, size));
     }
 
     public void terminate() {

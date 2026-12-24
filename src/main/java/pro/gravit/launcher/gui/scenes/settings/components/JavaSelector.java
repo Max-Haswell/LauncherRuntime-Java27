@@ -80,7 +80,22 @@ public class JavaSelector {
             }
             compatibleJavas.add(version);
         }
-        return new LoadResult(compatibleJavas, profileSettings.getSelectedJava());
+        LauncherBackendAPI.Java selectedJava = profileSettings.getSelectedJava();
+        if (selectedJava == null) {
+            // On a fresh profile prefer compatible Java 27, using the backend's recommended
+            // build first. Fall back only when the profile cannot run on Java 27.
+            selectedJava = compatibleJavas.stream()
+                    .filter(java -> java.getMajorVersion() == 27 && profileSettings.isRecommended(java))
+                    .findFirst()
+                    .orElseGet(() -> compatibleJavas.stream()
+                            .filter(java -> java.getMajorVersion() == 27)
+                            .findFirst()
+                            .orElseGet(() -> compatibleJavas.stream()
+                                    .filter(profileSettings::isRecommended)
+                                    .findFirst()
+                                    .orElse(null)));
+        }
+        return new LoadResult(compatibleJavas, selectedJava);
     }
 
     private void onSelectionChanged() {

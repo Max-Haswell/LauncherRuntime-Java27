@@ -68,7 +68,7 @@ public class ServerButtonState {
             maxPlayers.set(0);
             pingAvailable.set(false);
             onlineText.set(application.getTranslation("runtime.server.status.checking", "Checking…"));
-            pingText.set("— ms");
+            pingText.set(application.getTranslation("runtime.server.ping.unknown", "Ping —"));
             return;
         }
         if (report.maxPlayers < 0) {
@@ -82,8 +82,14 @@ public class ServerButtonState {
         playersOnline.set(report.playersOnline);
         maxPlayers.set(report.maxPlayers);
         pingAvailable.set(true);
-        onlineText.set("%d / %d".formatted(report.playersOnline, report.maxPlayers));
-        pingText.set(report.latencyMillis < 0 ? "— ms" : "%d ms".formatted(report.latencyMillis));
+        String separator = application.getTranslation("runtime.server.players.separator", "of");
+        onlineText.set("%d %s %d".formatted(report.playersOnline, separator, report.maxPlayers));
+        if (report.latencyMillis < 0) {
+            pingText.set(application.getTranslation("runtime.server.ping.unknown", "Ping —"));
+        } else {
+            String pingFormat = application.getTranslation("runtime.server.ping.format", "Ping %d ms");
+            pingText.set(pingFormat.formatted(report.latencyMillis));
+        }
     }
 
     public UUID getProfileId() {

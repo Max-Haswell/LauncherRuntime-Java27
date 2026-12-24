@@ -4,7 +4,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.TextArea;
+import javafx.scene.web.WebView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
@@ -18,7 +18,6 @@ import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.core.impl.FxScene;
 
 import java.io.EOFException;
-import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
 public class DebugScene extends FxScene {
     private static final String PASTE_ENDPOINT = "https://paste.rs/";
     private volatile ProcessLogOutput processLogOutput;
-    private TextArea output;
+    private WebView output;
     private ButtonBase uploadButton;
 
     public DebugScene(JavaFXApplication application) {
@@ -38,17 +37,11 @@ public class DebugScene extends FxScene {
 
     @Override
     protected void doInit() {
-        output = LookupHelper.<TextArea>lookupIfPossible(layout, "#output").orElseGet(() -> {
-            TextArea fallback = new TextArea();
+        output = LookupHelper.<WebView>lookupIfPossible(layout, "#output").orElseGet(() -> {
+            WebView fallback = new WebView();
             fallback.setId("output");
-            fallback.setEditable(false);
-            fallback.setWrapText(true);
             return fallback;
         });
-        output.setWrapText(true);
-        output.setStyle("-fx-control-inner-background: #07101B; -fx-text-fill: #F1F5F9; "
-                + "-fx-font-family: 'Cascadia Mono', 'Consolas', 'Monospaced'; "
-                + "-fx-font-size: 13px; -fx-font-smoothing-type: lcd;");
 
         // Rebuild this scene with explicit top and bottom anchors. Keep the toolbar at
         // the top and reserve the remaining area for the scrollable output.
