@@ -1,4 +1,36 @@
-#version {
-    -fx-text-fill: -fx-colors-text-secondary;
-    -fx-font-size: 8pt;
+.scene-header {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.78), 4, 0.36, 0, 1);
+}
+#output-detail {
+    -fx-background-color: rgba(7, 13, 22, 0.96);
+    -fx-background-radius: 16px;
+    -fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-border-width: 1px;
+    -fx-border-radius: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 20, 0.18, 0, 5);
+    -fx-padding: 8px;
+}
+#outputScroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+#outputScroll .viewport, #outputScroll .content {
+    -fx-background-color: transparent;
+}
+#output {
+    -fx-background-color: transparent;
+    -fx-font-family: 'Consolas', 'Monospaced';
+    -fx-font-size: 11px;
+}
+#outputScroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10px;
+}
+#outputScroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(130, 150, 170, 0.72);
+    -fx-background-radius: 6px;
 }

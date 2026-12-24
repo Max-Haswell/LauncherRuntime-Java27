@@ -1,56 +1,63 @@
-/*-- Информация о загрузке --*/
+.scene-header {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 4, 0.38, 0, 1);
+}
 #outputUpdate {
-    -fx-text-fill: -fx-colors-text;
+    -fx-control-inner-background: rgba(7, 13, 22, 0.94);
+    -fx-background-color: rgba(7, 13, 22, 0.94);
+    -fx-text-fill: #EAF0F5;
+    -fx-highlight-fill: #276A50;
+    -fx-highlight-text-fill: #FFFFFF;
     -fx-font-size: 12px;
+    -fx-background-radius: 14px;
+    -fx-border-color: rgba(255, 255, 255, 0.25);
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px;
 }
-.anchor-block-information {
-    -fx-padding: 15px 20px 40px 15px;
+#outputUpdate .content {
+    -fx-background-color: rgba(7, 13, 22, 0.94);
+    -fx-background-radius: 14px;
 }
-/*-- Вывод данных --*/
+.anchor-block-information { -fx-padding: 15px 20px 40px 15px; }
 #update-detail {
-    -fx-background-color: -fx-colors-base;
-    -fx-background-radius: 20px;
-    -fx-effect: -fx-effect-dropshadow;
+    -fx-background-color: rgba(8, 15, 25, 0.96);
+    -fx-background-radius: 18px;
+    -fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-border-radius: 18px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 18, 0.2, 0, 5);
 }
 #speed {
-    -fx-text-fill: linear-gradient(to right, #7248A7 0%, #2C03A8 100%);
-    -fx-text-align: center;
-    -fx-font-size: 48px;
+    -fx-text-fill: #A98BFF;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 4, 0.35, 0, 1);
+    -fx-text-alignment: center;
+    -fx-font-size: 46px;
     -fx-font-weight: bold;
 }
-#speed-text {
-    -fx-font-size: 14px;
+#speed-text, #volume {
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: -fx-colors-text;
+    -fx-text-fill: #EAF0F5;
 }
-#volume {
-    -fx-text-fill: -fx-colors-text;
-}
-.speedError {
-    -fx-text-fill: -fx-red;
-    -fx-font-size: 48px;
-}
-/* Прогресс бар */
+.speedError { -fx-text-fill: #FF7474; -fx-font-size: 44px; }
 ProgressBar {
     -fx-indeterminate-bar-flip: false;
-    -fx-background-color: -fx-colors-baseG;
-    -fx-background-radius: 0px 10px 10px 0px;
-    -fx-effect: -fx-effect-dropshadow;
+    -fx-background-color: rgba(7, 13, 22, 0.92);
+    -fx-background-radius: 10px;
+    -fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-border-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 10, 0.16, 0, 3);
 }
-ProgressBar>.bar {
-    -fx-background-color: -fx-updateGR;
-    -fx-background-insets: 0px;
-    -fx-background-radius: 0px 10px 10px 0px;
+ProgressBar > .bar {
+    -fx-background-color: linear-gradient(to right, #48D792, #6B36FF);
+    -fx-background-insets: 0;
+    -fx-background-radius: 9px;
 }
-ProgressBar>.track {
+ProgressBar > .track {
     -fx-background-color: transparent;
     -fx-background-insets: 0;
-    -fx-background-radius: 0px 10px 10px 0px;
+    -fx-background-radius: 9px;
 }
-/* Добавляется при ошибке загрузки */
-.progressError>.bar {
-    -fx-background-color: -fx-errorGR;
-}
-#splashUpdate {
-    -fx-effect: dropshadow(gaussian, rgba(72, 215, 146, 0.45), 14, 0.2, 0, 0);
-}
+.progressError > .bar { -fx-background-color: #DB4D4D; }
+#splashUpdate { -fx-effect: dropshadow(gaussian, rgba(72, 215, 146, 0.45), 14, 0.2, 0, 0); }
