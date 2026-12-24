@@ -6,6 +6,7 @@ import javafx.application.Application;
 import pro.gravit.launcher.runtime.LauncherEngine;
 import pro.gravit.launcher.runtime.gui.RuntimeProvider;
 import pro.gravit.launcher.runtime.utils.LauncherUpdater;
+import pro.gravit.launcher.base.request.update.LauncherRequest;
 import pro.gravit.utils.helper.IOHelper;
 
 import java.io.IOException;
@@ -13,6 +14,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.lang.management.ManagementFactory;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
@@ -41,6 +44,7 @@ public class StdJavaRuntimeProvider implements RuntimeProvider {
     @Override
     public void run(String[] args) {
         logger.debug("Start JavaFX Application");
+        if (isWindowsExecutableLauncher()) registerWindowsExecutableUpdateRestart();
         Application.launch(JavaFXApplication.class, args);
         logger.debug("Post Application.launch method invoked");
         if (updatePath != null) {
@@ -75,6 +79,68 @@ public class StdJavaRuntimeProvider implements RuntimeProvider {
             if (!replaced) logger.warn("Launcher restarted without applying the downloaded update");
         }
 
+    }
+
+    private boolean isWindowsExecutableLauncher() {
+        return System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("windows")
+                && !LauncherRequest.JAR_BINARY;
+    }
+
+    /**
+     * LauncherBackendImpl currently relaunches updates through `java -jar`, which cannot run
+     * the native Windows launcher executable. A detached helper waits for this JVM to exit,
+     * installs the staged binary, then starts the replacement executable.
+     */
+    private void registerWindowsExecutableUpdateRestart() {
+        final Path target;
+        try {
+            target = LauncherUpdater.getLauncherPath().toAbsolutePath();
+        } catch (Throwable error) {
+            logger.error("Could not determine native launcher path for restart helper", error);
+            return;
+        }
+        long sessionStartedAt = System.currentTimeMillis();
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                Path script = Files.createTempFile(Path.of(System.getProperty("java.io.tmpdir")),
+                        "launcher-exe-restart-", ".ps1");
+                String scriptBody = """
+                        param([int]$ParentId,[string]$Target64,[long]$StartedAt)
+                        $ErrorActionPreference = 'Stop'
+                        $log = Join-Path $env:USERPROFILE 'LauncherRuntime-restart.log'
+                        function Write-Log([string]$message) { Add-Content -LiteralPath $log -Value ((Get-Date -Format o) + ' ' + $message) }
+                        try {
+                            try { Wait-Process -Id $ParentId -ErrorAction Stop } catch { }
+                            $target = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Target64))
+                            $started = [DateTimeOffset]::FromUnixTimeMilliseconds($StartedAt).UtcDateTime.AddSeconds(-5)
+                            $update = Get-ChildItem -LiteralPath $env:TEMP -Filter 'launcher-update-*.jar' -File -ErrorAction SilentlyContinue |
+                                Where-Object { $_.CreationTimeUtc -ge $started } |
+                                Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+                            if ($null -eq $update) { exit 0 }
+                            $staged = $target + '.restart-stage'
+                            Copy-Item -LiteralPath $update.FullName -Destination $staged -Force
+                            Move-Item -LiteralPath $staged -Destination $target -Force
+                            Remove-Item -LiteralPath $update.FullName -Force -ErrorAction SilentlyContinue
+                            Write-Log ('Installed updated launcher: ' + $target)
+                            Start-Process -FilePath $target
+                        } catch {
+                            Write-Log ('Launcher restart/update failed: ' + $_.Exception.ToString())
+                        } finally {
+                            Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue
+                        }
+                        """;
+                Files.writeString(script, scriptBody, StandardCharsets.US_ASCII);
+                String target64 = Base64.getEncoder().encodeToString(target.toString().getBytes(StandardCharsets.UTF_8));
+                new ProcessBuilder("powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive",
+                        "-ExecutionPolicy", "Bypass", "-File", script.toString(),
+                        Long.toString(ProcessHandle.current().pid()), target64, Long.toString(sessionStartedAt))
+                        .redirectErrorStream(true)
+                        .start();
+                logger.info("Registered detached updater for native launcher {}", target);
+            } catch (Exception error) {
+                logger.error("Could not start detached native launcher update helper", error);
+            }
+        }, "launcher-native-exe-update-restart"));
     }
 
     private void restartLauncher(Path target, String[] applicationArgs) {
