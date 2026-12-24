@@ -87,13 +87,13 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
         Path newsFile = DirBridge.dir.resolve("server-news").resolve(profileId + ".txt");
         String resourceName = "runtime/server-news/" + profileId + ".txt";
         try {
-            if (Files.exists(newsFile)) return Files.readString(newsFile, java.nio.charset.StandardCharsets.UTF_8);
+            if (Files.exists(newsFile)) return presentNews(Files.readString(newsFile, java.nio.charset.StandardCharsets.UTF_8));
             try (var stream = getClass().getClassLoader().getResourceAsStream(resourceName)) {
                 if (stream != null) {
                     String initial = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                     Files.createDirectories(newsFile.getParent());
                     Files.writeString(newsFile, initial, java.nio.charset.StandardCharsets.UTF_8);
-                    return initial;
+                    return presentNews(initial);
                 }
             }
             try (var stream = getClass().getClassLoader().getResourceAsStream("runtime/server-news.txt")) {
@@ -101,13 +101,21 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                     String initial = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                     Files.createDirectories(newsFile.getParent());
                     Files.writeString(newsFile, initial, java.nio.charset.StandardCharsets.UTF_8);
-                    return initial;
+                    return presentNews(initial);
                 }
             }
         } catch (IOException error) {
             logger.warn("Unable to read news for profile {} from {}", profileId, newsFile, error);
         }
-        return "Server news will appear here.";
+        return presentNews("");
+    }
+
+    private String presentNews(String news) {
+        if (news == null || news.isBlank()) {
+            return application.getTranslation("runtime.scenes.serverinfo.news.empty",
+                    "No news has been published yet.");
+        }
+        return news;
     }
 
     private void confirmClientRedownload() {

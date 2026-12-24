@@ -124,7 +124,9 @@ public abstract class FxStage {
             }
             stackPane.getChildren().set(scenePosition.get(), visualComponent.getFxmlRoot());
         }
-        stage.sizeToScene();
+        // Size only on first show. Preserve a user's chosen window size across screen
+        // navigation so anchored layouts can adapt instead of snapping back every time.
+        if (!stage.isShowing()) stage.sizeToScene();
         long mountedAt = System.nanoTime();
         visualComponent.postInit();
         long postInitFinishedAt = System.nanoTime();

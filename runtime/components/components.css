@@ -50,6 +50,22 @@
     -fx-background-color: rgba(45, 75, 145, 0.96);
     -fx-border-color: rgba(158, 190, 255, 0.78);
 }
+.server-state-online {
+    -fx-background-color: rgba(25, 125, 83, 0.96);
+    -fx-border-color: rgba(126, 255, 193, 0.8);
+}
+.server-state-unavailable {
+    -fx-background-color: rgba(154, 48, 57, 0.96);
+    -fx-border-color: rgba(255, 132, 140, 0.88);
+}
+.server-state-checking {
+    -fx-background-color: rgba(130, 91, 32, 0.96);
+    -fx-border-color: rgba(255, 205, 112, 0.86);
+}
+#save, #reset {
+    -fx-min-height: 42px;
+    -fx-background-insets: 0;
+}
 #save {
     -fx-font-weight: bold;
     -fx-font-size: 14px;

@@ -420,6 +420,20 @@ Separator:vertical .line {
     -fx-background-insets: 0;
     -fx-text-fill: #FFFFFF;
 }
+#header .settings-button, #header .logout-button, #header .redownload-button {
+    -fx-min-height: 42px;
+    -fx-pref-height: 42px;
+    -fx-max-height: 42px;
+    -fx-background-radius: 9px;
+    -fx-border-color: rgba(255, 255, 255, 0.42);
+    -fx-border-width: 1px;
+    -fx-border-radius: 9px;
+}
+#header .settings-button:focused, #header .logout-button:focused, #header .redownload-button:focused,
+#header .icon-button:focused {
+    -fx-border-color: #48D792;
+    -fx-border-width: 1.5px;
+}
 #header .settings-button:hover, #header .logout-button:hover, #header .redownload-button:hover {
     -fx-background-color: rgba(255, 255, 255, 0.18);
 }

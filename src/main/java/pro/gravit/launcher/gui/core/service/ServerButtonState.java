@@ -32,6 +32,7 @@ public class ServerButtonState {
     private final IntegerProperty playersOnline = new SimpleIntegerProperty(0);
     private final IntegerProperty maxPlayers = new SimpleIntegerProperty(0);
     private final BooleanProperty pingAvailable = new SimpleBooleanProperty(false);
+    private final StringProperty connectionStatus = new SimpleStringProperty("checking");
     private final StringProperty onlineText = new SimpleStringProperty("0 / 0");
     private final StringProperty pingText = new SimpleStringProperty("— ms");
     private PingService.PingServerReport lastPingReport;
@@ -69,6 +70,7 @@ public class ServerButtonState {
             playersOnline.set(0);
             maxPlayers.set(0);
             pingAvailable.set(false);
+            connectionStatus.set("checking");
             onlineText.set(application.getTranslation("runtime.server.status.checking", "Checking…"));
             pingText.set(application.getTranslation("runtime.server.ping.unknown", "Ping —"));
             return;
@@ -77,13 +79,15 @@ public class ServerButtonState {
             playersOnline.set(0);
             maxPlayers.set(0);
             pingAvailable.set(false);
+            connectionStatus.set("unavailable");
             onlineText.set(application.getTranslation("runtime.server.status.unavailable", "Unavailable"));
-            pingText.set("— ms");
+            pingText.set(application.getTranslation("runtime.server.ping.unknown", "Ping —"));
             return;
         }
         playersOnline.set(report.playersOnline);
         maxPlayers.set(report.maxPlayers);
         pingAvailable.set(true);
+        connectionStatus.set("online");
         String separator = application.getTranslation("runtime.server.players.separator", "of");
         onlineText.set("%d %s %d".formatted(report.playersOnline, separator, report.maxPlayers));
         if (report.latencyMillis < 0) {
@@ -156,6 +160,10 @@ public class ServerButtonState {
 
     public BooleanProperty pingAvailableProperty() {
         return pingAvailable;
+    }
+
+    public StringProperty connectionStatusProperty() {
+        return connectionStatus;
     }
 
     public StringProperty onlineTextProperty() {

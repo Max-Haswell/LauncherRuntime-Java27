@@ -24,6 +24,8 @@ public class PrimaryStage extends FxStage {
         primaryStage.setTitle(title);
         stage.initStyle(StageStyle.TRANSPARENT);
         stage.setResizable(true);
+        stage.setMinWidth(860);
+        stage.setMinHeight(520);
         scene.setFill(Color.TRANSPARENT);
         // Icons
         try {

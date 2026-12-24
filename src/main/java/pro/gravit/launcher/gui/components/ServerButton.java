@@ -59,8 +59,16 @@ public class ServerButton extends FxComponent {
                     BackgroundPosition.CENTER, new BackgroundSize(100.0, 100.0, true, true, true, false)));
         }, state.logoProperty()));
         JavaFxUtils.setRadius(this.serverLogo, 20.0);
-        LookupHelper.<Labeled>lookup(layout, "#online").textProperty().bind(state.onlineTextProperty());
-        LookupHelper.<Labeled>lookup(layout, "#ping").textProperty().bind(state.pingTextProperty());
+        Labeled onlineLabel = LookupHelper.lookup(layout, "#online");
+        Labeled pingLabel = LookupHelper.lookup(layout, "#ping");
+        onlineLabel.textProperty().bind(state.onlineTextProperty());
+        pingLabel.textProperty().bind(state.pingTextProperty());
+        updateConnectionStyle(onlineLabel);
+        updateConnectionStyle(pingLabel);
+        state.connectionStatusProperty().addListener((observable, oldValue, newValue) -> {
+            updateConnectionStyle(onlineLabel);
+            updateConnectionStyle(pingLabel);
+        });
         saveButton = LookupHelper.lookup(layout, "#save");
         resetButton = LookupHelper.lookup(layout, "#reset");
         layout.cursorProperty().bind(state.cursorProperty());
@@ -80,6 +88,16 @@ public class ServerButton extends FxComponent {
         logger.debug("ServerButton init profile='{}' uuid={} fxml={} image={} totalMs={}",
                 state.getName(), profile.getUUID(), state.getFxmlPath(), state.getImagePath(),
                 String.format("%.3f", totalMs));
+    }
+
+    private void updateConnectionStyle(Labeled label) {
+        label.getStyleClass().removeAll("server-state-online", "server-state-unavailable", "server-state-checking");
+        String stateClass = switch (state.connectionStatusProperty().get()) {
+            case "online" -> "server-state-online";
+            case "unavailable" -> "server-state-unavailable";
+            default -> "server-state-checking";
+        };
+        label.getStyleClass().add(stateClass);
     }
 
     @Override
