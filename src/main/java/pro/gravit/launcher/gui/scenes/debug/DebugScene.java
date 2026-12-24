@@ -56,8 +56,9 @@ public class DebugScene extends FxScene {
             container.getChildren().add(fallback);
             return fallback;
         });
-        processLogOutput = new ProcessLogOutput(output, outputScroll,
-                !application.runtimeSettings.globalSettings.debugAllClients);
+        outputScroll.setFitToWidth(true);
+        outputScroll.setPannable(true);
+        processLogOutput = new ProcessLogOutput(output, outputScroll, false);
         LookupHelper.<ButtonBase>lookupIfPossible(header, "#controls", "#kill").ifPresent((x) -> x.setOnAction((e) -> {
             processLogOutput.terminate();
         }));
@@ -67,14 +68,15 @@ public class DebugScene extends FxScene {
         LookupHelper.<ButtonBase>lookupIfPossible(header, "#controls", "#copy").ifPresent((x) -> x.setOnAction((e) -> processLogOutput.copyToClipboard()));
         LookupHelper.<ButtonBase>lookup(header, "#back").setOnAction((e) -> {
             processLogOutput.detach();
-            processLogOutput = new ProcessLogOutput(output, outputScroll,
-                    !application.runtimeSettings.globalSettings.debugAllClients);
+            processLogOutput = new ProcessLogOutput(output, outputScroll, false);
             try {
                 switchToBackScene();
             } catch (Exception ex) {
                 errorHandle(ex);
             }
         });
+        // Keep the toolbar above the log panel even when JavaFX resizes the scene.
+        if (header != null) header.toFront();
 
     }
 
