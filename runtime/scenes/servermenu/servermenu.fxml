@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
@@ -21,8 +22,10 @@
         </HBox>
     </AnchorPane>
 
+    <!-- Поиск серверов и профилей -->
+    <TextField id="profileSearch" maxWidth="360.0" promptText="%runtime.scenes.servermenu.search" styleClass="profile-search" AnchorPane.leftAnchor="85.0" AnchorPane.rightAnchor="65.0" AnchorPane.topAnchor="91.0" />
     <!-- Блок списка серверов -->
-    <ScrollPane id="servers" fitToWidth="true" vbarPolicy="NEVER" vmax="0.0" AnchorPane.bottomAnchor="34.0" AnchorPane.leftAnchor="85.0" AnchorPane.rightAnchor="65.0" AnchorPane.topAnchor="130.0">
+    <ScrollPane id="servers" fitToWidth="true" vbarPolicy="NEVER" vmax="0.0" AnchorPane.bottomAnchor="34.0" AnchorPane.leftAnchor="85.0" AnchorPane.rightAnchor="65.0" AnchorPane.topAnchor="140.0">
         <HBox alignment="CENTER" spacing="20.0">
         </HBox>
     </ScrollPane>

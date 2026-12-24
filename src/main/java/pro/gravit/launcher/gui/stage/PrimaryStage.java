@@ -24,8 +24,9 @@ public class PrimaryStage extends FxStage {
         primaryStage.setTitle(title);
         stage.initStyle(StageStyle.TRANSPARENT);
         stage.setResizable(true);
-        stage.setMinWidth(860);
-        stage.setMinHeight(520);
+        var visualBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+        stage.setMinWidth(Math.min(860, visualBounds.getWidth()));
+        stage.setMinHeight(Math.min(520, visualBounds.getHeight()));
         scene.setFill(Color.TRANSPARENT);
         // Icons
         try {

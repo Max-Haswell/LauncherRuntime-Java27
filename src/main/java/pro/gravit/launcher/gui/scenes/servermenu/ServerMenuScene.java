@@ -6,6 +6,7 @@ import javafx.event.EventHandler;
 import javafx.util.Duration;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
@@ -27,6 +28,8 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
             LoggerFactory.getLogger(ServerMenuScene.class);
 
     private UserBlock userBlock;
+    private List<ProfileFeatureAPI.ClientProfile> profiles = List.of();
+    private TextField profileSearch;
     private Timeline pingTimeline;
     private final Set<UUID> pingInFlight = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -44,11 +47,17 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
                 errorHandle(exception);
             }
         });
+        profileSearch = LookupHelper.lookup(layout, "#profileSearch");
+        profileSearch.textProperty().addListener((observable, oldText, newText) -> renderProfiles());
         ScrollPane scrollPane = LookupHelper.lookup(layout, "#servers");
         scrollPane.setOnScroll(e -> {
             double widthContent = scrollPane.getWidth();
-            double offset = (widthContent * 0.15) / (scrollPane.getContent().getBoundsInLocal().getWidth() - widthContent) * Math.signum(e.getDeltaY());
-            scrollPane.setHvalue(scrollPane.getHvalue() - offset);
+            double overflow = scrollPane.getContent().getBoundsInLocal().getWidth() - widthContent;
+            if (overflow > 1) {
+                double offset = (widthContent * 0.15 / overflow) * Math.signum(e.getDeltaY());
+                scrollPane.setHvalue(Math.max(0, Math.min(1, scrollPane.getHvalue() - offset)));
+                e.consume();
+            }
         });
         isResetOnShow = true;
     }
@@ -65,35 +74,42 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
 
     @Override
     public void reset() {
-        List<ProfileFeatureAPI.ClientProfile> profiles = application.profileService.getProfiles() == null
-                ? new ArrayList<>()
-                : new ArrayList<>(application.profileService.getProfiles());
+        profiles = application.profileService.getProfiles() == null
+                ? new ArrayList<>() : new ArrayList<>(application.profileService.getProfiles());
         profiles.sort(Comparator.comparing(ProfileFeatureAPI.ClientProfile::getName,
                 Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
         application.serverButtonCacheService.syncProfiles(profiles);
+        renderProfiles();
+        refreshServerPings();
+        logger.debug("ServerMenu reset profileCount={} currentProfile={}", profiles.size(),
+                application.profileService.getCurrentProfile() == null
+                        ? "null" : application.profileService.getCurrentProfile().getName());
+        userBlock.reset();
+    }
+
+    private void renderProfiles() {
         ScrollPane scrollPane = LookupHelper.lookup(layout, "#servers");
         HBox serverList = (HBox) scrollPane.getContent();
         serverList.setSpacing(20);
         serverList.getChildren().clear();
-        int createdButtons = 0;
-        int reusedButtons = 0;
-        for (int index = 0; index < profiles.size(); index++) {
-            ProfileFeatureAPI.ClientProfile profile = profiles.get(index);
-            if (application.serverButtonCacheService.contains(profile.getUUID())) {
-                reusedButtons++;
-            } else {
-                createdButtons++;
-            }
+        String query = profileSearch == null || profileSearch.getText() == null
+                ? "" : profileSearch.getText().strip().toLowerCase(Locale.ROOT);
+        List<ProfileFeatureAPI.ClientProfile> matching = profiles.stream()
+                .filter(profile -> query.isEmpty() || (profile.getName() != null
+                        && profile.getName().toLowerCase(Locale.ROOT).contains(query)))
+                .toList();
+        for (int index = 0; index < matching.size(); index++) {
+            ProfileFeatureAPI.ClientProfile profile = matching.get(index);
             application.serverButtonCacheService.attachMenuButton(profile, serverList, index,
                     createServerButtonClickHandler(profile));
         }
-        refreshServerPings();
-        logger.debug("ServerMenu reset profileCount={} createdButtons={} reusedButtons={} currentProfile={}",
-                profiles.size(), createdButtons, reusedButtons,
-                application.profileService.getCurrentProfile() == null
-                        ? "null"
-                        : application.profileService.getCurrentProfile().getName());
-        userBlock.reset();
+        if (matching.isEmpty()) {
+            javafx.scene.control.Label empty = new javafx.scene.control.Label(application.getTranslation(
+                    query.isEmpty() ? "runtime.scenes.servermenu.empty" : "runtime.scenes.servermenu.search.empty",
+                    query.isEmpty() ? "No profiles available." : "No profiles match your search."));
+            empty.getStyleClass().add("profile-empty-state");
+            serverList.getChildren().add(empty);
+        }
     }
 
     private EventHandler<MouseEvent> createServerButtonClickHandler(ProfileFeatureAPI.ClientProfile profile) {

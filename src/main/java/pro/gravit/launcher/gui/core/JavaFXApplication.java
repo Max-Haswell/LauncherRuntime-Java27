@@ -8,6 +8,9 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.stage.Screen;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 import pro.gravit.launcher.base.Launcher;
 import pro.gravit.launcher.base.LauncherConfig;
 import pro.gravit.launcher.base.request.auth.AuthRequest;
@@ -81,6 +84,9 @@ public class JavaFXApplication extends Application {
     private static volatile LauncherBackendAPI.ResourceLayer resourceLayer;
     private AtomicBoolean isFirstStart = new AtomicBoolean();
     private final AtomicReference<UiActionTrace> pendingUiAction = new AtomicReference<>();
+    private double savedWindowWidth = 930;
+    private double savedWindowHeight = 560;
+    private PauseTransition windowSaveDebounce;
 
     public JavaFXApplication() {
         INSTANCE.set(this);
@@ -170,6 +176,16 @@ public class JavaFXApplication extends Application {
             gui.init();
             //
             mainStage.setScene(gui.loginScene, true);
+            var screenBounds = Screen.getPrimary().getVisualBounds();
+            stage.setWidth(Math.min(savedWindowWidth, screenBounds.getWidth()));
+            stage.setHeight(Math.min(savedWindowHeight, screenBounds.getHeight()));
+            windowSaveDebounce = new PauseTransition(Duration.millis(500));
+            windowSaveDebounce.setOnFinished(event -> persistWindowSize());
+            stage.widthProperty().addListener((observable, oldValue, newValue) -> windowSaveDebounce.playFromStart());
+            stage.heightProperty().addListener((observable, oldValue, newValue) -> windowSaveDebounce.playFromStart());
+            stage.maximizedProperty().addListener((observable, oldValue, maximized) -> {
+                if (!maximized) windowSaveDebounce.playFromStart();
+            });
             gui.background.init();
             mainStage.pushBackground(gui.background);
             mainStage.show();
@@ -274,6 +290,8 @@ public class JavaFXApplication extends Application {
             if (runtimeSettings.globalSettings == null) runtimeSettings.globalSettings = new RuntimeSettings.GlobalSettings();
             if (local.containsKey("prismVSync")) runtimeSettings.globalSettings.prismVSync = Boolean.parseBoolean(local.getProperty("prismVSync"));
             if (local.containsKey("debugAllClients")) runtimeSettings.globalSettings.debugAllClients = Boolean.parseBoolean(local.getProperty("debugAllClients"));
+            savedWindowWidth = Math.max(860, parseDimension(local.getProperty("windowWidth"), 930));
+            savedWindowHeight = Math.max(520, parseDimension(local.getProperty("windowHeight"), 560));
             String theme = local.getProperty("theme");
             if (theme != null) {
                 for (RuntimeSettings.LAUNCHER_THEME value : RuntimeSettings.LAUNCHER_THEME.values()) {
@@ -286,12 +304,31 @@ public class JavaFXApplication extends Application {
         }
     }
 
+    private static double parseDimension(String value, double fallback) {
+        if (value == null) return fallback;
+        try {
+            double parsed = Double.parseDouble(value);
+            return Double.isFinite(parsed) ? parsed : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    private void persistWindowSize() {
+        if (mainStage == null || mainStage.getStage().isMaximized()) return;
+        savedWindowWidth = Math.max(860, mainStage.getStage().getWidth());
+        savedWindowHeight = Math.max(520, mainStage.getStage().getHeight());
+        saveLocalUiSettings();
+    }
+
     public void saveLocalUiSettings() {
         Path file = DirBridge.dir.resolve("launcher-ui.properties");
         Properties local = new Properties();
         local.setProperty("autoAuth", Boolean.toString(runtimeSettings.autoAuth));
         local.setProperty("prismVSync", Boolean.toString(runtimeSettings.globalSettings.prismVSync));
         local.setProperty("debugAllClients", Boolean.toString(runtimeSettings.globalSettings.debugAllClients));
+        local.setProperty("windowWidth", Double.toString(savedWindowWidth));
+        local.setProperty("windowHeight", Double.toString(savedWindowHeight));
         local.setProperty("theme", runtimeSettings.theme == null || runtimeSettings.theme.name == null
                 ? "common" : runtimeSettings.theme.name);
         try {

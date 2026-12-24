@@ -19,6 +19,7 @@ public class UpdateScene extends FxScene {
     private ProgressBar progressBar;
     private Label speed;
     private Label volume;
+    private Label remaining;
     private TextArea logOutput;
     private Button cancel;
     private Label speedtext;
@@ -41,8 +42,9 @@ public class UpdateScene extends FxScene {
         speedtext = LookupHelper.lookup(layout, "#speed-text");
         cancel = LookupHelper.lookup(layout, "#cancel");
         volume = LookupHelper.lookup(layout, "#volume");
+        remaining = LookupHelper.lookup(layout, "#remaining");
         logOutput = LookupHelper.lookup(layout, "#outputUpdate");
-        downloader = new VisualDownloader(application, progressBar, speed, volume,
+        downloader = new VisualDownloader(application, progressBar, speed, volume, remaining,
                                           (log) -> contextHelper.runInFxThread(() -> addLog(log)));
         LookupHelper.<ButtonBase>lookup(layout, "#cancel").setOnAction((e) -> {
             downloader.cancel();
@@ -77,6 +79,7 @@ public class UpdateScene extends FxScene {
         progressBar.progressProperty().setValue(0);
         logOutput.setText("");
         volume.setText("");
+        remaining.setText("");
         speed.setText("0");
         progressBar.getStyleClass().removeAll("progress");
         speederr.setVisible(false);

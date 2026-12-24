@@ -20,15 +20,17 @@ public class VisualDownloader extends LauncherBackendAPI.DownloadCallback {
     private final ProgressBar progressBar;
     private final Label speed;
     private final Label volume;
+    private final Label remaining;
 
     private final Consumer<String> addLog;
     private volatile Runnable cancelCallback;
 
-    public VisualDownloader(JavaFXApplication application, ProgressBar progressBar, Label speed, Label volume, Consumer<String> addLog) {
+    public VisualDownloader(JavaFXApplication application, ProgressBar progressBar, Label speed, Label volume, Label remaining, Consumer<String> addLog) {
         this.application = application;
         this.progressBar = progressBar;
         this.speed = speed;
         this.volume = volume;
+        this.remaining = remaining;
         this.addLog = addLog;
     }
     @Override
@@ -66,6 +68,7 @@ public class VisualDownloader extends LauncherBackendAPI.DownloadCallback {
         lastUpdateTime.set(System.currentTimeMillis());
         lastDownloaded.set(0);
         progressBar.progressProperty().setValue(0);
+        remaining.setText("");
     }
 
 
@@ -77,17 +80,28 @@ public class VisualDownloader extends LauncherBackendAPI.DownloadCallback {
         if (currentTime - lastTime >= 130) {
             double bytesSpeed = (double) (newValue - lastDownloaded.get()) / (double) (currentTime - lastTime) * 1000.0;
             String speedFormat = "%.1f".formatted(bytesSpeed * 8 / (1000.0 * 1000.0));
+            long bytesLeft = Math.max(0, total - newValue);
+            String eta = bytesSpeed > 1 && bytesLeft > 0
+                    ? formatDuration((long) Math.ceil(bytesLeft / bytesSpeed)) : "";
             ContextHelper.runInFxThreadStatic(() -> {
                 progressBar.progressProperty().set(progress);
                 volume.setText("%.1f/%.1f MB".formatted((double) newValue / (1024.0 * 1024.0),
                                                            (double) totalSize.get() / (1024.0 * 1024.0)));
                 speed.setText(speedFormat);
+                remaining.setText(eta.isBlank() ? "" : application.getTranslation(
+                        "runtime.scenes.update.remaining", "Осталось: %s").formatted(eta));
             });
             lastUpdateTime.set(currentTime);
             lastDownloaded.set(newValue);
         } else {
             ContextHelper.runInFxThreadStatic(() -> progressBar.progressProperty().set(progress));
         }
+    }
+
+    private static String formatDuration(long seconds) {
+        long minutes = seconds / 60;
+        long remainder = seconds % 60;
+        return minutes > 0 ? "%d:%02d".formatted(minutes, remainder) : "%d с".formatted(remainder);
     }
 
     public void cancel() {
