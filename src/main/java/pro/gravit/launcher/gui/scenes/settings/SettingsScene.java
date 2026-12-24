@@ -122,7 +122,7 @@ public class SettingsScene extends BaseSettingsScene implements SceneSupportUser
         discardChanges.getStyleClass().add("settings-reset-button");
         discardChanges.setOnAction(event -> applySceneState(profile, false));
         HBox resetRow = new HBox(discardChanges);
-        resetRow.setAlignment(Pos.CENTER_RIGHT);
+        resetRow.setAlignment(Pos.CENTER);
         resetRow.getStyleClass().add("settings-reset-row");
         settingsList.getChildren().add(Math.min(1, settingsList.getChildren().size()), resetRow);
 

@@ -112,7 +112,7 @@ ComboBox .list-cell:filled:hover, ComboBox .list-cell:filled:selected {
     -fx-border-color: #48D792;
 }
 .settings-reset-row {
-    -fx-padding: 2px 36px 6px 0;
+    -fx-padding: 2px 0 6px 0;
 }
 .settings-reset-button {
     -fx-min-height: 34px;
