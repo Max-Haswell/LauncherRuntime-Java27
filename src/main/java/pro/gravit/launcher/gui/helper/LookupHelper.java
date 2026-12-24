@@ -11,10 +11,28 @@ public class LookupHelper {
         Node current = node;
         if (current == null) throw new NullPointerException();
         for (int i = 0; i < names.length; ++i) {
-            current = current.lookup(names[i]);
+            Node searchRoot = current;
+            current = searchRoot.lookup(names[i]);
+            if (current == null && names[i].startsWith("#")) {
+                // Node.lookup relies on JavaFX CSS selector lookup; before the root is attached
+                // to a Scene/pulse, walk FXML ids directly as a reliable fallback.
+                current = findById(searchRoot, names[i].substring(1));
+            }
             if (current == null) throw new LookupException(names, i);
         }
         return (T) current;
+    }
+
+    private static Node findById(Node node, String id) {
+        if (node == null) return null;
+        if (id.equals(node.getId())) return node;
+        if (node instanceof Parent parent) {
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                Node match = findById(child, id);
+                if (match != null) return match;
+            }
+        }
+        return null;
     }
 
     @SuppressWarnings("unchecked")
@@ -24,10 +42,12 @@ public class LookupHelper {
             return Optional.empty();
         }
         for (String name : names) {
-            current = current.lookup(name);
-            if (current == null) {
-                return Optional.empty();
+            Node searchRoot = current;
+            current = searchRoot.lookup(name);
+            if (current == null && name.startsWith("#")) {
+                current = findById(searchRoot, name.substring(1));
             }
+            if (current == null) return Optional.empty();
         }
         return Optional.of((T) current);
     }
