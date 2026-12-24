@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
@@ -47,6 +48,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             }
         });
 
+        LookupHelper.<Button>lookup(layout, "#screenshotsFolder").setOnAction((e) -> openScreenshotsFolder());
         LookupHelper.<ButtonBase>lookup(header, "#controls", "#redownloadClient").setOnAction((e) -> confirmClientRedownload());
         LookupHelper.<ButtonBase>lookup(header, "#controls", "#clientSettings").setOnAction((e) -> {
             try {
@@ -116,6 +118,37 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                     "No news has been published yet.");
         }
         return news;
+    }
+
+    private void openScreenshotsFolder() {
+        ProfileFeatureAPI.ClientProfile profile = application.profileService.getCurrentProfile();
+        if (profile == null) return;
+        try {
+            var cachedProfile = application.runtimeSettings.profiles == null ? null
+                    : application.runtimeSettings.profiles.stream()
+                            .filter(candidate -> candidate.getUUID().equals(profile.getUUID()))
+                            .findFirst().orElse(null);
+            if (cachedProfile == null || cachedProfile.getDir() == null || cachedProfile.getDir().isBlank()) {
+                throw new IOException("Не удалось определить папку клиента для выбранного профиля");
+            }
+            Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
+            Path clientDir = updatesRoot.resolve(cachedProfile.getDir()).normalize();
+            if (!clientDir.startsWith(updatesRoot) || clientDir.equals(updatesRoot)) {
+                throw new IOException("Папка клиента находится вне каталога игровых файлов");
+            }
+            Path screenshotsDir = clientDir.resolve("screenshots").normalize();
+            if (!screenshotsDir.startsWith(clientDir)) {
+                throw new IOException("Некорректный путь к папке скриншотов");
+            }
+            Files.createDirectories(screenshotsDir);
+            if (!java.awt.Desktop.isDesktopSupported()) {
+                throw new IOException("Открытие папок не поддерживается этой системой");
+            }
+            java.awt.Desktop.getDesktop().open(screenshotsDir.toFile());
+        } catch (Exception error) {
+            logger.warn("Unable to open client screenshots folder", error);
+            errorHandle(error);
+        }
     }
 
     private void confirmClientRedownload() {
