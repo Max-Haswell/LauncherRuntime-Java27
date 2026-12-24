@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 
-<AnchorPane id="serverButton" fx:id="serverButton" minWidth="-Infinity" prefHeight="350.0" prefWidth="175.0" styleClass="b-20" stylesheets="@components.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane id="serverButton" fx:id="serverButton" minWidth="-Infinity" prefHeight="350.0" prefWidth="195.0" styleClass="b-20" stylesheets="@components.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
    <Region id="serverLogo" AnchorPane.bottomAnchor="95.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="44.0" />
 
     <!-- Информация сервера -->
@@ -16,8 +16,8 @@
     <AnchorPane prefHeight="200.0" prefWidth="200.0" AnchorPane.bottomAnchor="95.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="15.0">
         <children>
             <HBox id="serverMetrics" alignment="CENTER" spacing="3.0" AnchorPane.leftAnchor="-7.0" AnchorPane.rightAnchor="-7.0" AnchorPane.topAnchor="-6.0">
-                <Label id="online" alignment="CENTER" minWidth="72.0" prefWidth="72.0" styleClass="online-count" text="0 из 20" />
-                <Label id="ping" alignment="CENTER" minWidth="84.0" prefWidth="84.0" styleClass="online-ping" text="Пинг —" />
+                <Label id="online" alignment="CENTER" minWidth="76.0" prefWidth="76.0" styleClass="online-count" text="0 из 20" />
+                <Label id="ping" alignment="CENTER" minWidth="96.0" prefWidth="96.0" styleClass="online-ping" text="Пинг —" />
             </HBox>
             <Label id="speedLoad" alignment="CENTER" maxWidth="75.0" prefWidth="75.0" styleClass="online-violet" text="0 m/s" visible="false" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="-6.0" />
             <Button id="reset" maxWidth="75.0" prefWidth="75.0" text="%runtime.components.serverButton.reset" visible="false" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="34.0">
