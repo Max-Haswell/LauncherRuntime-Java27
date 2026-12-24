@@ -4,11 +4,10 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
-import javafx.scene.text.TextFlow;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -31,8 +30,7 @@ public class DebugScene extends FxScene {
     private static final String HASTEBIN_ENDPOINT = "https://www.toptal.com/developers/hastebin/documents";
     private static final Pattern HASTEBIN_KEY = Pattern.compile("\"key\"\\s*:\\s*\"([A-Za-z0-9_-]+)\"");
     private volatile ProcessLogOutput processLogOutput;
-    private TextFlow output;
-    private ScrollPane outputScroll;
+    private TextArea output;
     private ButtonBase uploadButton;
 
     public DebugScene(JavaFXApplication application) {
@@ -43,30 +41,21 @@ public class DebugScene extends FxScene {
 
     @Override
     protected void doInit() {
-        outputScroll = LookupHelper.<ScrollPane>lookupIfPossible(layout, "#outputScroll").orElse(null);
-        output = LookupHelper.<TextFlow>lookupIfPossible(layout, "#output").orElseGet(() -> {
-            TextFlow fallback = new TextFlow();
+        output = LookupHelper.<TextArea>lookupIfPossible(layout, "#output").orElseGet(() -> {
+            TextArea fallback = new TextArea();
             fallback.setId("output");
+            fallback.setEditable(false);
+            fallback.setWrapText(false);
             return fallback;
         });
-        if (outputScroll == null) {
-            outputScroll = new ScrollPane(output);
-            outputScroll.setId("outputScroll");
-        } else if (output.getParent() == null) {
-            outputScroll.setContent(output);
-        }
-        outputScroll.setFitToWidth(true);
-        outputScroll.setPannable(true);
-        outputScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        outputScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
         // Rebuild this scene with explicit top and bottom anchors. Keep the toolbar at
         // the top and reserve the remaining area for the scrollable output.
         StackPane outputPanel = LookupHelper.<StackPane>lookupIfPossible(layout, "#output-detail")
                 .orElseGet(StackPane::new);
         outputPanel.setId("output-detail");
-        if (outputScroll.getParent() instanceof Pane parent) parent.getChildren().remove(outputScroll);
-        outputPanel.getChildren().setAll(outputScroll);
+        if (output.getParent() instanceof Pane parent) parent.getChildren().remove(output);
+        outputPanel.getChildren().setAll(output);
         outputPanel.setMinHeight(0);
         header.setMinHeight(86);
         header.setPrefHeight(86);
@@ -79,7 +68,7 @@ public class DebugScene extends FxScene {
         AnchorPane.setRightAnchor(outputPanel, 20.0);
         AnchorPane.setBottomAnchor(outputPanel, 18.0);
         header.toFront();
-        processLogOutput = new ProcessLogOutput(output, outputScroll, false);
+        processLogOutput = new ProcessLogOutput(output, false);
         LookupHelper.<ButtonBase>lookupIfPossible(header, "#controls", "#kill").ifPresent((x) -> x.setOnAction((e) -> {
             processLogOutput.terminate();
         }));
@@ -89,7 +78,7 @@ public class DebugScene extends FxScene {
         LookupHelper.<ButtonBase>lookupIfPossible(header, "#controls", "#copy").ifPresent((x) -> x.setOnAction((e) -> processLogOutput.copyToClipboard()));
         LookupHelper.<ButtonBase>lookup(header, "#back").setOnAction((e) -> {
             processLogOutput.detach();
-            processLogOutput = new ProcessLogOutput(output, outputScroll, false);
+            processLogOutput = new ProcessLogOutput(output, false);
             try {
                 switchToBackScene();
             } catch (Exception ex) {

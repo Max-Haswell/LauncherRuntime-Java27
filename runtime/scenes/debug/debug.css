@@ -12,31 +12,28 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.42), 20, 0.18, 0, 5);
     -fx-padding: 8px;
 }
-#outputScroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-    -fx-padding: 0;
-    -fx-border-color: transparent;
-}
-#outputScroll .viewport, #outputScroll .content {
-    -fx-background-color: transparent;
-}
 #output {
+    -fx-control-inner-background: rgba(7, 13, 22, 0.96);
     -fx-background-color: transparent;
+    -fx-text-fill: #E8EEF5;
     -fx-font-family: 'Cascadia Mono', 'Consolas', 'Monospaced';
     -fx-font-size: 13px;
     -fx-font-smoothing-type: lcd;
+    -fx-highlight-fill: rgba(72, 215, 146, 0.58);
+    -fx-highlight-text-fill: white;
 }
-#outputScroll .scroll-bar:vertical {
+#output .scroll-bar:vertical, #output .scroll-bar:horizontal {
     -fx-background-color: rgba(255, 255, 255, 0.08);
     -fx-pref-width: 14px;
     -fx-min-width: 14px;
+    -fx-pref-height: 14px;
+    -fx-min-height: 14px;
 }
-#outputScroll .scroll-bar:vertical .thumb {
+#output .scroll-bar .thumb {
     -fx-background-color: rgba(190, 210, 230, 0.9);
     -fx-background-radius: 7px;
 }
-#outputScroll .scroll-bar:vertical .track {
+#output .scroll-bar .track {
     -fx-background-color: rgba(10, 18, 28, 0.72);
     -fx-background-radius: 7px;
 }

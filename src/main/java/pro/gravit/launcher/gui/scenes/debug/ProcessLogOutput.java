@@ -1,25 +1,20 @@
 package pro.gravit.launcher.gui.scenes.debug;
 
-import javafx.scene.control.ScrollPane;
+import javafx.application.Platform;
+import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.ScrollEvent;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextFlow;
 import pro.gravit.launcher.core.backend.LauncherBackendAPI;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.core.impl.ContextHelper;
 
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     static final int MAX_LENGTH = 4 * 1024 * 1024;
     private static final int DISPLAY_LENGTH = 512 * 1024;
-    private static final Pattern LEVEL = Pattern.compile("\\b(INFO|ERROR|WARN)\\b");
-    private final TextFlow output;
-    private final ScrollPane scrollPane;
+    private final TextArea output;
     private final Object syncObject = new Object();
     private final StringBuilder logHistory = new StringBuilder();
     private String pendingText = "";
@@ -31,17 +26,13 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     private final AtomicBoolean isRunned = new AtomicBoolean();
     private final AtomicBoolean isAttached = new AtomicBoolean(true);
 
-    public ProcessLogOutput(TextFlow output, ScrollPane scrollPane, boolean exitWhenStarted) {
+    public ProcessLogOutput(TextArea output, boolean exitWhenStarted) {
         this.output = output;
-        this.scrollPane = scrollPane;
         this.exitWhenStarted = exitWhenStarted;
-        scrollPane.setVvalue(1.0);
-        scrollPane.addEventFilter(ScrollEvent.SCROLL, event -> {
+        output.addEventFilter(ScrollEvent.SCROLL, event -> {
             if (event.getDeltaY() < 0) followOutput = false;
-            else if (event.getDeltaY() > 0 && scrollPane.getVvalue() >= 0.85) followOutput = true;
+            else if (event.getDeltaY() > 0) followOutput = true;
         });
-        scrollPane.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED,
-                event -> followOutput = scrollPane.getVvalue() >= 0.98);
     }
 
     public String getText() {
@@ -55,7 +46,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
             logHistory.setLength(0);
             pendingText = "";
         }
-        ContextHelper.runInFxThreadStatic(output.getChildren()::clear);
+        ContextHelper.runInFxThreadStatic(output::clear);
     }
 
     public void copyToClipboard() {
@@ -79,31 +70,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
             }
         }
         if (needRun) {
-            ContextHelper.runInFxThreadStatic(() -> {
-                String toRender;
-                String history;
-                synchronized (syncObject) {
-                    toRender = pendingText;
-                    pendingText = "";
-                    isOutputRunned = false;
-                    history = logHistory.length() > DISPLAY_LENGTH
-                            ? logHistory.substring(logHistory.length() - DISPLAY_LENGTH)
-                            : null;
-                }
-                if (history != null) {
-                    output.getChildren().clear();
-                    appendStyled(history);
-                } else {
-                    appendStyled(toRender);
-                }
-                if (followOutput) javafx.application.Platform.runLater(() -> scrollPane.setVvalue(1.0));
-                synchronized (syncObject) {
-                    if (!pendingText.isEmpty() && !isOutputRunned) {
-                        isOutputRunned = true;
-                        ContextHelper.runInFxThreadStatic(this::flushPending);
-                    }
-                }
-            });
+            ContextHelper.runInFxThreadStatic(this::flushPending);
         }
     }
 
@@ -118,38 +85,15 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
                     ? logHistory.substring(logHistory.length() - DISPLAY_LENGTH)
                     : null;
         }
-        if (history != null) {
-            output.getChildren().clear();
-            appendStyled(history);
-        } else {
-            appendStyled(toRender);
+        if (history != null) output.setText(history);
+        else output.appendText(toRender);
+        if (followOutput) Platform.runLater(() -> output.setScrollTop(Double.MAX_VALUE));
+        synchronized (syncObject) {
+            if (!pendingText.isEmpty() && !isOutputRunned) {
+                isOutputRunned = true;
+                Platform.runLater(this::flushPending);
+            }
         }
-        if (followOutput) javafx.application.Platform.runLater(() -> scrollPane.setVvalue(1.0));
-    }
-
-    private void appendStyled(String value) {
-        Matcher matcher = LEVEL.matcher(value);
-        int position = 0;
-        while (matcher.find()) {
-            if (matcher.start() > position) addText(value.substring(position, matcher.start()), "#E3EAF0", false);
-            String level = matcher.group();
-            String color = switch (level) {
-                case "INFO" -> "#48D792";
-                case "ERROR" -> "#FF6969";
-                case "WARN" -> "#FFD166";
-                default -> "#E3EAF0";
-            };
-            addText(level, color, true);
-            position = matcher.end();
-        }
-        if (position < value.length()) addText(value.substring(position), "#E3EAF0", false);
-    }
-
-    private void addText(String value, String color, boolean bold) {
-        if (value.isEmpty()) return;
-        Text text = new Text(value);
-        text.setStyle("-fx-fill: " + color + "; -fx-font-weight: " + (bold ? "bold" : "normal") + ";");
-        output.getChildren().add(text);
     }
 
     @Override
