@@ -9,7 +9,11 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.text.TextFlow;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import pro.gravit.launcher.core.backend.LauncherBackendAPI;
 import pro.gravit.launcher.gui.components.BasicUserControls;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
@@ -41,23 +45,41 @@ public class DebugScene extends FxScene {
 
     @Override
     protected void doInit() {
+        outputScroll = LookupHelper.<ScrollPane>lookupIfPossible(layout, "#outputScroll").orElse(null);
         output = LookupHelper.<TextFlow>lookupIfPossible(layout, "#output").orElseGet(() -> {
             TextFlow fallback = new TextFlow();
             fallback.setId("output");
-            Pane container = LookupHelper.<Pane>lookupIfPossible(layout, "#output-detail").orElse(layout);
-            container.getChildren().add(fallback);
             return fallback;
         });
-        outputScroll = LookupHelper.<ScrollPane>lookupIfPossible(layout, "#outputScroll").orElseGet(() -> {
-            ScrollPane fallback = new ScrollPane(output);
-            fallback.setId("outputScroll");
-            Pane container = LookupHelper.<Pane>lookupIfPossible(layout, "#output-detail").orElse(layout);
-            if (output.getParent() instanceof Pane parent) parent.getChildren().remove(output);
-            container.getChildren().add(fallback);
-            return fallback;
-        });
+        if (outputScroll == null) {
+            outputScroll = new ScrollPane(output);
+            outputScroll.setId("outputScroll");
+        } else if (output.getParent() == null) {
+            outputScroll.setContent(output);
+        }
         outputScroll.setFitToWidth(true);
         outputScroll.setPannable(true);
+        outputScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        outputScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
+        // Rebuild this scene's content in a simple vertical layout. AnchorPane constraints
+        // from the old FXML allowed the log panel to expand over the toolbar on some clients.
+        StackPane outputPanel = LookupHelper.<StackPane>lookupIfPossible(layout, "#output-detail")
+                .orElseGet(StackPane::new);
+        outputPanel.setId("output-detail");
+        if (outputScroll.getParent() instanceof Pane parent) parent.getChildren().remove(outputScroll);
+        outputPanel.getChildren().setAll(outputScroll);
+        outputPanel.setMinHeight(0);
+        VBox.setVgrow(outputPanel, Priority.ALWAYS);
+        header.setMinHeight(86);
+        header.setPrefHeight(86);
+        VBox content = new VBox(header, outputPanel);
+        content.setFillWidth(true);
+        AnchorPane.setTopAnchor(content, 0.0);
+        AnchorPane.setRightAnchor(content, 0.0);
+        AnchorPane.setBottomAnchor(content, 0.0);
+        AnchorPane.setLeftAnchor(content, 0.0);
+        layout.getChildren().setAll(content);
         processLogOutput = new ProcessLogOutput(output, outputScroll, false);
         LookupHelper.<ButtonBase>lookupIfPossible(header, "#controls", "#kill").ifPresent((x) -> x.setOnAction((e) -> {
             processLogOutput.terminate();
