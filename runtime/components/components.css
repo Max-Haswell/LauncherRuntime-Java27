@@ -52,11 +52,11 @@
 }
 #save {
     -fx-font-weight: bold;
-    -fx-font-size: 16px;
+    -fx-font-size: 14px;
     -fx-text-fill: #FFFFFF;
     -fx-background-color: #6036C9;
     -fx-background-radius: 8px;
-    -fx-padding: 9px;
+    -fx-padding: 7px;
 }
 #save:hover { -fx-background-color: #7A50E8; }
 #reset {
