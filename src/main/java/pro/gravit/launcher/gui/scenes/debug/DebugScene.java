@@ -58,8 +58,8 @@ public class DebugScene extends FxScene {
         AnchorPane.setLeftAnchor(header, 0.0);
         AnchorPane.setRightAnchor(header, 0.0);
         AnchorPane.setTopAnchor(outputPanel, 86.0);
-        AnchorPane.setLeftAnchor(outputPanel, 20.0);
-        AnchorPane.setRightAnchor(outputPanel, 20.0);
+        AnchorPane.setLeftAnchor(outputPanel, 6.0);
+        AnchorPane.setRightAnchor(outputPanel, 6.0);
         AnchorPane.setBottomAnchor(outputPanel, 18.0);
         header.toFront();
         processLogOutput = new ProcessLogOutput(output, false);
@@ -107,8 +107,9 @@ public class DebugScene extends FxScene {
         }, application.workers).whenComplete((link, error) -> contextHelper.runInFxThread(() -> {
             uploadButton.setDisable(false);
             if (error != null) {
-                errorHandle(error instanceof java.util.concurrent.CompletionException && error.getCause() != null
-                        ? error.getCause() : error);
+                Throwable cause = error instanceof java.util.concurrent.CompletionException && error.getCause() != null
+                        ? error.getCause() : error;
+                showUploadFailure(cause, log);
                 return;
             }
             showUploadedLink(link);
@@ -141,6 +142,28 @@ public class DebugScene extends FxScene {
         } finally {
             connection.disconnect();
         }
+    }
+
+    private void showUploadFailure(Throwable error, String log) {
+        try {
+            ClipboardContent content = new ClipboardContent();
+            content.putString(log);
+            Clipboard.getSystemClipboard().setContent(content);
+        } catch (Exception clipboardError) {
+            error.addSuppressed(clipboardError);
+        }
+        String description = application.getTranslation("runtime.scenes.debug.upload.failed",
+                "The upload failed. The full log was copied to the clipboard; paste it into a support message.");
+        String detail = error.getMessage();
+        if (detail != null && !detail.isBlank()) {
+            detail = detail.replaceAll("(?is)<html.*", "[remote service returned an HTML error page]");
+            if (detail.length() > 280) detail = detail.substring(0, 280) + "…";
+            description += "\n\n" + detail;
+        }
+        Alert alert = new Alert(Alert.AlertType.WARNING, description, ButtonType.OK);
+        alert.setTitle(application.getTranslation("runtime.scenes.debug.upload.title", "Debug log upload"));
+        alert.setHeaderText(application.getTranslation("runtime.scenes.debug.upload.failed.title", "Could not upload log"));
+        alert.showAndWait();
     }
 
     private void showUploadedLink(String link) {

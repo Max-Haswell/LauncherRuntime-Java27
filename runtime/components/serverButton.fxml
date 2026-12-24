@@ -15,9 +15,9 @@
     <Label id="genreServer" alignment="CENTER" prefHeight="17.0" prefWidth="189.0" text="HITECH" textAlignment="CENTER" AnchorPane.bottomAnchor="23.0" AnchorPane.leftAnchor="5.0" AnchorPane.rightAnchor="5.0" />
     <AnchorPane prefHeight="200.0" prefWidth="200.0" AnchorPane.bottomAnchor="95.0" AnchorPane.leftAnchor="15.0" AnchorPane.rightAnchor="15.0" AnchorPane.topAnchor="15.0">
         <children>
-            <HBox id="serverMetrics" alignment="CENTER" spacing="3.0" AnchorPane.leftAnchor="-14.0" AnchorPane.rightAnchor="-14.0" AnchorPane.topAnchor="-6.0">
-                <Label id="online" alignment="CENTER" minWidth="88.0" prefWidth="88.0" styleClass="online-count" text="0 из 0" />
-                <Label id="ping" alignment="CENTER" minWidth="82.0" prefWidth="82.0" styleClass="online-ping" text="Пинг —" />
+            <HBox id="serverMetrics" alignment="CENTER" spacing="3.0" AnchorPane.leftAnchor="-7.0" AnchorPane.rightAnchor="-7.0" AnchorPane.topAnchor="-6.0">
+                <Label id="online" alignment="CENTER" minWidth="72.0" prefWidth="72.0" styleClass="online-count" text="0 из 20" />
+                <Label id="ping" alignment="CENTER" minWidth="84.0" prefWidth="84.0" styleClass="online-ping" text="Пинг —" />
             </HBox>
             <Label id="speedLoad" alignment="CENTER" maxWidth="75.0" prefWidth="75.0" styleClass="online-violet" text="0 m/s" visible="false" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="-6.0" />
             <Button id="reset" maxWidth="75.0" prefWidth="75.0" text="%runtime.components.serverButton.reset" visible="false" AnchorPane.leftAnchor="10.0" AnchorPane.topAnchor="34.0">

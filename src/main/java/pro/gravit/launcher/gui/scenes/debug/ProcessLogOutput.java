@@ -17,7 +17,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     private static final Pattern LEVEL = Pattern.compile("\\b(INFO|ERROR|WARN)\\b");
     private static final String PAGE = """
             <!doctype html><html><head><meta charset=\"UTF-8\"><style>
-            html,body{margin:0;width:100%;height:100%;background:#07101b;color:#f1f5f9}
+            html,body{margin:0;width:100%;height:100%;background:#142231;color:#f7f9fc}
             body{overflow:auto;font:13px 'Cascadia Mono','Consolas',monospace;line-height:1.35}
             pre{box-sizing:border-box;margin:0;padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
             ::selection{background:rgba(72,215,146,.6);color:white}
