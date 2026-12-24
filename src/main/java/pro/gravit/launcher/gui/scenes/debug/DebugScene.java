@@ -11,9 +11,7 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.text.TextFlow;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import pro.gravit.launcher.core.backend.LauncherBackendAPI;
 import pro.gravit.launcher.gui.components.BasicUserControls;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
@@ -62,24 +60,25 @@ public class DebugScene extends FxScene {
         outputScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         outputScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
-        // Rebuild this scene's content in a simple vertical layout. AnchorPane constraints
-        // from the old FXML allowed the log panel to expand over the toolbar on some clients.
+        // Rebuild this scene with explicit top and bottom anchors. Keep the toolbar at
+        // the top and reserve the remaining area for the scrollable output.
         StackPane outputPanel = LookupHelper.<StackPane>lookupIfPossible(layout, "#output-detail")
                 .orElseGet(StackPane::new);
         outputPanel.setId("output-detail");
         if (outputScroll.getParent() instanceof Pane parent) parent.getChildren().remove(outputScroll);
         outputPanel.getChildren().setAll(outputScroll);
         outputPanel.setMinHeight(0);
-        VBox.setVgrow(outputPanel, Priority.ALWAYS);
         header.setMinHeight(86);
         header.setPrefHeight(86);
-        VBox content = new VBox(header, outputPanel);
-        content.setFillWidth(true);
-        AnchorPane.setTopAnchor(content, 0.0);
-        AnchorPane.setRightAnchor(content, 0.0);
-        AnchorPane.setBottomAnchor(content, 0.0);
-        AnchorPane.setLeftAnchor(content, 0.0);
-        layout.getChildren().setAll(content);
+        layout.getChildren().setAll(outputPanel, header);
+        AnchorPane.setTopAnchor(header, 0.0);
+        AnchorPane.setLeftAnchor(header, 0.0);
+        AnchorPane.setRightAnchor(header, 0.0);
+        AnchorPane.setTopAnchor(outputPanel, 86.0);
+        AnchorPane.setLeftAnchor(outputPanel, 20.0);
+        AnchorPane.setRightAnchor(outputPanel, 20.0);
+        AnchorPane.setBottomAnchor(outputPanel, 18.0);
+        header.toFront();
         processLogOutput = new ProcessLogOutput(output, outputScroll, false);
         LookupHelper.<ButtonBase>lookupIfPossible(header, "#controls", "#kill").ifPresent((x) -> x.setOnAction((e) -> {
             processLogOutput.terminate();
@@ -97,9 +96,6 @@ public class DebugScene extends FxScene {
                 errorHandle(ex);
             }
         });
-        // Keep the toolbar above the log panel even when JavaFX resizes the scene.
-        if (header != null) header.toFront();
-
     }
 
 

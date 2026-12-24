@@ -23,14 +23,20 @@
 }
 #output {
     -fx-background-color: transparent;
-    -fx-font-family: 'Consolas', 'Monospaced';
-    -fx-font-size: 11px;
+    -fx-font-family: 'Cascadia Mono', 'Consolas', 'Monospaced';
+    -fx-font-size: 13px;
+    -fx-font-smoothing-type: lcd;
 }
 #outputScroll .scroll-bar:vertical {
-    -fx-background-color: transparent;
-    -fx-pref-width: 10px;
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-pref-width: 14px;
+    -fx-min-width: 14px;
 }
 #outputScroll .scroll-bar:vertical .thumb {
-    -fx-background-color: rgba(130, 150, 170, 0.72);
-    -fx-background-radius: 6px;
+    -fx-background-color: rgba(190, 210, 230, 0.9);
+    -fx-background-radius: 7px;
+}
+#outputScroll .scroll-bar:vertical .track {
+    -fx-background-color: rgba(10, 18, 28, 0.72);
+    -fx-background-radius: 7px;
 }
