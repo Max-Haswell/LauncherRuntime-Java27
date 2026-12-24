@@ -72,11 +72,11 @@ public class AuthFlow {
     }
 
     private CompletableFuture<LoginAndPasswordResult> tryLogin(String resentLogin,
-            AuthMethodPassword resentPassword) {
+            AuthMethodPassword resentPassword, String rawPassword) {
         CompletableFuture<LoginAndPasswordResult> authFuture = null;
         if (resentPassword != null) {
             authFuture = new CompletableFuture<>();
-            authFuture.complete(new LoginAndPasswordResult(resentLogin, resentPassword));
+            authFuture.complete(new LoginAndPasswordResult(resentLogin, resentPassword, rawPassword));
         }
         for (int i : authFlow) {
             var details = authAvailability.getDetails().get(i);
@@ -110,7 +110,8 @@ public class AuthFlow {
                     } else {
                         password = new AuthChainPassword(List.of(first.password, second.password));
                     }
-                    return new LoginAndPasswordResult(login, password);
+                    return new LoginAndPasswordResult(login, password,
+                            first.rawPassword() != null ? first.rawPassword() : second.rawPassword());
                 }));
                 authFuture = authFuture.thenCompose((x) -> {
                     authMethodOnShow = null;
@@ -127,9 +128,9 @@ public class AuthFlow {
     }
 
     private void start(CompletableFuture<SuccessAuth> result, String resentLogin,
-            AuthMethodPassword resentPassword) {
-        CompletableFuture<LoginAndPasswordResult> authFuture = tryLogin(resentLogin, resentPassword);
-        authFuture.thenAccept(e -> login(e.login, e.password, authAvailability, result)).exceptionally((e) -> {
+            AuthMethodPassword resentPassword, String rawPassword) {
+        CompletableFuture<LoginAndPasswordResult> authFuture = tryLogin(resentLogin, resentPassword, rawPassword);
+        authFuture.thenAccept(e -> login(e.login, e.password, e.rawPassword(), authAvailability, result)).exceptionally((e) -> {
             e = e.getCause();
             reset();
             isLoginStarted = false;
@@ -143,24 +144,24 @@ public class AuthFlow {
 
     private CompletableFuture<SuccessAuth> start() {
         CompletableFuture<SuccessAuth> result = new CompletableFuture<>();
-        start(result, null, null);
+        start(result, null, null, null);
         return result;
     }
 
 
-    private void login(String login, AuthMethodPassword password,
+    private void login(String login, AuthMethodPassword password, String rawPassword,
             AuthMethod authId, CompletableFuture<SuccessAuth> result) {
         isLoginStarted = true;
         var application = accessor.getApplication();
         logger.info("Auth with {} password ***** authId {}", login, authId);
         accessor.processing(LauncherBackendAPIHolder.getApi().authorize(login, password), application.getTranslation("runtime.overlay.processing.text.auth"),
-                            (event) -> result.complete(new SuccessAuth(event, login, password)), (error) -> {
+                            (event) -> result.complete(new SuccessAuth(event, login, password, rawPassword)), (error) -> {
                     if (error.equals(AuthRequestEvent.OAUTH_TOKEN_INVALID)) {
                         result.completeExceptionally(new RequestException(error));
                     } else if (error.equals(AuthRequestEvent.TWO_FACTOR_NEED_ERROR_MESSAGE)) {
                         authFlow.clear();
                         authFlow.add(1);
-                        accessor.runInFxThread(() -> start(result, login, password));
+                        accessor.runInFxThread(() -> start(result, login, password, rawPassword));
                     } else if (error.startsWith(AuthRequestEvent.ONE_FACTOR_NEED_ERROR_MESSAGE_PREFIX)) {
                         List<Integer> newAuthFlow = new ArrayList<>();
                         for (String s : error.substring(
@@ -170,7 +171,7 @@ public class AuthFlow {
                         //AuthMethodPassword recentPassword = makeResentPassword(newAuthFlow, password);
                         authFlow.clear();
                         authFlow.addAll(newAuthFlow);
-                        accessor.runInFxThread(() -> start(result, login, password));
+                        accessor.runInFxThread(() -> start(result, login, password, rawPassword));
                     } else {
                         authFlow.clear();
                         authFlow.add(0);
@@ -218,6 +219,16 @@ public class AuthFlow {
         return false;
     }
 
+    public void loginWithSavedCredentials(String login, String password) {
+        if (authAvailability == null || login == null || login.isBlank() || password == null) return;
+        accessor.setState(AuthButton.AuthButtonState.UNACTIVE);
+        CompletableFuture<SuccessAuth> result = new CompletableFuture<>();
+        login(login, new AuthPlainPassword(password), password, authAvailability, result);
+        result.thenAccept(success -> {
+            if (onSuccessAuth != null) onSuccessAuth.accept(success);
+        });
+    }
+
     public CompletableFuture<Boolean> tryAutoLogin() {
         CompletableFuture<Boolean> result = new CompletableFuture<>();
         accessor.processing(
@@ -244,10 +255,16 @@ public class AuthFlow {
         authMethods.forEach((k, v) -> v.prepare());
     }
 
-    public record LoginAndPasswordResult(String login, AuthMethodPassword password) {
+    public record LoginAndPasswordResult(String login, AuthMethodPassword password, String rawPassword) {
+        public LoginAndPasswordResult(String login, AuthMethodPassword password) {
+            this(login, password, null);
+        }
     }
 
     public record SuccessAuth(SelfUser user, String recentLogin,
-                              AuthMethodPassword recentPassword) {
+                              AuthMethodPassword recentPassword, String rawPassword) {
+        public SuccessAuth(SelfUser user, String recentLogin, AuthMethodPassword recentPassword) {
+            this(user, recentLogin, recentPassword, null);
+        }
     }
 }

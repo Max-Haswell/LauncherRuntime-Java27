@@ -1,0 +1,72 @@
+package pro.gravit.launcher.gui.core.service;
+
+import pro.gravit.launcher.runtime.client.DirBridge;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.concurrent.TimeUnit;
+
+/** Stores credentials encrypted with Windows DPAPI for the current user. */
+public final class CredentialVault {
+    private static final String PROTECT = "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Security; $s=[Console]::In.ReadToEnd(); $b=[Text.Encoding]::UTF8.GetBytes($s); $e=[Security.Cryptography.ProtectedData]::Protect($b,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser); [Console]::Out.Write([Convert]::ToBase64String($e))";
+    private static final String UNPROTECT = "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.Security; $s=[Console]::In.ReadToEnd(); $e=[Convert]::FromBase64String($s); $b=[Security.Cryptography.ProtectedData]::Unprotect($e,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser); [Console]::Out.Write([Convert]::ToBase64String($b))";
+    private static final Path FILE = DirBridge.dir.resolve("saved-login.dpapi");
+
+    private CredentialVault() { }
+
+    public static boolean isSupported() {
+        return System.getProperty("os.name", "").toLowerCase().contains("windows");
+    }
+
+    public static boolean hasCredentials() {
+        return isSupported() && Files.isRegularFile(FILE);
+    }
+
+    public static Credentials load() throws IOException {
+        if (!hasCredentials()) return null;
+        String encoded = Files.readString(FILE, StandardCharsets.US_ASCII).trim();
+        String clear = runPowerShell(UNPROTECT, encoded);
+        String[] values = new String(Base64.getDecoder().decode(clear), StandardCharsets.UTF_8).split("\\n", 2);
+        if (values.length != 2 || values[0].isBlank()) return null;
+        return new Credentials(values[0], values[1]);
+    }
+
+    public static void save(String login, String password) throws IOException {
+        if (!isSupported()) throw new IOException("Secure password storage is supported on Windows only");
+        String payload = Base64.getEncoder().encodeToString((login + "\n" + password).getBytes(StandardCharsets.UTF_8));
+        String encrypted = runPowerShell(PROTECT, payload);
+        Files.createDirectories(FILE.getParent());
+        Files.writeString(FILE, encrypted, StandardCharsets.US_ASCII);
+    }
+
+    public static void clear() throws IOException {
+        Files.deleteIfExists(FILE);
+    }
+
+    private static String runPowerShell(String script, String input) throws IOException {
+        Process process = new ProcessBuilder("powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script)
+                .redirectErrorStream(true).start();
+        try (var stdin = process.getOutputStream()) {
+            stdin.write(input.getBytes(StandardCharsets.UTF_8));
+        }
+        try {
+            if (!process.waitFor(15, TimeUnit.SECONDS)) {
+                process.destroyForcibly();
+                throw new IOException("Windows credential encryption timed out");
+            }
+            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+            if (process.exitValue() != 0 || output.isEmpty()) {
+                throw new IOException("Windows credential encryption failed: " + output);
+            }
+            return output;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while accessing Windows credential storage", e);
+        }
+    }
+
+    public record Credentials(String login, String password) { }
+}

@@ -34,6 +34,7 @@ public class ThemeSelector {
             if (theme == null || (theme == RuntimeSettings.LAUNCHER_THEME.COMMON && application.runtimeSettings.theme == null)) return;
             if(theme == application.runtimeSettings.theme) return;
             application.runtimeSettings.theme = theme;
+            application.saveLocalUiSettings();
             try {
                 application.gui.reload();
             } catch (Exception ex) {

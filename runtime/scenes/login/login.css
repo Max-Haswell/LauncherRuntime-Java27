@@ -131,3 +131,47 @@ PasswordField, #password, #totp {
 #header .settings-button { -fx-text-fill: #FFFFFF; }
 #header .locale-button { -fx-text-fill: #FFFFFF; }
 #header .locale-button.locale-active { -fx-text-fill: #10251D; }
+/* Let the artwork continue behind the former opaque side strip. */
+.vline {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+.brand-name {
+    -fx-fill: #FFFFFF;
+    -fx-font-family: 'Comfortaa';
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.92), 4, 0.45, 0, 1);
+}
+.brand-link {
+    -fx-background-color: rgba(8, 15, 25, 0.44);
+    -fx-background-radius: 9px;
+    -fx-padding: 4px 9px 4px 5px;
+}
+.brand-link:hover {
+    -fx-background-color: rgba(8, 15, 25, 0.78);
+}
+#savePassword, #autoenter {
+    -fx-padding: 0;
+    -fx-min-height: 22px;
+    -fx-pref-height: 22px;
+    -fx-max-height: 22px;
+    -fx-graphic-text-gap: 8px;
+}
+#savePassword .box, #autoenter .box {
+    -fx-min-width: 16px;
+    -fx-pref-width: 16px;
+    -fx-max-width: 16px;
+    -fx-min-height: 16px;
+    -fx-pref-height: 16px;
+    -fx-max-height: 16px;
+    -fx-padding: 0;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+}
+#savePassword .mark, #autoenter .mark {
+    -fx-shape: "M 0 5 L 3 8 L 9 0 L 11 2 L 3 11 L 0 8 Z";
+    -fx-padding: 0;
+    -fx-translate-x: 0;
+    -fx-translate-y: 0;
+}

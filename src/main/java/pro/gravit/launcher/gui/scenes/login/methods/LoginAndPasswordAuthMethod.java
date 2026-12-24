@@ -104,13 +104,17 @@ public class LoginAndPasswordAuthMethod extends AbstractAuthMethod<AuthPasswordD
         public AuthFlow.LoginAndPasswordResult getResult() {
             String rawLogin = login.getText();
             String rawPassword = password.getText();
-            return new AuthFlow.LoginAndPasswordResult(rawLogin, new AuthPlainPassword(rawPassword));
+            return new AuthFlow.LoginAndPasswordResult(rawLogin, new AuthPlainPassword(rawPassword), rawPassword);
         }
 
         @Override
         protected void doInit() {
             login = LookupHelper.lookup(layout, "#login");
             password = LookupHelper.lookup(layout, "#password");
+            if (application.savedCredentials != null) {
+                login.setText(application.savedCredentials.login());
+                password.setText(application.savedCredentials.password());
+            }
 
             login.textProperty().addListener(l -> accessor.getAuthButton().setState(login.getText().isEmpty()
                                                                                             ? AuthButton.AuthButtonState.UNACTIVE
@@ -129,8 +133,13 @@ public class LoginAndPasswordAuthMethod extends AbstractAuthMethod<AuthPasswordD
             if (password == null) return;
             password.getStyleClass().removeAll("hasSaved");
             password.setPromptText(application.getTranslation("runtime.scenes.login.password"));
-            password.setText("");
-            login.setText("");
+            if (application.savedCredentials != null) {
+                login.setText(application.savedCredentials.login());
+                password.setText(application.savedCredentials.password());
+            } else {
+                password.setText("");
+                login.setText("");
+            }
         }
 
         @Override

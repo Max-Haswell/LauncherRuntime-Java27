@@ -108,7 +108,14 @@ public class GlobalSettingsScene extends BaseSettingsScene {
     public void reset() {
         super.reset();
         RuntimeSettings.GlobalSettings settings = application.runtimeSettings.globalSettings;
-        add("PrismVSync", settings.prismVSync, (value) -> settings.prismVSync = value, false);
-        add("DebugAllClients", settings.debugAllClients, (value) -> settings.debugAllClients = value, false);
+        add("PrismVSync", settings.prismVSync, (value) -> {
+            settings.prismVSync = value;
+            System.setProperty("prism.vsync", Boolean.toString(value));
+            application.saveLocalUiSettings();
+        }, false);
+        add("DebugAllClients", settings.debugAllClients, (value) -> {
+            settings.debugAllClients = value;
+            application.saveLocalUiSettings();
+        }, false);
     }
 }

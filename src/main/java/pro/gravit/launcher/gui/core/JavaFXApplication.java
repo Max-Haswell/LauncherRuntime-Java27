@@ -47,6 +47,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.PropertyResourceBundle;
+import java.util.Properties;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -76,6 +77,7 @@ public class JavaFXApplication extends Application {
     private PrimaryStage mainStage;
     private boolean debugMode;
     private ResourceBundle resources;
+    public pro.gravit.launcher.gui.core.service.CredentialVault.Credentials savedCredentials;
     private static volatile LauncherBackendAPI.ResourceLayer resourceLayer;
     private AtomicBoolean isFirstStart = new AtomicBoolean();
     private final AtomicReference<UiActionTrace> pendingUiAction = new AtomicReference<>();
@@ -107,6 +109,12 @@ public class JavaFXApplication extends Application {
             return RuntimeSettings.getDefault(guiModuleConfig);
         });
         runtimeSettings.apply();
+        loadLocalUiSettings();
+        try {
+            savedCredentials = pro.gravit.launcher.gui.core.service.CredentialVault.load();
+        } catch (IOException credentialError) {
+            logger.warn("Could not access saved credentials", credentialError);
+        }
         System.setProperty("prism.vsync", String.valueOf(runtimeSettings.globalSettings.prismVSync));
         DirBridge.dirUpdates = runtimeSettings.updatesDir == null
                 ? DirBridge.defaultUpdatesDir
@@ -246,6 +254,46 @@ public class JavaFXApplication extends Application {
             alert.showAndWait();
         } catch (Throwable dialogError) {
             logger.error("Could not display the launcher error dialog", dialogError);
+        }
+    }
+
+    private void loadLocalUiSettings() {
+        Path file = DirBridge.dir.resolve("launcher-ui.properties");
+        if (!Files.isRegularFile(file)) return;
+        Properties local = new Properties();
+        try (InputStream input = Files.newInputStream(file)) {
+            local.load(input);
+            if (local.containsKey("autoAuth")) runtimeSettings.autoAuth = Boolean.parseBoolean(local.getProperty("autoAuth"));
+            if (runtimeSettings.globalSettings == null) runtimeSettings.globalSettings = new RuntimeSettings.GlobalSettings();
+            if (local.containsKey("prismVSync")) runtimeSettings.globalSettings.prismVSync = Boolean.parseBoolean(local.getProperty("prismVSync"));
+            if (local.containsKey("debugAllClients")) runtimeSettings.globalSettings.debugAllClients = Boolean.parseBoolean(local.getProperty("debugAllClients"));
+            String theme = local.getProperty("theme");
+            if (theme != null) {
+                for (RuntimeSettings.LAUNCHER_THEME value : RuntimeSettings.LAUNCHER_THEME.values()) {
+                    if (value.name != null && value.name.equalsIgnoreCase(theme)) runtimeSettings.theme = value;
+                }
+                if ("common".equalsIgnoreCase(theme)) runtimeSettings.theme = RuntimeSettings.LAUNCHER_THEME.COMMON;
+            }
+        } catch (IOException | RuntimeException error) {
+            logger.warn("Could not load launcher UI preferences from {}", file, error);
+        }
+    }
+
+    public void saveLocalUiSettings() {
+        Path file = DirBridge.dir.resolve("launcher-ui.properties");
+        Properties local = new Properties();
+        local.setProperty("autoAuth", Boolean.toString(runtimeSettings.autoAuth));
+        local.setProperty("prismVSync", Boolean.toString(runtimeSettings.globalSettings.prismVSync));
+        local.setProperty("debugAllClients", Boolean.toString(runtimeSettings.globalSettings.debugAllClients));
+        local.setProperty("theme", runtimeSettings.theme == null || runtimeSettings.theme.name == null
+                ? "common" : runtimeSettings.theme.name);
+        try {
+            Files.createDirectories(file.getParent());
+            try (var output = Files.newOutputStream(file)) {
+                local.store(output, "Launcher UI preferences");
+            }
+        } catch (IOException | SecurityException error) {
+            logger.warn("Could not save launcher UI preferences to {}", file, error);
         }
     }
 

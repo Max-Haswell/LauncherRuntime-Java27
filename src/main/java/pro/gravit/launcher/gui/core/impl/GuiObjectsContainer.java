@@ -87,19 +87,20 @@ public class GuiObjectsContainer {
         if (currentScene == null) throw new IllegalStateException("Cannot reload UI before a scene is active");
         String sceneName = currentScene.getName();
         ContextHelper.runInFxThreadStatic(() -> {
-            application.getMainStage().setScene(null, false);
-            application.getMainStage().pullBackground(background);
+            var stage = application.getMainStage();
+            FxComponent oldBackground = background;
+            // Keep the active scene and background mounted until all replacement FXML has
+            // initialized. Clearing the visual component first leaves FxStage in an invalid state.
             if (refreshResourceLayer) application.resetDirectory();
             components.clear();
-            application.getMainStage().resetStyles();
+            stage.resetStyles();
             init();
             background.init();
-            application.getMainStage().pushBackground(background);
-            for (FxComponent s : components.values()) {
-                if (sceneName.equals(s.getName())) {
-                    application.getMainStage().setScene(s, false);
-                }
-            }
+            stage.pullBackground(oldBackground);
+            stage.pushBackground(background);
+            FxComponent replacement = components.get(sceneName);
+            if (replacement == null) throw new IllegalStateException("Could not rebuild active scene: " + sceneName);
+            stage.setScene(replacement, false);
         }).get();
     }
 

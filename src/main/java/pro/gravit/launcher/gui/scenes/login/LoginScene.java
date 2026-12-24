@@ -34,6 +34,7 @@ public class LoginScene extends FxScene {
     private List<AuthMethod> auth; //TODO: FIX? Field is assigned but never accessed.
     //private CheckBox savePasswordCheckBox;
     private CheckBox autoenter;
+    private CheckBox savePasswordCheckBox;
     private Pane content;
     private UIComponent contentComponent;
     private AuthButton authButton;
@@ -60,10 +61,25 @@ public class LoginScene extends FxScene {
         });
         authButton = use(layout, AuthButton::new);
         authButton.setOnAction((e) -> contextHelper.runCallback(authFlow::loginWithGui));
-        //savePasswordCheckBox = LookupHelper.lookup(layout, "#savePassword");
+        savePasswordCheckBox = LookupHelper.lookup(layout, "#savePassword");
+        savePasswordCheckBox.setDisable(!pro.gravit.launcher.gui.core.service.CredentialVault.isSupported());
+        savePasswordCheckBox.setSelected(application.savedCredentials != null);
+        savePasswordCheckBox.setOnAction(event -> {
+            if (!savePasswordCheckBox.isSelected()) {
+                try {
+                    pro.gravit.launcher.gui.core.service.CredentialVault.clear();
+                    application.savedCredentials = null;
+                } catch (java.io.IOException error) {
+                    errorHandle(error);
+                }
+            }
+        });
         autoenter = LookupHelper.lookup(layout, "#autoenter");
         autoenter.setSelected(application.runtimeSettings.autoAuth);
-        autoenter.setOnAction((event) -> application.runtimeSettings.autoAuth = autoenter.isSelected());
+        autoenter.setOnAction((event) -> {
+            application.runtimeSettings.autoAuth = autoenter.isSelected();
+            application.saveLocalUiSettings();
+        });
 
         // Показываем галочку сохранения если есть логин или OAuth токен
         /*savePasswordCheckBox.setSelected(application.runtimeSettings.login != null || hasOAuthToken());
@@ -147,10 +163,21 @@ public class LoginScene extends FxScene {
         if (hasOAuthToken) {
             authFlow.tryAutoLogin().thenAccept(success -> {
                 if (!success) {
-                    contextHelper.runInFxThread(authFlow::loginWithGui);
+                    contextHelper.runInFxThread(this::autoLoginFromSavedCredentials);
                 }
             });
+        } else {
+            autoLoginFromSavedCredentials();
         }
+    }
+
+    private void autoLoginFromSavedCredentials() {
+        var credentials = application.savedCredentials;
+        if (credentials == null || !savePasswordCheckBox.isSelected()) {
+            contextHelper.runInFxThread(authFlow::loginWithGui);
+            return;
+        }
+        authFlow.loginWithSavedCredentials(credentials.login(), credentials.password());
     }
 
     private boolean hasOAuthToken() {
@@ -201,6 +228,16 @@ public class LoginScene extends FxScene {
     }
 
     public void onSuccessLogin(AuthFlow.SuccessAuth successAuth) {
+        if (savePasswordCheckBox != null && savePasswordCheckBox.isSelected()
+                && successAuth.recentLogin() != null && successAuth.rawPassword() != null) {
+            try {
+                pro.gravit.launcher.gui.core.service.CredentialVault.save(successAuth.recentLogin(), successAuth.rawPassword());
+                application.savedCredentials = new pro.gravit.launcher.gui.core.service.CredentialVault.Credentials(
+                        successAuth.recentLogin(), successAuth.rawPassword());
+            } catch (java.io.IOException error) {
+                errorHandle(error);
+            }
+        }
         var user = successAuth.user();
         application.authService.setUser(user);
 

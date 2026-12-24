@@ -82,9 +82,20 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
     }
 
     private String loadServerNews() {
-        Path newsFile = DirBridge.dir.resolve("server-news.txt");
+        ProfileFeatureAPI.ClientProfile profile = application.profileService.getCurrentProfile();
+        String profileId = profile == null ? "default" : profile.getUUID().toString();
+        Path newsFile = DirBridge.dir.resolve("server-news").resolve(profileId + ".txt");
+        String resourceName = "runtime/server-news/" + profileId + ".txt";
         try {
             if (Files.exists(newsFile)) return Files.readString(newsFile, java.nio.charset.StandardCharsets.UTF_8);
+            try (var stream = getClass().getClassLoader().getResourceAsStream(resourceName)) {
+                if (stream != null) {
+                    String initial = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    Files.createDirectories(newsFile.getParent());
+                    Files.writeString(newsFile, initial, java.nio.charset.StandardCharsets.UTF_8);
+                    return initial;
+                }
+            }
             try (var stream = getClass().getClassLoader().getResourceAsStream("runtime/server-news.txt")) {
                 if (stream != null) {
                     String initial = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
@@ -94,7 +105,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                 }
             }
         } catch (IOException error) {
-            logger.warn("Unable to read server news from {}", newsFile, error);
+            logger.warn("Unable to read news for profile {} from {}", profileId, newsFile, error);
         }
         return "Server news will appear here.";
     }
