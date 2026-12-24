@@ -12,12 +12,11 @@ public class LookupHelper {
         if (current == null) throw new NullPointerException();
         for (int i = 0; i < names.length; ++i) {
             Node searchRoot = current;
-            current = searchRoot.lookup(names[i]);
-            if (current == null && names[i].startsWith("#")) {
-                // Node.lookup relies on JavaFX CSS selector lookup; before the root is attached
-                // to a Scene/pulse, walk FXML ids directly as a reliable fallback.
-                current = findById(searchRoot, names[i].substring(1));
-            }
+            // Prefer the actual Node.id over CSS lookup. CSS lookup is dependent on JavaFX
+            // stylesheet/CSS-pulse state and has intermittently missed FXML ids during scene
+            // initialization (notably #output in the console/debug screens).
+            current = names[i].startsWith("#") ? findById(searchRoot, names[i].substring(1)) : null;
+            if (current == null) current = searchRoot.lookup(names[i]);
             if (current == null) throw new LookupException(names, i);
         }
         return (T) current;
@@ -43,10 +42,8 @@ public class LookupHelper {
         }
         for (String name : names) {
             Node searchRoot = current;
-            current = searchRoot.lookup(name);
-            if (current == null && name.startsWith("#")) {
-                current = findById(searchRoot, name.substring(1));
-            }
+            current = name.startsWith("#") ? findById(searchRoot, name.substring(1)) : null;
+            if (current == null) current = searchRoot.lookup(name);
             if (current == null) return Optional.empty();
         }
         return Optional.of((T) current);
