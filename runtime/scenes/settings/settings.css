@@ -1,55 +1,113 @@
-/* RAM настройки */
-Slider>.track {
-    -fx-background-color: linear-gradient(to right, #8d4ce0, #8543e4, #7b39e9, #702eed, #6223f2);
-    -fx-pref-height: 5px;
+/* Opaque, high-contrast settings surfaces over the animated/background artwork. */
+.scene-header {
+    -fx-text-fill: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.75), 4, 0.35, 0, 1);
 }
-Slider>.thumb {
-    -fx-background-color: -fx-violet;
-    -fx-pref-width: 18px;
-    -fx-pref-height: 18px;
+#settingslist {
+    -fx-padding: 18px;
+    -fx-background-color: rgba(8, 15, 25, 0.86);
+    -fx-background-radius: 16px;
+    -fx-border-color: rgba(255, 255, 255, 0.28);
+    -fx-border-radius: 16px;
+    -fx-border-width: 1px;
 }
-Slider .axis {
-    -fx-tick-label-fill: -fx-colors-text;
+#settingslist .viewport, #settingslist .content {
+    -fx-background-color: transparent;
 }
-
-#ramLabel {
-    -fx-font-weight: bold;
-    -fx-font-size: 12px;
-    -fx-text-fill: -fx-colors-text;
+.settings-card {
+    -fx-spacing: 12px;
+    -fx-background-color: rgba(255, 255, 255, 0.055);
+    -fx-background-radius: 10px;
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-radius: 10px;
+    -fx-padding: 12px;
 }
 .settings-header {
     -fx-font-size: 14px;
-    -fx-font-weight: 800;
-    -fx-text-fill: -fx-colors-text;
-}
-.settings-card {
-    -fx-spacing: 10;
+    -fx-font-weight: bold;
+    -fx-text-fill: #A1F3CD;
 }
 .settings-container {
-    -fx-spacing: 10;
+    -fx-spacing: 11px;
+    -fx-alignment: center-left;
+    -fx-background-color: rgba(255, 255, 255, 0.035);
+    -fx-background-radius: 8px;
+    -fx-padding: 9px 10px;
 }
 .settings-label-header {
     -fx-font-size: 14px;
-    -fx-font-weight: 800;
-    -fx-text-fill: -fx-colors-text;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
 }
 .settings-label {
-    -fx-text-fill: -fx-colors-text;
+    -fx-text-fill: #D9E2EA;
+    -fx-font-size: 12px;
+}
+#ramLabel {
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-text-fill: #FFFFFF;
+}
+Slider > .track {
+    -fx-background-color: linear-gradient(to right, #25875F, #48D792, #6B36FF);
+    -fx-pref-height: 5px;
+}
+Slider > .thumb {
+    -fx-background-color: #48D792;
+    -fx-pref-width: 18px;
+    -fx-pref-height: 18px;
+    -fx-border-color: rgba(255, 255, 255, 0.8);
+    -fx-border-radius: 9px;
+}
+Slider .axis { -fx-tick-label-fill: #D9E2EA; }
+.settings-checkbox .box {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 4px;
+    -fx-border-color: rgba(255, 255, 255, 0.72);
+    -fx-border-radius: 4px;
+}
+.settings-checkbox:selected .box {
+    -fx-background-color: #48D792;
+    -fx-border-color: #48D792;
+}
+.settings-checkbox:selected .mark { -fx-background-color: #10251D; }
+ComboBox {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-background-radius: 8px;
+    -fx-border-color: rgba(255, 255, 255, 0.26);
+    -fx-border-radius: 8px;
+    -fx-text-fill: #FFFFFF;
+}
+ComboBox .list-cell, ComboBox .label {
+    -fx-background-color: transparent;
+    -fx-text-fill: #FFFFFF;
+}
+ComboBox .list-view {
+    -fx-background-color: #17211F;
+    -fx-border-color: rgba(255, 255, 255, 0.25);
+}
+ComboBox .list-cell:filled:hover, ComboBox .list-cell:filled:selected {
+    -fx-background-color: #276A50;
+    -fx-text-fill: #FFFFFF;
 }
 #folder {
-    -fx-background-color: -fx-glass;
+    -fx-background-color: rgba(255, 255, 255, 0.055);
     -fx-background-radius: 10px;
+    -fx-border-color: rgba(255, 255, 255, 0.14);
+    -fx-border-radius: 10px;
 }
 #path {
     -fx-padding: 10px;
-}
-#settingslist {
-    -fx-padding: 15px;
-    -fx-background-color: -fx-colors-baseGA;
-    -fx-background-radius: 15px;
+    -fx-text-fill: #74C9FF;
 }
 #changeDir {
-    -fx-background-color: -fx-colors-base;
-    -fx-background-radius: 0 10px 10px 0;
-    -fx-text-fill: -fx-colors-text;
+    -fx-background-color: rgba(24, 41, 52, 0.95);
+    -fx-background-radius: 8px;
+    -fx-border-color: rgba(255, 255, 255, 0.24);
+    -fx-border-radius: 8px;
+    -fx-text-fill: #FFFFFF;
+}
+#changeDir:hover {
+    -fx-background-color: #276A50;
+    -fx-border-color: #48D792;
 }
