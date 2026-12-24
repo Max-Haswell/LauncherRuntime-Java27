@@ -1,6 +1,9 @@
 package pro.gravit.launcher.gui.scenes.servermenu;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.event.EventHandler;
+import javafx.util.Duration;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.input.MouseButton;
@@ -23,6 +26,8 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
             LoggerFactory.getLogger(ServerMenuScene.class);
 
     private UserBlock userBlock;
+    private Timeline pingTimeline;
+    private final Set<UUID> pingInFlight = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public ServerMenuScene(JavaFXApplication application) {
         super("scenes/servermenu/servermenu.fxml", application);
@@ -45,6 +50,15 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
             scrollPane.setHvalue(scrollPane.getHvalue() - offset);
         });
         isResetOnShow = true;
+    }
+
+    @Override
+    protected void doPostInit() {
+        pingTimeline = new Timeline(new KeyFrame(Duration.seconds(3), event -> {
+            if (application.getCurrentScene() == this) refreshServerPings();
+        }));
+        pingTimeline.setCycleCount(Timeline.INDEFINITE);
+        pingTimeline.play();
     }
 
     @Override
@@ -71,7 +85,7 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
             application.serverButtonCacheService.attachMenuButton(profile, serverList, index,
                     createServerButtonClickHandler(profile));
         }
-        refreshServerPings(profiles);
+        refreshServerPings();
         logger.debug("ServerMenu reset profileCount={} createdButtons={} reusedButtons={} currentProfile={}",
                 profiles.size(), createdButtons, reusedButtons,
                 application.profileService.getCurrentProfile() == null
@@ -94,10 +108,27 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
         };
     }
 
-    private void refreshServerPings(List<ProfileFeatureAPI.ClientProfile> profiles) {
+    private void refreshServerPings() {
+        List<ProfileFeatureAPI.ClientProfile> profiles = application.profileService.getProfiles() == null
+                ? List.of() : new ArrayList<>(application.profileService.getProfiles());
         for (ProfileFeatureAPI.ClientProfile profile : profiles) {
-            LauncherBackendAPIHolder.getApi().pingProfileServers(profile).thenAccept(result ->
-                    contextHelper.runInFxThread(() -> application.pingService.addReport(profile.getUUID(), result)));
+            UUID profileId = profile.getUUID();
+            if (!pingInFlight.add(profileId)) continue;
+            long startedAt = System.nanoTime();
+            try {
+                LauncherBackendAPIHolder.getApi().pingProfileServers(profile).whenComplete((result, error) -> {
+                    pingInFlight.remove(profileId);
+                    if (error != null || result == null) {
+                        logger.debug("Ping request failed for profile {}", profileId, error);
+                        return;
+                    }
+                    long latencyMillis = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
+                    contextHelper.runInFxThread(() -> application.pingService.addReport(profileId, result, latencyMillis));
+                });
+            } catch (Throwable error) {
+                pingInFlight.remove(profileId);
+                logger.debug("Could not request ping for profile {}", profileId, error);
+            }
         }
     }
 

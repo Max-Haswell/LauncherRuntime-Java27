@@ -27,7 +27,11 @@ public class PingService {
     }
 
     public void addReport(UUID name, LauncherBackendAPI.ServerPingInfo result) {
-        PingServerReport value = new PingServerReport(name, result.getMaxOnline(), result.getOnline());
+        addReport(name, result, -1);
+    }
+
+    public void addReport(UUID name, LauncherBackendAPI.ServerPingInfo result, long latencyMillis) {
+        PingServerReport value = new PingServerReport(name, result.getMaxOnline(), result.getOnline(), latencyMillis);
         getPingReportProperty(name).set(value);
     }
 
@@ -39,11 +43,13 @@ public class PingService {
         public final UUID name;
         public final int maxPlayers;
         public final int playersOnline;
+        public final long latencyMillis;
 
-        public PingServerReport(UUID name, int maxPlayers, int playersOnline) {
+        public PingServerReport(UUID name, int maxPlayers, int playersOnline, long latencyMillis) {
             this.name = name;
             this.maxPlayers = maxPlayers;
             this.playersOnline = playersOnline;
+            this.latencyMillis = latencyMillis;
         }
     }
 }

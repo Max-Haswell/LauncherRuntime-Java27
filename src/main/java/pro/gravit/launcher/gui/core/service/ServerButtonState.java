@@ -30,7 +30,8 @@ public class ServerButtonState {
     private final IntegerProperty playersOnline = new SimpleIntegerProperty(0);
     private final IntegerProperty maxPlayers = new SimpleIntegerProperty(0);
     private final BooleanProperty pingAvailable = new SimpleBooleanProperty(false);
-    private final StringProperty onlineText = new SimpleStringProperty("?");
+    private final StringProperty onlineText = new SimpleStringProperty("0 / 0");
+    private final StringProperty pingText = new SimpleStringProperty("— ms");
     private final BooleanProperty saveVisible = new SimpleBooleanProperty(false);
     private final StringProperty saveText = new SimpleStringProperty("");
     private final ObjectProperty<EventHandler<ActionEvent>> saveAction = new SimpleObjectProperty<>();
@@ -63,13 +64,15 @@ public class ServerButtonState {
             playersOnline.set(0);
             maxPlayers.set(0);
             pingAvailable.set(false);
-            onlineText.set("?");
+            onlineText.set("0 / 0");
+            pingText.set("— ms");
             return;
         }
         playersOnline.set(report.playersOnline);
         maxPlayers.set(report.maxPlayers);
         pingAvailable.set(true);
-        onlineText.set(Integer.toString(report.playersOnline));
+        onlineText.set("%d / %d".formatted(report.playersOnline, report.maxPlayers));
+        pingText.set(report.latencyMillis < 0 ? "— ms" : "%d ms".formatted(report.latencyMillis));
     }
 
     public UUID getProfileId() {
@@ -134,6 +137,10 @@ public class ServerButtonState {
 
     public StringProperty onlineTextProperty() {
         return onlineText;
+    }
+
+    public StringProperty pingTextProperty() {
+        return pingText;
     }
 
     public BooleanProperty saveVisibleProperty() {

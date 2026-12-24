@@ -31,15 +31,23 @@
     -fx-text-fill: rgba(255, 255, 255, 0.9);
     -fx-font-size: 12px;
 }
-.online-green, .online-violet {
-    -fx-background-radius: 5px;
+.online-count, .online-ping {
+    -fx-background-radius: 7px;
     -fx-text-fill: #FFFFFF;
-    -fx-font-size: 13px;
+    -fx-font-size: 10px;
     -fx-font-weight: bold;
-    -fx-padding: 7px;
+    -fx-padding: 6px 7px;
+    -fx-border-width: 1px;
+    -fx-border-radius: 7px;
 }
-.online-green { -fx-background-color: #2F9B68; }
-.online-violet { -fx-background-color: #6036C9; }
+.online-count {
+    -fx-background-color: rgba(25, 125, 83, 0.96);
+    -fx-border-color: rgba(126, 255, 193, 0.8);
+}
+.online-ping {
+    -fx-background-color: rgba(45, 75, 145, 0.96);
+    -fx-border-color: rgba(158, 190, 255, 0.78);
+}
 #save {
     -fx-font-weight: bold;
     -fx-font-size: 16px;

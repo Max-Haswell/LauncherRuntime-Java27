@@ -56,10 +56,11 @@ public class ServerButton extends FxComponent {
                 return null;
             }
             return new Background(new BackgroundImage(logo, BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT,
-                    BackgroundPosition.CENTER, new BackgroundSize(0.0, 0.0, true, true, false, true)));
+                    BackgroundPosition.CENTER, new BackgroundSize(100.0, 100.0, true, true, true, false)));
         }, state.logoProperty()));
         JavaFxUtils.setRadius(this.serverLogo, 20.0);
         LookupHelper.<Labeled>lookup(layout, "#online").textProperty().bind(state.onlineTextProperty());
+        LookupHelper.<Labeled>lookup(layout, "#ping").textProperty().bind(state.pingTextProperty());
         saveButton = LookupHelper.lookup(layout, "#save");
         resetButton = LookupHelper.lookup(layout, "#reset");
         layout.cursorProperty().bind(state.cursorProperty());

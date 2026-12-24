@@ -159,19 +159,30 @@ PasswordField, #password, #totp {
     -fx-graphic-text-gap: 8px;
 }
 #savePassword .box, #autoenter .box {
-    -fx-min-width: 16px;
-    -fx-pref-width: 16px;
-    -fx-max-width: 16px;
-    -fx-min-height: 16px;
-    -fx-pref-height: 16px;
-    -fx-max-height: 16px;
+    -fx-min-width: 18px;
+    -fx-pref-width: 18px;
+    -fx-max-width: 18px;
+    -fx-min-height: 18px;
+    -fx-pref-height: 18px;
+    -fx-max-height: 18px;
     -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-background-image: url('../../images/icons/checkbox1_off.png');
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-size: 18px 18px;
     -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
     -fx-border-insets: 0;
+    -fx-padding: 0;
+}
+#savePassword:selected .box, #autoenter:selected .box {
+    -fx-background-color: transparent;
+    -fx-background-image: url('../../images/icons/checkbox1_on.png');
+    -fx-border-color: transparent;
 }
 #savePassword .mark, #autoenter .mark {
-    -fx-shape: "M 0 5 L 3 8 L 9 0 L 11 2 L 3 11 L 0 8 Z";
+    -fx-background-color: transparent;
     -fx-padding: 0;
-    -fx-translate-x: 0;
-    -fx-translate-y: 0;
 }
