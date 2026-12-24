@@ -13,23 +13,25 @@
     -fx-padding: 8px;
 }
 #output {
-    -fx-control-inner-background: rgba(7, 13, 22, 0.96);
+    -fx-control-inner-background: #07101B;
     -fx-background-color: transparent;
-    -fx-text-fill: #E8EEF5;
+    -fx-text-fill: #F1F5F9;
     -fx-font-family: 'Cascadia Mono', 'Consolas', 'Monospaced';
     -fx-font-size: 13px;
     -fx-font-smoothing-type: lcd;
     -fx-highlight-fill: rgba(72, 215, 146, 0.58);
     -fx-highlight-text-fill: white;
 }
-#output .scroll-bar:vertical, #output .scroll-bar:horizontal {
-    -fx-background-color: rgba(255, 255, 255, 0.08);
+#output .scroll-bar:vertical {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
     -fx-pref-width: 14px;
     -fx-min-width: 14px;
-    -fx-pref-height: 14px;
-    -fx-min-height: 14px;
 }
-#output .scroll-bar .thumb {
+#output .scroll-bar:horizontal {
+    -fx-pref-height: 0;
+    -fx-opacity: 0;
+}
+#output .scroll-bar:vertical .thumb {
     -fx-background-color: rgba(190, 210, 230, 0.9);
     -fx-background-radius: 7px;
 }

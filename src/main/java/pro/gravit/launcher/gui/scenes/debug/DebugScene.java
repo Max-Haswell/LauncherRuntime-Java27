@@ -23,12 +23,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class DebugScene extends FxScene {
-    private static final String HASTEBIN_ENDPOINT = "https://www.toptal.com/developers/hastebin/documents";
-    private static final Pattern HASTEBIN_KEY = Pattern.compile("\"key\"\\s*:\\s*\"([A-Za-z0-9_-]+)\"");
+    private static final String PASTE_ENDPOINT = "https://paste.rs/";
     private volatile ProcessLogOutput processLogOutput;
     private TextArea output;
     private ButtonBase uploadButton;
@@ -45,9 +42,13 @@ public class DebugScene extends FxScene {
             TextArea fallback = new TextArea();
             fallback.setId("output");
             fallback.setEditable(false);
-            fallback.setWrapText(false);
+            fallback.setWrapText(true);
             return fallback;
         });
+        output.setWrapText(true);
+        output.setStyle("-fx-control-inner-background: #07101B; -fx-text-fill: #F1F5F9; "
+                + "-fx-font-family: 'Cascadia Mono', 'Consolas', 'Monospaced'; "
+                + "-fx-font-size: 13px; -fx-font-smoothing-type: lcd;");
 
         // Rebuild this scene with explicit top and bottom anchors. Keep the toolbar at
         // the top and reserve the remaining area for the scrollable output.
@@ -97,7 +98,7 @@ public class DebugScene extends FxScene {
         application.messageManager.showApplyDialog(
                 application.getTranslation("runtime.scenes.debug.upload.confirm.title", "Upload debug log?"),
                 application.getTranslation("runtime.scenes.debug.upload.confirm.text",
-                        "The log will be sent to Toptal Hastebin. It may contain your Windows username or file paths."),
+                        "The log will be uploaded to paste.rs. It may contain your Windows username or file paths."),
                 this::performLogUpload, () -> { }, true);
     }
 
@@ -122,7 +123,7 @@ public class DebugScene extends FxScene {
     }
 
     private String publishLog(String log) throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(HASTEBIN_ENDPOINT).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) new URL(PASTE_ENDPOINT).openConnection();
         connection.setRequestMethod("POST");
         connection.setConnectTimeout(12000);
         connection.setReadTimeout(20000);
@@ -136,11 +137,14 @@ public class DebugScene extends FxScene {
             }
             int status = connection.getResponseCode();
             var stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
-            String response = stream == null ? "" : new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-            if (status < 200 || status >= 300) throw new IOException("Hastebin returned HTTP " + status + ": " + response);
-            Matcher matcher = HASTEBIN_KEY.matcher(response);
-            if (!matcher.find()) throw new IOException("Hastebin response did not contain a document key");
-            return "https://www.toptal.com/developers/hastebin/" + matcher.group(1);
+            String response = stream == null ? "" : new String(stream.readAllBytes(), StandardCharsets.UTF_8).trim();
+            if (status < 200 || status >= 300) {
+                throw new IOException("paste.rs returned HTTP " + status + (response.isBlank() ? "" : ": " + response));
+            }
+            if (!response.matches("https://paste\\.rs/[A-Za-z0-9_-]+")) {
+                throw new IOException("paste.rs returned an invalid link");
+            }
+            return response;
         } finally {
             connection.disconnect();
         }
