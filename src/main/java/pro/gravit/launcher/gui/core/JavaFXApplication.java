@@ -237,12 +237,17 @@ public class JavaFXApplication extends Application {
         else Platform.runLater(show);
     }
 
-    private void showErrorDialog(String title, Throwable error) {
+    public void showErrorDialog(String title, Throwable error) {
+        if (!Platform.isFxApplicationThread()) {
+            Platform.runLater(() -> showErrorDialog(title, error));
+            return;
+        }
         try {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle(title);
             alert.setHeaderText(title);
-            alert.setContentText("The launcher encountered an error. You can close this dialog after reviewing the details.");
+            alert.setContentText(getTranslation("runtime.errors.dialog.message",
+                    "The launcher encountered an error. Expand Details to inspect the stack trace, then close this dialog."));
             StringWriter trace = new StringWriter();
             error.printStackTrace(new PrintWriter(trace));
             TextArea details = new TextArea(trace.toString());

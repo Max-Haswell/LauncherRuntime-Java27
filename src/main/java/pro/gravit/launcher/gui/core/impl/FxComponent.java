@@ -139,7 +139,11 @@ public abstract class FxComponent extends VisualComponentBase {
             message = application.getTranslation("runtime.request.".concat(message), message);
         }
         logger.error("", e);
-        application.messageManager.createNotification("Error", message);
+        if (e instanceof RequestException) {
+            application.messageManager.createNotification("Error", message);
+        } else {
+            application.showErrorDialog(application.getTranslation("runtime.errors.dialog.title", "Unexpected launcher error"), e);
+        }
     }
 
     public void errorHandle(String e) {

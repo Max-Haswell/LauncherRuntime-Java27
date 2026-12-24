@@ -52,10 +52,12 @@ public class MessageManager {
                 dialog.init();
                 stage.pushNotification(dialog.getFxmlRootPrivate());
                 dialog.setOnClose(() -> stage.pullNotification(dialog.getFxmlRootPrivate()));
-                ContextHelper.runAfterTimeoutStatic(Duration.seconds(3), () -> {
-                    dialog.close();
-                    return null;
-                });
+                if (!isPersistentError(head)) {
+                    ContextHelper.runAfterTimeoutStatic(Duration.seconds(4), () -> {
+                        dialog.close();
+                        return null;
+                    });
+                }
             });
         } else {
             AtomicReference<DialogStage> stage = new AtomicReference<>(null);
@@ -74,12 +76,18 @@ public class MessageManager {
                 stage.get().stage.sizeToScene();
                 stage.get().show();
 
-                ContextHelper.runAfterTimeoutStatic(Duration.seconds(3), () -> {
-                    dialog.close();
-                    return null;
-                });
+                if (!isPersistentError(head)) {
+                    ContextHelper.runAfterTimeoutStatic(Duration.seconds(4), () -> {
+                        dialog.close();
+                        return null;
+                    });
+                }
             });
         }
+    }
+
+    private boolean isPersistentError(String header) {
+        return header != null && header.toLowerCase(java.util.Locale.ROOT).contains("error");
     }
 
     public void showDialog(String header, String text, Runnable onApplyCallback, Runnable onCloseCallback,

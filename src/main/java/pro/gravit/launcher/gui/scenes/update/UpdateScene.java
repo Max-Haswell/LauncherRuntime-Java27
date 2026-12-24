@@ -93,6 +93,7 @@ public class UpdateScene extends FxScene {
         speederr.setVisible(true);
         speedon.setVisible(false);
         logger.error("", e);
+        application.showErrorDialog(application.getTranslation("runtime.scenes.update.error.title", "Client update failed"), e);
     }
 
     @Override

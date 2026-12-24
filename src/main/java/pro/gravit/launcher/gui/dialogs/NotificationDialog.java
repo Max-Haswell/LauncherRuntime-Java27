@@ -83,6 +83,23 @@ public class NotificationDialog extends AbstractDialog {
         });
         textHeader.setText(header);
         textDescription.setText(text);
+        if (header != null && header.toLowerCase(java.util.Locale.ROOT).contains("error")) {
+            layout.getStyleClass().add("notification-error");
+            javafx.scene.control.Tooltip.install(layout, new javafx.scene.control.Tooltip(
+                    application.getTranslation("runtime.notifications.error.tooltip", "Click to inspect and dismiss this error")));
+            layout.setOnMouseClicked((e) -> {
+                try {
+                    javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                            javafx.scene.control.Alert.AlertType.ERROR, text);
+                    alert.setTitle(header);
+                    alert.setHeaderText(header);
+                    alert.showAndWait();
+                    close();
+                } catch (Throwable throwable) {
+                    errorHandle(throwable);
+                }
+            });
+        }
         setOnClose(() -> {
             if (positionSlot != null) {
                 NotificationSlotsInfo slotsInfo = slots.get(positionInfo);
