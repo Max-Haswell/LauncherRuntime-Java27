@@ -34,6 +34,7 @@ public class ServerButtonState {
     private final BooleanProperty pingAvailable = new SimpleBooleanProperty(false);
     private final StringProperty onlineText = new SimpleStringProperty("0 / 0");
     private final StringProperty pingText = new SimpleStringProperty("— ms");
+    private PingService.PingServerReport lastPingReport;
     private final BooleanProperty saveVisible = new SimpleBooleanProperty(false);
     private final StringProperty saveText = new SimpleStringProperty("");
     private final ObjectProperty<EventHandler<ActionEvent>> saveAction = new SimpleObjectProperty<>();
@@ -63,6 +64,7 @@ public class ServerButtonState {
     }
 
     private void updatePingReport(PingService.PingServerReport report) {
+        lastPingReport = report;
         if (report == null) {
             playersOnline.set(0);
             maxPlayers.set(0);
@@ -90,6 +92,10 @@ public class ServerButtonState {
             String pingFormat = application.getTranslation("runtime.server.ping.format", "Ping %d ms");
             pingText.set(pingFormat.formatted(report.latencyMillis));
         }
+    }
+
+    public void refreshTranslations() {
+        updatePingReport(lastPingReport);
     }
 
     public UUID getProfileId() {

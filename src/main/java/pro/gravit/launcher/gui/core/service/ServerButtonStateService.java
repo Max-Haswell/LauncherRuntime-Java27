@@ -41,6 +41,10 @@ public class ServerButtonStateService {
         });
     }
 
+    public void refreshTranslations() {
+        states.values().forEach(ServerButtonState::refreshTranslations);
+    }
+
     public void clear() {
         states.clear();
         fxmlPathCache.clear();

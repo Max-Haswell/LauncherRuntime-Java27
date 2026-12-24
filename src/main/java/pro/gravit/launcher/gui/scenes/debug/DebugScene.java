@@ -38,11 +38,10 @@ public class DebugScene extends FxScene {
 
     @Override
     protected void doInit() {
-        output = LookupHelper.<WebView>lookupIfPossible(layout, "#output").orElseGet(() -> {
-            WebView fallback = new WebView();
-            fallback.setId("output");
-            return fallback;
-        });
+        // FXML is loaded on a worker thread; WebView/WebEngine must only be constructed
+        // on the JavaFX application thread, so create it here rather than in the FXML file.
+        output = new WebView();
+        output.setId("output");
 
         // Rebuild this scene with explicit top and bottom anchors. Keep the toolbar at
         // the top and reserve the remaining area for the scrollable output.

@@ -56,7 +56,8 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
     @Override
     protected void doPostInit() {
         pingTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
-            if (application.getCurrentScene() == this) refreshServerPings();
+            if (application.getCurrentScene() == this
+                    || application.getCurrentScene() == application.gui.serverInfoScene) refreshServerPings();
         }));
         pingTimeline.setCycleCount(Timeline.INDEFINITE);
         pingTimeline.play();

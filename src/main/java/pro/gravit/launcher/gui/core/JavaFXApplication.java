@@ -215,6 +215,7 @@ public class JavaFXApplication extends Application {
             // Language changes only replace localized resources; rebuilding the backend
             // theme/resource layer here can fail in the obfuscated backend on a second init.
             gui.reload(false);
+            if (serverButtonStateService != null) serverButtonStateService.refreshTranslations();
             writePrestarterLocale(locale);
         } catch (Throwable error) {
             logger.error("Failed to switch launcher language to {}", locale.name, error);
@@ -222,6 +223,7 @@ public class JavaFXApplication extends Application {
             try {
                 updateLocaleResources(previousLocale.name);
                 gui.reload(false);
+                if (serverButtonStateService != null) serverButtonStateService.refreshTranslations();
             } catch (Throwable rollbackError) {
                 error.addSuppressed(rollbackError);
                 logger.error("Could not restore launcher UI after language switch failure", rollbackError);
