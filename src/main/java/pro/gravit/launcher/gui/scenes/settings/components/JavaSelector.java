@@ -84,16 +84,22 @@ public class JavaSelector {
         if (selectedJava == null) {
             // On a fresh profile prefer compatible Java 27, using the backend's recommended
             // build first. Fall back only when the profile cannot run on Java 27.
+            java.nio.file.Path launcherJavaHome = java.nio.file.Path.of(System.getProperty("java.home"))
+                    .toAbsolutePath().normalize();
             selectedJava = compatibleJavas.stream()
-                    .filter(java -> java.getMajorVersion() == 27 && profileSettings.isRecommended(java))
+                    .filter(java -> java.getMajorVersion() == 27 && java.getPath() != null
+                            && java.getPath().toAbsolutePath().normalize().startsWith(launcherJavaHome))
                     .findFirst()
                     .orElseGet(() -> compatibleJavas.stream()
-                            .filter(java -> java.getMajorVersion() == 27)
+                            .filter(java -> java.getMajorVersion() == 27 && profileSettings.isRecommended(java))
                             .findFirst()
                             .orElseGet(() -> compatibleJavas.stream()
-                                    .filter(profileSettings::isRecommended)
+                                    .filter(java -> java.getMajorVersion() == 27)
                                     .findFirst()
-                                    .orElse(null)));
+                                    .orElseGet(() -> compatibleJavas.stream()
+                                            .filter(profileSettings::isRecommended)
+                                            .findFirst()
+                                            .orElse(null))));
         }
         return new LoadResult(compatibleJavas, selectedJava);
     }
