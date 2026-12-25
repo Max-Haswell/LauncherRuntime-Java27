@@ -26,6 +26,7 @@ import pro.gravit.utils.helper.JavaHelper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.concurrent.CompletableFuture;
 
 public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
@@ -277,8 +278,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                             if (Files.isDirectory(path)) {
                                 Files.createDirectories(target);
                             } else {
-                                Files.copy(path, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                                        java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+                                Files.copy(path, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
                             }
                         }
                     } catch (IOException error) {
