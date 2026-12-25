@@ -198,14 +198,45 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                 }, () -> {}, true);
     }
 
+    private CompletableFuture<Void> ensureUsableJava(ProfileFeatureAPI.ClientProfile profile,
+            LauncherBackendAPI.ClientProfileSettings profileSettings) {
+        LauncherBackendAPI.Java selected = profileSettings.getSelectedJava();
+        if (selected != null && selected.getPath() != null && Files.exists(selected.getPath())) {
+            return CompletableFuture.completedFuture(null);
+        }
+        Path launcherJavaHome = Path.of(System.getProperty("java.home")).toAbsolutePath().normalize();
+        return LauncherBackendAPIHolder.getApi().getAvailableJava().thenAccept(available -> {
+            LauncherBackendAPI.Java bundledJava27 = available.stream()
+                    .filter(profileSettings::isCompatible)
+                    .filter(java -> java.getMajorVersion() == 27 && java.getPath() != null)
+                    .filter(java -> {
+                        Path javaPath = java.getPath().toAbsolutePath().normalize();
+                        return javaPath.startsWith(launcherJavaHome) && Files.exists(javaPath);
+                    })
+                    .findFirst().orElse(null);
+            if (bundledJava27 == null) {
+                String missing = selected == null || selected.getPath() == null
+                        ? "unknown" : selected.getPath().toString();
+                throw new java.util.concurrent.CompletionException(new IOException(
+                        application.getTranslation("runtime.scenes.serverinfo.java.runtimeMissing",
+                                "Выбранная Java не найдена (%s), а комплектная Java 27 недоступна.").formatted(missing)));
+            }
+            profileSettings.setSelectedJava(bundledJava27);
+            LauncherBackendAPIHolder.getApi().saveClientProfileSettings(profileSettings);
+            logger.warn("Profile {} referred to missing Java {}; switched to bundled Java 27 at {}",
+                    profile.getUUID(), selected == null ? "unknown" : selected.getPath(), bundledJava27.getPath());
+        });
+    }
+
     private void runClient() {
         var profile = application.profileService.getCurrentProfile();
         contextHelper.runInFxThread(() -> {
             switchScene(application.gui.updateScene);
-            var downloadProfile = LauncherBackendAPIHolder.getApi().downloadProfile(profile,
-                                                                                   LauncherBackendAPIHolder.getApi().makeClientProfileSettings(profile),
-                                                                                   application.gui.updateScene.makeDownloadCallback());
-            downloadProfile.thenAccept((readyProfile) -> {
+            var api = LauncherBackendAPIHolder.getApi();
+            var profileSettings = api.makeClientProfileSettings(profile);
+            ensureUsableJava(profile, profileSettings).thenCompose(ignored -> api.downloadProfile(profile,
+                    profileSettings, application.gui.updateScene.makeDownloadCallback()))
+                    .thenAccept((readyProfile) -> {
                 contextHelper.runInFxThread(() -> {
                     switchScene(application.gui.debugScene);
                     application.gui.debugScene.run(readyProfile);
