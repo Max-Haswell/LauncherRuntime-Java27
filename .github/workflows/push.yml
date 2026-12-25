@@ -24,10 +24,20 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Set up JDK 27
+      - name: Set up JDK 27 (Temurin)
+        id: temurin
         uses: actions/setup-java@v4
+        continue-on-error: true
         with:
           distribution: temurin
+          java-version: '27'
+          cache: gradle
+
+      - name: Set up JDK 27 (Zulu fallback)
+        if: steps.temurin.outcome == 'failure'
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
           java-version: '27'
           cache: gradle
 
