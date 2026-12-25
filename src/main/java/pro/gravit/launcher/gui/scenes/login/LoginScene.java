@@ -206,8 +206,14 @@ public class LoginScene extends FxScene {
     public <T> void processing(CompletableFuture<T> request, String text, Consumer<T> onSuccess,
             Consumer<String> onError) {
         processRequest(text, request, onSuccess, onError == null ? null :
-                               (thr) -> onError.accept(thr.getCause().getMessage()),
-                       null);
+                (thr) -> {
+                    Throwable cause = thr;
+                    while (cause.getCause() != null && cause.getCause() != cause) {
+                        cause = cause.getCause();
+                    }
+                    onError.accept(cause.getMessage() == null ? cause.toString() : cause.getMessage());
+                },
+                null);
     }
 
 

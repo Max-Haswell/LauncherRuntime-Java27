@@ -30,7 +30,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     private final WebView output;
     private final Object syncObject = new Object();
     private final StringBuilder logHistory = new StringBuilder();
-    private String pendingText = "";
+    private final StringBuilder pendingText = new StringBuilder();
     private final PauseTransition flushTimer = new PauseTransition(Duration.millis(100));
     private volatile boolean pageReady;
     private Runnable terminateProcessCallback;
@@ -61,7 +61,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     public void clear() {
         synchronized (syncObject) {
             logHistory.setLength(0);
-            pendingText = "";
+            pendingText.setLength(0);
         }
         runOnFx(() -> {
             if (pageReady) output.getEngine().executeScript("document.getElementById('log').innerHTML='';window.scrollTo(0,0);window.__follow=true;");
@@ -79,7 +79,10 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
         synchronized (syncObject) {
             logHistory.append(text);
             if (logHistory.length() > MAX_LENGTH) logHistory.delete(0, logHistory.length() - MAX_LENGTH);
-            pendingText += text;
+            pendingText.append(text);
+            if (pendingText.length() > DISPLAY_LENGTH) {
+                pendingText.delete(0, pendingText.length() - DISPLAY_LENGTH);
+            }
         }
         runOnFx(() -> {
             if (pageReady) flushTimer.playFromStart();
@@ -99,8 +102,8 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
             String history = logHistory.length() > DISPLAY_LENGTH
                     ? logHistory.substring(logHistory.length() - DISPLAY_LENGTH) : null;
             replace = history != null;
-            html = colorize(replace ? history : pendingText);
-            pendingText = "";
+            html = colorize(replace ? history : pendingText.toString());
+            pendingText.setLength(0);
         }
         String safeHtml = escapeJavaScript(html);
         String action = replace

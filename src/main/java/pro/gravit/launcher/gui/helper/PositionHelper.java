@@ -4,7 +4,7 @@ public class PositionHelper {
     public enum PositionInfo {
         TOP_LEFT(0, 0, true, true),
         TOP_RIGHT(Double.MAX_VALUE, 0, false, true),
-        BOTTOM_LEFT(0, Double.MAX_VALUE, false, true),
+        BOTTOM_LEFT(0, Double.MAX_VALUE, false, false),
         BOTTOM_RIGHT(Double.MAX_VALUE, Double.MAX_VALUE, false, false);
         public final double startX;
         public final double startY;

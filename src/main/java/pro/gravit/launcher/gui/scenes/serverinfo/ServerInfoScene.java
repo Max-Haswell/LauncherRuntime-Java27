@@ -204,7 +204,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
     private CompletableFuture<Void> ensureUsableJava(ProfileFeatureAPI.ClientProfile profile,
             LauncherBackendAPI.ClientProfileSettings profileSettings) {
         LauncherBackendAPI.Java selected = profileSettings.getSelectedJava();
-        if (selected != null && selected.getPath() != null && Files.exists(selected.getPath())) {
+        if (selected != null && isUsableJavaPath(selected.getPath()) && profileSettings.isCompatible(selected)) {
             if (!isUpdatesRuntime(selected.getPath())) return CompletableFuture.completedFuture(null);
             return makeRuntimeDirectoryLocal(selected).thenAccept(localJava -> {
                 profileSettings.setSelectedJava(localJava);
@@ -217,10 +217,10 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             LauncherBackendAPI.Java replacement = available.stream()
                     .filter(profileSettings::isCompatible)
                     .filter(java -> java.getMajorVersion() == 27 && java.getPath() != null)
-                    .filter(java -> Files.isDirectory(java.getPath()))
+                    .filter(java -> isUsableJavaPath(java.getPath()))
                     .findFirst().orElseGet(() -> available.stream()
                             .filter(profileSettings::isCompatible)
-                            .filter(java -> java.getPath() != null && Files.isDirectory(java.getPath()))
+                            .filter(java -> isUsableJavaPath(java.getPath()))
                             .findFirst().orElse(null));
             if (replacement == null) {
                 String missing = selected == null || selected.getPath() == null
@@ -239,6 +239,16 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                         profile.getUUID(), selected == null ? "unknown" : selected.getPath(), localJava.getPath());
             });
         });
+    }
+
+    private boolean isUsableJavaPath(Path javaHome) {
+        if (javaHome == null || !Files.isDirectory(javaHome)) return false;
+        try {
+            return Files.isRegularFile(IOHelper.resolveJavaBin(javaHome));
+        } catch (RuntimeException error) {
+            logger.debug("Java path is not a valid runtime: {}", javaHome, error);
+            return false;
+        }
     }
 
     private boolean isUpdatesRuntime(Path javaHome) {
