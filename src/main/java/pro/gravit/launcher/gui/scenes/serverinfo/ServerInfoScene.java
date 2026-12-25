@@ -21,6 +21,7 @@ import pro.gravit.launcher.gui.scenes.interfaces.SceneSupportUserBlock;
 import pro.gravit.launcher.runtime.client.DirBridge;
 import pro.gravit.launcher.base.profiles.ClientProfile;
 import pro.gravit.utils.helper.IOHelper;
+import pro.gravit.utils.helper.JavaHelper;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -203,30 +204,100 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             LauncherBackendAPI.ClientProfileSettings profileSettings) {
         LauncherBackendAPI.Java selected = profileSettings.getSelectedJava();
         if (selected != null && selected.getPath() != null && Files.exists(selected.getPath())) {
-            return CompletableFuture.completedFuture(null);
+            if (!isUpdatesRuntime(selected.getPath())) return CompletableFuture.completedFuture(null);
+            return makeRuntimeDirectoryLocal(selected).thenAccept(localJava -> {
+                profileSettings.setSelectedJava(localJava);
+                LauncherBackendAPIHolder.getApi().saveClientProfileSettings(profileSettings);
+                logger.info("Using local Java runtime alias outside updates directory: {} -> {}",
+                        selected.getPath(), localJava.getPath());
+            });
         }
-        Path launcherJavaHome = Path.of(System.getProperty("java.home")).toAbsolutePath().normalize();
-        return LauncherBackendAPIHolder.getApi().getAvailableJava().thenAccept(available -> {
-            LauncherBackendAPI.Java bundledJava27 = available.stream()
+        return LauncherBackendAPIHolder.getApi().getAvailableJava().thenCompose(available -> {
+            LauncherBackendAPI.Java replacement = available.stream()
                     .filter(profileSettings::isCompatible)
                     .filter(java -> java.getMajorVersion() == 27 && java.getPath() != null)
-                    .filter(java -> {
-                        Path javaPath = java.getPath().toAbsolutePath().normalize();
-                        return javaPath.startsWith(launcherJavaHome) && Files.exists(javaPath);
-                    })
-                    .findFirst().orElse(null);
-            if (bundledJava27 == null) {
+                    .filter(java -> Files.isDirectory(java.getPath()))
+                    .findFirst().orElseGet(() -> available.stream()
+                            .filter(profileSettings::isCompatible)
+                            .filter(java -> java.getPath() != null && Files.isDirectory(java.getPath()))
+                            .findFirst().orElse(null));
+            if (replacement == null) {
                 String missing = selected == null || selected.getPath() == null
                         ? "unknown" : selected.getPath().toString();
-                throw new java.util.concurrent.CompletionException(new IOException(
+                return CompletableFuture.failedFuture(new IOException(
                         application.getTranslation("runtime.scenes.serverinfo.java.runtimeMissing",
-                                "Выбранная Java не найдена (%s), а комплектная Java 27 недоступна.").formatted(missing)));
+                                "Выбранная Java не найдена (%s), а совместимая установленная Java недоступна.").formatted(missing)));
             }
-            profileSettings.setSelectedJava(bundledJava27);
-            LauncherBackendAPIHolder.getApi().saveClientProfileSettings(profileSettings);
-            logger.warn("Profile {} referred to missing Java {}; switched to bundled Java 27 at {}",
-                    profile.getUUID(), selected == null ? "unknown" : selected.getPath(), bundledJava27.getPath());
+            CompletableFuture<LauncherBackendAPI.Java> readyJava = isUpdatesRuntime(replacement.getPath())
+                    ? makeRuntimeDirectoryLocal(replacement)
+                    : CompletableFuture.completedFuture(replacement);
+            return readyJava.thenAccept(localJava -> {
+                profileSettings.setSelectedJava(localJava);
+                LauncherBackendAPIHolder.getApi().saveClientProfileSettings(profileSettings);
+                logger.warn("Profile {} referred to missing Java {}; automatically selected compatible Java at {}",
+                        profile.getUUID(), selected == null ? "unknown" : selected.getPath(), localJava.getPath());
+            });
         });
+    }
+
+    private boolean isUpdatesRuntime(Path javaHome) {
+        if (javaHome == null || DirBridge.dirUpdates == null) return false;
+        Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
+        Path normalized = javaHome.toAbsolutePath().normalize();
+        return normalized.startsWith(updatesRoot) && !normalized.equals(updatesRoot);
+    }
+
+    private CompletableFuture<LauncherBackendAPI.Java> makeRuntimeDirectoryLocal(LauncherBackendAPI.Java java) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                Path source = java.getPath().toAbsolutePath().normalize();
+                Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
+                if (!source.startsWith(updatesRoot) || source.equals(updatesRoot)
+                        || source.getParent() == null || !source.getParent().equals(updatesRoot)
+                        || !Files.isDirectory(source)) {
+                    throw new IOException("Invalid Java directory under updates: " + source);
+                }
+                Path aliasRoot = DirBridge.dir.toAbsolutePath().normalize().resolve("local-java");
+                if (aliasRoot.startsWith(updatesRoot)) {
+                    Path parent = updatesRoot.getParent();
+                    if (parent == null) throw new IOException("Cannot create a local Java alias outside the updates folder");
+                    aliasRoot = parent.resolve("%s-local-java".formatted(
+                            DirBridge.dir.getFileName() == null ? "launcher" : DirBridge.dir.getFileName()));
+                }
+                if (aliasRoot.startsWith(updatesRoot)) {
+                    throw new IOException("Local Java alias would remain inside the server-synced updates directory");
+                }
+                Path alias = aliasRoot.resolve(source.getFileName().toString());
+                Files.createDirectories(aliasRoot);
+                if (!Files.isDirectory(alias)) {
+                    Files.createDirectories(alias);
+                    try (var paths = Files.walk(source)) {
+                        for (Path path : paths.toList()) {
+                            Path target = alias.resolve(source.relativize(path).toString());
+                            if (Files.isDirectory(path)) {
+                                Files.createDirectories(target);
+                            } else {
+                                Files.copy(path, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                                        java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+                            }
+                        }
+                    } catch (IOException error) {
+                        IOHelper.deleteDir(alias, true);
+                        throw error;
+                    }
+                }
+                JavaHelper.JavaVersion localJava = JavaHelper.JavaVersion.getByPath(alias);
+                if (localJava == null || localJava.getMajorVersion() != java.getMajorVersion()) {
+                    throw new IOException("Local Java runtime alias is invalid: " + alias);
+                }
+                if (localJava.getPath().toAbsolutePath().normalize().startsWith(updatesRoot)) {
+                    throw new IOException("Local Java alias still resolves inside the updates directory: " + localJava.getPath());
+                }
+                return localJava;
+            } catch (IOException error) {
+                throw new java.util.concurrent.CompletionException(error);
+            }
+        }, application.workers);
     }
 
     private void runClient() {
