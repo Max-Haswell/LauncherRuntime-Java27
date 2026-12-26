@@ -131,14 +131,17 @@ public class AuthFlow {
     private void start(CompletableFuture<SuccessAuth> result, String resentLogin,
             AuthMethodPassword resentPassword, String rawPassword) {
         CompletableFuture<LoginAndPasswordResult> authFuture = tryLogin(resentLogin, resentPassword, rawPassword);
-        authFuture.thenAccept(e -> login(e.login, e.password, e.rawPassword(), authAvailability, result)).exceptionally((e) -> {
-            e = e.getCause();
+        authFuture.thenAccept(e -> login(e.login, e.password, e.rawPassword(), authAvailability, result)).exceptionally((error) -> {
+            Throwable cause = error;
+            while (cause.getCause() != null && cause.getCause() != cause) {
+                cause = cause.getCause();
+            }
             reset();
             isLoginStarted = false;
-            if (e instanceof AbstractAuthMethod.UserAuthCanceledException) {
+            if (cause instanceof AbstractAuthMethod.UserAuthCanceledException) {
                 return null;
             }
-            accessor.errorHandle(e);
+            accessor.errorHandle(cause);
             return null;
         });
     }

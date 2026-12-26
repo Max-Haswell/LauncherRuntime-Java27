@@ -53,7 +53,7 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
         try {
             accessor.showOverlay(overlay, (e) -> future.complete(null));
         } catch (Exception e) {
-            accessor.errorHandle(e);
+            future.completeExceptionally(e);
         }
         return future;
     }
@@ -79,7 +79,7 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
 
     @Override
     public void onUserCancel() {
-
+        overlay.cancelAuthentication();
     }
 
     @Override
@@ -113,17 +113,19 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
             hide(10, onFinished);
         }
 
+        public void cancelAuthentication() {
+            if (future != null && !future.isDone()) {
+                future.completeExceptionally(new UserAuthCanceledException());
+            }
+            hide(0, null);
+        }
+
         @Override
         protected void doInit() {
             submitBtn = LookupHelper.lookup(layout, "#submit");
             codeLabel = LookupHelper.lookup(layout, "#link");
-            LookupHelper.<Button>lookupIfPossible(layout, "#close").ifPresent((b) -> b.setOnAction((e) -> {
-                // Завершаем future с отменой чтобы AuthFlow мог сбросить состояние
-                if (future != null && !future.isDone()) {
-                    future.completeExceptionally(new UserAuthCanceledException());
-                }
-                hide(0, null);
-            }));
+            LookupHelper.<Button>lookupIfPossible(layout, "#close")
+                    .ifPresent(button -> button.setOnAction(event -> cancelAuthentication()));
 
             // submit behavior handled in follow() to support device flow marker
             submitBtn.setOnAction((e) -> {});

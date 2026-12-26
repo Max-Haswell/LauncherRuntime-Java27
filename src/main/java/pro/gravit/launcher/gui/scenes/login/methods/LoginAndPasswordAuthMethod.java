@@ -42,20 +42,12 @@ public class LoginAndPasswordAuthMethod extends AbstractAuthMethod<AuthPasswordD
 
     @Override
     public CompletableFuture<Void> show(AuthPasswordDetails details) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            //accessor.showOverlay(overlay, (e) -> future.complete(null));
-            ContextHelper.runInFxThreadStatic(() -> {
-                accessor.showContent(overlay);
-                future.complete(null);
-            }).exceptionally((th) -> {
-                logger.error("", th);
-                return null;
-            });
-        } catch (Exception e) {
-            accessor.errorHandle(e);
-        }
-        return future;
+        return ContextHelper.<Void>runInFxThreadStatic(() -> {
+            accessor.showContent(overlay);
+            return null;
+        }).whenComplete((ignored, error) -> {
+            if (error != null) logger.error("Could not show username/password authentication form", error);
+        });
     }
 
     @Override
@@ -73,7 +65,9 @@ public class LoginAndPasswordAuthMethod extends AbstractAuthMethod<AuthPasswordD
 
     @Override
     public void onUserCancel() {
-        overlay.future.completeExceptionally(LoginAndPasswordOverlay.USER_AUTH_CANCELED_EXCEPTION);
+        if (overlay.future != null && !overlay.future.isDone()) {
+            overlay.future.completeExceptionally(LoginAndPasswordOverlay.USER_AUTH_CANCELED_EXCEPTION);
+        }
     }
 
     @Override

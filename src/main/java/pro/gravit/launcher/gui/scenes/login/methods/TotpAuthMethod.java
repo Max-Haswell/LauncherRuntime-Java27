@@ -38,16 +38,10 @@ public class TotpAuthMethod extends AbstractAuthMethod<AuthTotpDetails> {
     @Override
     public CompletableFuture<Void> show(AuthTotpDetails details) {
         overlay.maxLength = 6;
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            ContextHelper.runInFxThreadStatic(() -> {
-                accessor.showContent(overlay);
-                future.complete(null);
-            });
-        } catch (Exception e) {
-            accessor.errorHandle(e);
-        }
-        return future;
+        return ContextHelper.<Void>runInFxThreadStatic(() -> {
+            accessor.showContent(overlay);
+            return null;
+        });
     }
 
     @Override
@@ -64,7 +58,9 @@ public class TotpAuthMethod extends AbstractAuthMethod<AuthTotpDetails> {
 
     @Override
     public void onUserCancel() {
-        overlay.future.completeExceptionally(TotpOverlay.USER_AUTH_CANCELED_EXCEPTION);
+        if (overlay.future != null && !overlay.future.isDone()) {
+            overlay.future.completeExceptionally(TotpOverlay.USER_AUTH_CANCELED_EXCEPTION);
+        }
     }
 
     @Override

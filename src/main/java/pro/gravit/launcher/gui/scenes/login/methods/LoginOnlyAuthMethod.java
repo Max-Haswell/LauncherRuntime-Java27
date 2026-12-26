@@ -40,19 +40,12 @@ public class LoginOnlyAuthMethod extends AbstractAuthMethod<AuthLoginOnlyDetails
 
     @Override
     public CompletableFuture<Void> show(AuthLoginOnlyDetails details) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-        try {
-            ContextHelper.runInFxThreadStatic(() -> {
-                accessor.showContent(overlay);
-                future.complete(null);
-            }).exceptionally((th) -> {
-                logger.error("", th);
-                return null;
-            });
-        } catch (Exception e) {
-            accessor.errorHandle(e);
-        }
-        return future;
+        return ContextHelper.<Void>runInFxThreadStatic(() -> {
+            accessor.showContent(overlay);
+            return null;
+        }).whenComplete((ignored, error) -> {
+            if (error != null) logger.error("Could not show username-only authentication form", error);
+        });
     }
 
     @Override
@@ -72,7 +65,9 @@ public class LoginOnlyAuthMethod extends AbstractAuthMethod<AuthLoginOnlyDetails
 
     @Override
     public void onUserCancel() {
-        overlay.future.completeExceptionally(LoginOnlyOverlay.USER_AUTH_CANCELED_EXCEPTION);
+        if (overlay.future != null && !overlay.future.isDone()) {
+            overlay.future.completeExceptionally(LoginOnlyOverlay.USER_AUTH_CANCELED_EXCEPTION);
+        }
     }
 
     @Override
