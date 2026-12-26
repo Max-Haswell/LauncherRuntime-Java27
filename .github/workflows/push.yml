@@ -95,15 +95,20 @@ jobs:
                 case "$subject" in
                   "Format release notes in Russian with install steps") description="Оформление релизов: описание изменений и инструкции по установке на русском языке" ;;
                   "Use Russian descriptions in release change tables") description="Описания изменений в таблицах релизов переведены на русский язык" ;;
+                  "Fix UI fallbacks, FXML lookup, and client deletion safety") description="Исправлено отображение названий языков;Улучшена диагностика отсутствующих FXML-ресурсов;Усилена защита при удалении папки клиента" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;
                   "Fix runtime command validation and JavaFX threading") description="Исправлены проверки аргументов команд и выполнение операций в JavaFX-потоке" ;;
                   *) description="Исправления и улучшения лаунчера" ;;
                 esac
-                escaped=${description//|/\\|}
-                printf '| %s | %s | [%s](https://github.com/%s/commit/%s) |\n' "$((row + 1))" "$escaped" "$hash" "$GITHUB_REPOSITORY" "$hash"
-                row=$((row + 1))
+                IFS=';' read -ra changes <<< "$description"
+                for change in "${changes[@]}"; do
+                  change=${change# }
+                  escaped=${change//|/\\|}
+                  printf '| %s | %s | [%s](https://github.com/%s/commit/%s) |\n' "$((row + 1))" "$escaped" "$hash" "$GITHUB_REPOSITORY" "$hash"
+                  row=$((row + 1))
+                done
               done
             else
               git log --no-merges --format='%h' -10 "$GITHUB_SHA" | while read -r hash; do

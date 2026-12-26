@@ -45,7 +45,7 @@ public class LanguageSelector {
         @Override
         public String toString(RuntimeSettings.LAUNCHER_LOCALE object) {
             if (object == null) return "Unknown";
-            return application.getTranslation(String.format("runtime.themes.%s", object.displayName), object.displayName);
+            return application.getTranslation(String.format("runtime.locales.%s", object.name), object.displayName);
         }
 
         @Override

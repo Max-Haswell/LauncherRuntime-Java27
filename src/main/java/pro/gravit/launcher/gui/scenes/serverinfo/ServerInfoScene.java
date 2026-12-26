@@ -75,15 +75,22 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
     @Override
     public void reset() {
         ProfileFeatureAPI.ClientProfile profile = application.profileService.getCurrentProfile();
-        LookupHelper.<Label>lookupIfPossible(layout, "#serverName").ifPresent((e) -> e.setText(profile.getName()));
-        LookupHelper.<ScrollPane>lookupIfPossible(layout, "#serverDescriptionPane").ifPresent((pane) -> {
+        LookupHelper.<Label>lookupIfPossible(layout, "#serverName")
+                .ifPresent(label -> label.setText(profile == null ? "" : profile.getName()));
+        LookupHelper.<ScrollPane>lookupIfPossible(layout, "#serverDescriptionPane").ifPresent(pane -> {
             var news = (TextArea) pane.getContent();
-            if (news != null) news.setText(loadServerNews());
+            if (news != null) news.setText(profile == null
+                    ? application.getTranslation("runtime.scenes.serverinfo.news.empty", "No news has been published yet.")
+                    : loadServerNews());
         });
         Pane serverButtonContainer = LookupHelper.lookup(layout, "#serverButton");
         serverButtonContainer.getChildren().clear();
-        serverButton = application.serverButtonCacheService.attachServerInfoButton(profile, serverButtonContainer,
-                application.getTranslation("runtime.scenes.serverinfo.serverButton.game"), e -> runClient());
+        if (profile != null) {
+            serverButton = application.serverButtonCacheService.attachServerInfoButton(profile, serverButtonContainer,
+                    application.getTranslation("runtime.scenes.serverinfo.serverButton.game"), e -> runClient());
+        } else {
+            serverButton = null;
+        }
         this.userBlock.reset();
     }
 
@@ -183,7 +190,15 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                             if (clientDir.equals(updatesRoot) || !clientDir.startsWith(updatesRoot)) {
                                 throw new IOException("Refusing to delete a client directory outside the updates folder: " + clientDir);
                             }
-                            if (java.nio.file.Files.exists(clientDir)) IOHelper.deleteDir(clientDir, true);
+                            if (Files.exists(clientDir, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                                Path realUpdatesRoot = updatesRoot.toRealPath();
+                                Path realClientDir = clientDir.toRealPath();
+                                if (Files.isSymbolicLink(clientDir) || realClientDir.equals(realUpdatesRoot)
+                                        || !realClientDir.startsWith(realUpdatesRoot)) {
+                                    throw new IOException("Refusing to delete a client directory that resolves outside the updates folder: " + clientDir);
+                                }
+                                IOHelper.deleteDir(clientDir, true);
+                            }
                         } catch (IOException e) {
                             throw new java.util.concurrent.CompletionException(e);
                         }

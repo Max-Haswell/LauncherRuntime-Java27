@@ -7,6 +7,7 @@ import javafx.scene.Node;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.utils.helper.IOHelper;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -39,9 +40,13 @@ public class FXMLFactory {
 
     public <T extends Node> T get(String url) throws IOException {
         long startTime = System.currentTimeMillis();
-        FXMLLoader loader = newLoaderInstance(JavaFXApplication.getResourceURL(url));
+        URL resource = JavaFXApplication.getResourceURL(url);
+        if (resource == null) {
+            throw new FileNotFoundException("FXML resource not found: " + url);
+        }
+        FXMLLoader loader = newLoaderInstance(resource);
         long loaderInstanceTime = System.currentTimeMillis();
-        try (InputStream inputStream = IOHelper.newInput(JavaFXApplication.getResourceURL(url))) {
+        try (InputStream inputStream = IOHelper.newInput(resource)) {
             T result = loader.load(inputStream);
             long endTime = System.currentTimeMillis();
             logger.debug("Fxml load url={} thread={} createMs={} loadMs={} totalMs={}", url,
@@ -52,15 +57,9 @@ public class FXMLFactory {
     }
 
     public FXMLLoader newLoaderInstance(URL url) {
-        FXMLLoader loader;
-        try {
-            loader = new FXMLLoader(url);
-            if (resources != null) {
-                loader.setResources(resources);
-            }
-        } catch (Exception e) {
-            logger.error("", e);
-            return null;
+        FXMLLoader loader = new FXMLLoader(url);
+        if (resources != null) {
+            loader.setResources(resources);
         }
         loader.setCharset(IOHelper.UNICODE_CHARSET);
         loader.setClassLoader(FXMLFactory.class.getClassLoader());
