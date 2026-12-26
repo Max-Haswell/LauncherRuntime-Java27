@@ -78,7 +78,7 @@ public class WebAuthMethod extends AbstractAuthMethod<AuthWebDetails> {
 
     @Override
     public void onUserCancel() {
-        overlay.cancelAuthentication();
+        accessor.runInFxThread(overlay::cancelAuthentication);
     }
 
     @Override

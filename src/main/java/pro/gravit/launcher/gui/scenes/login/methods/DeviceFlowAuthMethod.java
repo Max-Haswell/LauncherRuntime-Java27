@@ -79,7 +79,7 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
 
     @Override
     public void onUserCancel() {
-        overlay.cancelAuthentication();
+        accessor.runInFxThread(overlay::cancelAuthentication);
     }
 
     @Override
