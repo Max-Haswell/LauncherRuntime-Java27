@@ -197,15 +197,33 @@ public class AuthFlow {
                         authFlow.add(1);
                         accessor.runInFxThread(() -> start(result, login, password, rawPassword));
                     } else if (error.startsWith(AuthRequestEvent.ONE_FACTOR_NEED_ERROR_MESSAGE_PREFIX)) {
-                        List<Integer> newAuthFlow = new ArrayList<>();
-                        for (String s : error.substring(
-                                AuthRequestEvent.ONE_FACTOR_NEED_ERROR_MESSAGE_PREFIX.length() + 1).split("\\.")) {
-                            newAuthFlow.add(Integer.parseInt(s));
+                        try {
+                            List<Integer> newAuthFlow = new ArrayList<>();
+                            List<AuthMethodDetails> availableDetails = authAvailability.getDetails();
+                            String encodedFlow = error.substring(
+                                    AuthRequestEvent.ONE_FACTOR_NEED_ERROR_MESSAGE_PREFIX.length() + 1);
+                            for (String value : encodedFlow.split("\\.", -1)) {
+                                int index = Integer.parseInt(value);
+                                if (availableDetails == null || index < 0 || index >= availableDetails.size()) {
+                                    throw new IllegalArgumentException("Authentication method index is out of range: " + index);
+                                }
+                                newAuthFlow.add(index);
+                            }
+                            if (newAuthFlow.isEmpty()) {
+                                throw new IllegalArgumentException("Authentication flow is empty");
+                            }
+                            authFlow.clear();
+                            authFlow.addAll(newAuthFlow);
+                            accessor.runInFxThread(() -> start(result, login, password, rawPassword));
+                        } catch (RuntimeException invalidFlow) {
+                            isLoginStarted = false;
+                            authFlow.clear();
+                            authFlow.add(0);
+                            IllegalStateException failure = new IllegalStateException(
+                                    "Server returned an invalid authentication flow", invalidFlow);
+                            result.completeExceptionally(failure);
+                            accessor.errorHandle(failure);
                         }
-                        //AuthMethodPassword recentPassword = makeResentPassword(newAuthFlow, password);
-                        authFlow.clear();
-                        authFlow.addAll(newAuthFlow);
-                        accessor.runInFxThread(() -> start(result, login, password, rawPassword));
                     } else {
                         isLoginStarted = false;
                         authFlow.clear();
