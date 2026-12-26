@@ -79,10 +79,19 @@ public class AuthFlow {
             authFuture = new CompletableFuture<>();
             authFuture.complete(new LoginAndPasswordResult(resentLogin, resentPassword, rawPassword));
         }
+        List<AuthMethodDetails> detailsList = authAvailability.getDetails();
         for (int i : authFlow) {
-            var details = authAvailability.getDetails().get(i);
-            final var authMethod = detailsToMethod(
-                    details);
+            if (i < 0 || i >= detailsList.size() || detailsList.get(i) == null) {
+                return CompletableFuture.failedFuture(new IllegalStateException(
+                        "Authentication flow references an unavailable method at index " + i));
+            }
+            var details = detailsList.get(i);
+            final AbstractAuthMethod<AuthMethodDetails> authMethod;
+            try {
+                authMethod = detailsToMethod(details);
+            } catch (IllegalArgumentException unsupportedMethod) {
+                return CompletableFuture.failedFuture(unsupportedMethod);
+            }
             if (authFuture == null) authFuture = authMethod.show(details).thenCompose((x) -> {
                 authMethodOnShow = authMethod;
                 return CompletableFuture.completedFuture(x);
@@ -107,9 +116,13 @@ public class AuthFlow {
                     }
                     if (first.password instanceof AuthChainPassword authMultiPassword) {
                         password = first.password;
-                        authMultiPassword.list().add(second.password);
+                        if (second.password != null) authMultiPassword.list().add(second.password);
                     } else {
-                        password = new AuthChainPassword(List.of(first.password, second.password));
+                        List<AuthMethodPassword> passwords = new ArrayList<>(2);
+                        if (first.password != null) passwords.add(first.password);
+                        if (second.password != null) passwords.add(second.password);
+                        password = passwords.isEmpty() ? null
+                                : passwords.size() == 1 ? passwords.get(0) : new AuthChainPassword(passwords);
                     }
                     return new LoginAndPasswordResult(login, password,
                             first.rawPassword() != null ? first.rawPassword() : second.rawPassword());
@@ -121,7 +134,9 @@ public class AuthFlow {
             }
             authFuture = authFuture.thenCompose(e -> authMethod.hide().thenApply(x -> e));
         }
-        return authFuture;
+        return authFuture == null
+                ? CompletableFuture.failedFuture(new IllegalStateException("Authentication flow contains no usable methods"))
+                : authFuture;
     }
 
     public AbstractAuthMethod<AuthMethodDetails> getAuthMethodOnShow() {
@@ -146,6 +161,7 @@ public class AuthFlow {
             }
             reset();
             isLoginStarted = false;
+            result.completeExceptionally(cause);
             if (cause instanceof AbstractAuthMethod.UserAuthCanceledException) {
                 return null;
             }
@@ -264,10 +280,13 @@ public class AuthFlow {
 
 
     @SuppressWarnings("unchecked")
-    private AbstractAuthMethod<AuthMethodDetails> detailsToMethod(
-            AuthMethodDetails details) {
-        return (AbstractAuthMethod<AuthMethodDetails>) authMethods.get(
-                details.getClass());
+    private AbstractAuthMethod<AuthMethodDetails> detailsToMethod(AuthMethodDetails details) {
+        AbstractAuthMethod<? extends AuthMethodDetails> method = authMethods.get(details.getClass());
+        if (method == null) {
+            throw new IllegalArgumentException("Unsupported authentication method details: "
+                    + details.getClass().getName());
+        }
+        return (AbstractAuthMethod<AuthMethodDetails>) method;
     }
 
     public void prepare() {
