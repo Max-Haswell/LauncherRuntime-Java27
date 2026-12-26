@@ -62,14 +62,25 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
     public CompletableFuture<AuthFlow.LoginAndPasswordResult> auth(AuthDeviceFlowDetails details) {
         overlay.future = new CompletableFuture<>();
         CompletableFuture<AuthFlow.LoginAndPasswordResult> result = overlay.future;
-        details.dataSupplier().get().whenComplete((data, error) -> {
+        try {
+            details.dataSupplier().get().whenComplete((data, error) -> {
             if (error != null) {
                 result.completeExceptionally(error);
                 return;
             }
-            accessor.runInFxThread(() -> overlay.follow(details.url(), data.deviceCode(), data.userCode(), code ->
-                    result.complete(new AuthFlow.LoginAndPasswordResult(null, new AuthDeviceCodePassword(code)))));
-        });
+            if (data == null) {
+                result.completeExceptionally(new IllegalStateException("Device authorization returned no data"));
+                return;
+            }
+            accessor.runInFxThread(() -> {
+                if (result.isDone()) return;
+                overlay.follow(details.url(), data.deviceCode(), data.userCode(), code ->
+                        result.complete(new AuthFlow.LoginAndPasswordResult(null, new AuthDeviceCodePassword(code))));
+            });
+            });
+        } catch (Throwable error) {
+            result.completeExceptionally(error);
+        }
         return result;
     }
 

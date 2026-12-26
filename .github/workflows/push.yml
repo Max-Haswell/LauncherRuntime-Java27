@@ -108,6 +108,7 @@ jobs:
                   "Dispose stale server button state listeners") description="При удалении или сбросе состояния сервера снимаются слушатели отчётов ping, предотвращая утечки памяти" ;;
                   "Recognize localized notification errors") description="Заголовки ошибок распознаются на русском, белорусском, украинском, польском и английском языках;Локализованные ошибки получают заметное оформление и не скрываются автоматически" ;;
                   "Validate server-provided authentication flow") description="Проверяется формат и допустимость индексов многошаговой авторизации из ответа сервера;Некорректный сценарий входа завершается понятной ошибкой, а не оставляет авторизацию в зависшем состоянии" ;;
+                  "Handle device authorization data failures") description="Ошибки запуска и пустой результат запроса данных device flow корректно завершают авторизацию;Отложенный результат не меняет уже отменённый вход" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;
