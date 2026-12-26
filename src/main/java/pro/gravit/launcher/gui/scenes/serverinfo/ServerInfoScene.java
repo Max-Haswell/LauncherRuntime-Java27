@@ -155,11 +155,19 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                 throw new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirMissing",
                         "Клиент ещё не установлен. Сначала запустите его один раз."));
             }
-            Path screenshotsDir = clientDir.resolve("screenshots").normalize();
-            if (!screenshotsDir.startsWith(clientDir)) {
-                throw new IOException("Некорректный путь к папке скриншотов");
+            Path realUpdatesRoot = DirBridge.dirUpdates.toRealPath();
+            Path realClientDir = clientDir.toRealPath();
+            if (realClientDir.equals(realUpdatesRoot) || !realClientDir.startsWith(realUpdatesRoot)) {
+                throw new IOException("Refusing to open a client directory outside the updates folder: " + clientDir);
+            }
+            Path screenshotsDir = realClientDir.resolve("screenshots").normalize();
+            if (!screenshotsDir.startsWith(realClientDir) || Files.isSymbolicLink(screenshotsDir)) {
+                throw new IOException("Refusing to open a screenshots path outside the client directory");
             }
             Files.createDirectories(screenshotsDir);
+            if (!screenshotsDir.toRealPath().startsWith(realClientDir)) {
+                throw new IOException("Refusing to open a screenshots path outside the client directory");
+            }
             if (!java.awt.Desktop.isDesktopSupported()) {
                 throw new IOException("Открытие папок не поддерживается этой системой");
             }
