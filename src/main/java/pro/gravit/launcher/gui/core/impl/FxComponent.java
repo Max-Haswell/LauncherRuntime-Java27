@@ -66,6 +66,7 @@ public abstract class FxComponent extends VisualComponentBase {
             }
             return sysFxmlRoot;
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             throw new RuntimeException(e);
         } catch (ExecutionException e) {
             Throwable cause = e.getCause();
@@ -123,13 +124,12 @@ public abstract class FxComponent extends VisualComponentBase {
     }
 
     public void errorHandle(Throwable e) {
+        if (e == null) e = new IllegalStateException("No error details were provided");
+        while ((e instanceof CompletionException || e instanceof ExecutionException)
+                && e.getCause() != null && e.getCause() != e) {
+            e = e.getCause();
+        }
         String message = null;
-        if (e instanceof CompletionException) {
-            e = e.getCause();
-        }
-        if (e instanceof ExecutionException) {
-            e = e.getCause();
-        }
         if (e instanceof RequestException) {
             message = e.getMessage();
         }

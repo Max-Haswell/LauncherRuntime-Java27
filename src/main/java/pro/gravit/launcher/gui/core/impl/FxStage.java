@@ -161,11 +161,7 @@ public abstract class FxStage {
                 continue;
             }
             if (component.isDisableReturnBack()) {
-                if (sceneFlow.size() > 1) {
-                    sceneFlow.remove(sceneFlow.size() - 1);
-                    continue;
-                }
-                return null;
+                continue;
             }
             setScene(component, false);
             return component;

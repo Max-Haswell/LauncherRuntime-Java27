@@ -28,12 +28,12 @@ public class ApplyDialog extends AbstractDialog {
 
     public void setHeader(String header) {
         this.header = header;
-        if (isInit()) textDescription.setText(text);
+        if (isInit()) textHeader.setText(header);
     }
 
     public void setText(String text) {
         this.text = text;
-        if (isInit()) textHeader.setText(header);
+        if (isInit()) textDescription.setText(text);
     }
 
     @Override
