@@ -87,14 +87,28 @@ jobs:
         run: |
           set -euo pipefail
           {
-            echo "## Внесённые изменения"
-            echo
-            echo "| # | Описание изменения | Коммит |"
+            echo "| # | Описание изменений | Коммит |"
             echo "|---:|---|---|"
+            row=0
             if [[ -n "$PREVIOUS_TAG" ]]; then
-              git log --no-merges --format='%h%x09%s' "$PREVIOUS_TAG..$GITHUB_SHA" | awk -F '\t' 'BEGIN { n=1 } { gsub(/\|/, "\\|", $2); printf "| %d | %s | [%s](https://github.com/'"$GITHUB_REPOSITORY"'/commit/%s) |\n", n++, $2, $1, $1 }'
+              git log --no-merges --format='%h%x09%s' "$PREVIOUS_TAG..$GITHUB_SHA" | while IFS=$'\t' read -r hash subject; do
+                case "$subject" in
+                  "Format release notes in Russian with install steps") description="Оформление релизов: описание изменений и инструкции по установке на русском языке" ;;
+                  "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
+                  "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
+                  "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;
+                  "Fix runtime command validation and JavaFX threading") description="Исправлены проверки аргументов команд и выполнение операций в JavaFX-потоке" ;;
+                  *) description="Исправления и улучшения лаунчера" ;;
+                esac
+                escaped=${description//|/\\|}
+                printf '| %s | %s | [%s](https://github.com/%s/commit/%s) |\n' "$((row + 1))" "$escaped" "$hash" "$GITHUB_REPOSITORY" "$hash"
+                row=$((row + 1))
+              done
             else
-              git log --no-merges --format='%h%x09%s' -10 "$GITHUB_SHA" | awk -F '\t' 'BEGIN { n=1 } { gsub(/\|/, "\\|", $2); printf "| %d | %s | %s |\n", n++, $2, $1 }'
+              git log --no-merges --format='%h' -10 "$GITHUB_SHA" | while read -r hash; do
+                printf '| %s | Исправления и улучшения лаунчера | %s |\n' "$((row + 1))" "$hash"
+                row=$((row + 1))
+              done
             fi
             echo
             echo "## Установка"
