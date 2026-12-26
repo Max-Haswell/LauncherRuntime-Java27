@@ -64,6 +64,14 @@ public class NotificationDialog extends AbstractDialog {
         this.text = text;
     }
 
+    public static boolean isErrorHeader(String header) {
+        if (header == null) return false;
+        String normalized = header.toLowerCase(java.util.Locale.ROOT);
+        return normalized.contains("error") || normalized.contains("ошиб")
+                || normalized.contains("памыл") || normalized.contains("помил")
+                || normalized.contains("błąd");
+    }
+
     @Override
     public String getName() {
         return "notify";
@@ -82,7 +90,7 @@ public class NotificationDialog extends AbstractDialog {
         });
         textHeader.setText(header);
         textDescription.setText(text);
-        if (header != null && header.toLowerCase(java.util.Locale.ROOT).contains("error")) {
+        if (isErrorHeader(header)) {
             layout.getStyleClass().add("notification-error");
             javafx.scene.control.Tooltip.install(layout, new javafx.scene.control.Tooltip(
                     application.getTranslation("runtime.notifications.error.tooltip", "Click to inspect and dismiss this error")));

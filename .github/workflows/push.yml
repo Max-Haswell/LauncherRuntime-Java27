@@ -106,6 +106,7 @@ jobs:
                   "Keep screenshots folder access inside client directory") description="Проверяется реальный путь папки клиента и предотвращён выход через символическую ссылку при открытии скриншотов" ;;
                   "Improve download time remaining visibility") description="Увеличена контрастность и читаемость индикатора оставшегося времени загрузки" ;;
                   "Dispose stale server button state listeners") description="При удалении или сбросе состояния сервера снимаются слушатели отчётов ping, предотвращая утечки памяти" ;;
+                  "Recognize localized notification errors") description="Заголовки ошибок распознаются на русском, белорусском, украинском, польском и английском языках;Локализованные ошибки получают заметное оформление и не скрываются автоматически" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

@@ -87,7 +87,7 @@ public class MessageManager {
     }
 
     private boolean isPersistentError(String header) {
-        return header != null && header.toLowerCase(java.util.Locale.ROOT).contains("error");
+        return NotificationDialog.isErrorHeader(header);
     }
 
     public void showDialog(String header, String text, Runnable onApplyCallback, Runnable onCloseCallback,
