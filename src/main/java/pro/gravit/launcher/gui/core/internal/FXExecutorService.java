@@ -64,28 +64,52 @@ public class FXExecutorService implements ExecutorService {
     }
 
     @Override
-    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> collection) {
+    public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> collection)
+            throws InterruptedException {
         List<Future<T>> futures = new ArrayList<>(collection.size());
         for (Callable<T> task : collection) futures.add(submit(task));
-        for (Future<T> future : futures) {
-            try { future.get(); } catch (Exception ignored) { }
+        try {
+            for (Future<T> future : futures) {
+                try {
+                    future.get();
+                } catch (java.util.concurrent.ExecutionException ignored) {
+                    // invokeAll returns failed futures; task failures are observed by callers.
+                }
+            }
+            return futures;
+        } catch (InterruptedException interrupted) {
+            futures.forEach(future -> future.cancel(true));
+            throw interrupted;
         }
-        return futures;
     }
 
     @Override
     public <T> List<Future<T>> invokeAll(Collection<? extends Callable<T>> collection, long timeout,
             TimeUnit unit) throws InterruptedException {
-        long deadline = System.nanoTime() + unit.toNanos(timeout);
+        long timeoutNanos = Math.max(0, unit.toNanos(timeout));
+        long startedAt = System.nanoTime();
         List<Future<T>> futures = new ArrayList<>(collection.size());
         for (Callable<T> task : collection) futures.add(submit(task));
-        for (Future<T> future : futures) {
-            long remaining = deadline - System.nanoTime();
-            if (remaining <= 0) break;
-            try { future.get(remaining, TimeUnit.NANOSECONDS); }
-            catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException ignored) { }
+        try {
+            for (Future<T> future : futures) {
+                long elapsed = System.nanoTime() - startedAt;
+                long remaining = timeoutNanos - elapsed;
+                if (remaining <= 0) break;
+                try {
+                    future.get(remaining, TimeUnit.NANOSECONDS);
+                } catch (java.util.concurrent.ExecutionException ignored) {
+                    // invokeAll returns failed futures; task failures are observed by callers.
+                } catch (java.util.concurrent.TimeoutException ignored) {
+                    break;
+                }
+            }
+            return futures;
+        } catch (InterruptedException interrupted) {
+            futures.forEach(future -> future.cancel(true));
+            throw interrupted;
+        } finally {
+            futures.stream().filter(future -> !future.isDone()).forEach(future -> future.cancel(true));
         }
-        return futures;
     }
 
     @Override
@@ -105,16 +129,25 @@ public class FXExecutorService implements ExecutorService {
         if (collection.isEmpty()) throw new IllegalArgumentException("No tasks provided");
         List<Future<T>> futures = new ArrayList<>(collection.size());
         for (Callable<T> task : collection) futures.add(submit(task));
-        long deadline = System.nanoTime() + unit.toNanos(timeout);
+        long timeoutNanos = Math.max(0, unit.toNanos(timeout));
+        long startedAt = System.nanoTime();
         java.util.concurrent.ExecutionException lastFailure = null;
-        for (Future<T> future : futures) {
-            long remaining = deadline - System.nanoTime();
-            if (remaining <= 0) throw new java.util.concurrent.TimeoutException();
-            try { return future.get(remaining, TimeUnit.NANOSECONDS); }
-            catch (java.util.concurrent.ExecutionException e) { lastFailure = e; }
+        try {
+            for (Future<T> future : futures) {
+                long elapsed = System.nanoTime() - startedAt;
+                long remaining = timeoutNanos - elapsed;
+                if (remaining <= 0) throw new java.util.concurrent.TimeoutException();
+                try {
+                    return future.get(remaining, TimeUnit.NANOSECONDS);
+                } catch (java.util.concurrent.ExecutionException e) {
+                    lastFailure = e;
+                }
+            }
+            if (lastFailure != null) throw lastFailure;
+            throw new java.util.concurrent.TimeoutException();
+        } finally {
+            futures.forEach(task -> task.cancel(true));
         }
-        if (lastFailure != null) throw lastFailure;
-        throw new java.util.concurrent.TimeoutException();
     }
 
     @Override
