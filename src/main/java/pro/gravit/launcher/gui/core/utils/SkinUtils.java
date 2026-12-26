@@ -8,11 +8,14 @@ import javafx.scene.image.WritableImage;
 import pro.gravit.launcher.base.Downloader;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.awt.image.RasterFormatException;
 import java.awt.image.SinglePixelPackedSampleModel;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.SoftReference;
@@ -30,6 +33,8 @@ public class SkinUtils {
     private static final Logger logger =
             LoggerFactory.getLogger(SkinUtils.class);
 
+    private static final int MAX_SKIN_DOWNLOAD_BYTES = 10 * 1024 * 1024;
+    private static final long MAX_SKIN_PIXELS = 16_777_216L;
     public static final HttpClient client = Downloader.newHttpClientBuilder().build();
 
     public static BufferedImage sumBufferedImage(BufferedImage img1, BufferedImage img2) {
@@ -72,9 +77,32 @@ public class SkinUtils {
                     logger.warn("Skin download failed for {} (HTTP {})", url, response.statusCode());
                     return null;
                 }
-                BufferedImage image = ImageIO.read(input);
-                if (image == null) logger.warn("Skin response from {} was not a supported image", url);
-                return image;
+                byte[] data = input.readNBytes(MAX_SKIN_DOWNLOAD_BYTES + 1);
+                if (data.length > MAX_SKIN_DOWNLOAD_BYTES) {
+                    logger.warn("Skin response from {} exceeds the {} byte limit", url, MAX_SKIN_DOWNLOAD_BYTES);
+                    return null;
+                }
+                try (ImageInputStream imageInput = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
+                    if (imageInput == null) return null;
+                    var readers = ImageIO.getImageReaders(imageInput);
+                    if (!readers.hasNext()) {
+                        logger.warn("Skin response from {} was not a supported image", url);
+                        return null;
+                    }
+                    ImageReader reader = readers.next();
+                    try {
+                        reader.setInput(imageInput, true, true);
+                        int width = reader.getWidth(0);
+                        int height = reader.getHeight(0);
+                        if (width <= 0 || height <= 0 || (long) width * height > MAX_SKIN_PIXELS) {
+                            logger.warn("Skin response from {} has unsafe dimensions {}x{}", url, width, height);
+                            return null;
+                        }
+                        return reader.read(0);
+                    } finally {
+                        reader.dispose();
+                    }
+                }
             }
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
