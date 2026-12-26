@@ -130,6 +130,14 @@ public class AuthFlow {
 
     private void start(CompletableFuture<SuccessAuth> result, String resentLogin,
             AuthMethodPassword resentPassword, String rawPassword) {
+        if (authAvailability == null || authAvailability.getDetails() == null
+                || authAvailability.getDetails().isEmpty()) {
+            IllegalStateException error = new IllegalStateException("No authentication methods are available for this server");
+            isLoginStarted = false;
+            result.completeExceptionally(error);
+            accessor.errorHandle(error);
+            return;
+        }
         CompletableFuture<LoginAndPasswordResult> authFuture = tryLogin(resentLogin, resentPassword, rawPassword);
         authFuture.thenAccept(e -> login(e.login, e.password, e.rawPassword(), authAvailability, result)).exceptionally((error) -> {
             Throwable cause = error;
@@ -160,7 +168,13 @@ public class AuthFlow {
         logger.info("Auth with {} password ***** authId {}", login, authId);
         accessor.processing(LauncherBackendAPIHolder.getApi().authorize(login, password), application.getTranslation("runtime.overlay.processing.text.auth"),
                             (event) -> result.complete(new SuccessAuth(event, login, password, rawPassword)), (error) -> {
+                    if (error == null) {
+                        isLoginStarted = false;
+                        accessor.errorHandle(new IllegalStateException("Authentication failed without an error code"));
+                        return;
+                    }
                     if (error.equals(AuthRequestEvent.OAUTH_TOKEN_INVALID)) {
+                        isLoginStarted = false;
                         result.completeExceptionally(new RequestException(error));
                     } else if (error.equals(AuthRequestEvent.TWO_FACTOR_NEED_ERROR_MESSAGE)) {
                         authFlow.clear();
@@ -177,6 +191,7 @@ public class AuthFlow {
                         authFlow.addAll(newAuthFlow);
                         accessor.runInFxThread(() -> start(result, login, password, rawPassword));
                     } else {
+                        isLoginStarted = false;
                         authFlow.clear();
                         authFlow.add(0);
                         accessor.errorHandle(new RequestException(error));

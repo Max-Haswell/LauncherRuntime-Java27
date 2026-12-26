@@ -127,22 +127,18 @@ public class LoginScene extends FxScene {
                    application.getTranslation("runtime.overlay.processing.text.launcher"),
                    (initData) -> contextHelper.runInFxThread(() -> {
                        this.auth = initData.methods();
-                       authList.setVisible(auth.size() != 1);
-                       authList.setManaged(auth.size() != 1);
-                       for (var authAvailability : auth) {
-                           if (!authAvailability.isVisible()) {
-                               continue;
-                           }
-                           if(authAvailability.isVisible()) {
-                               addAuthAvailability(authAvailability);
-                           }
+                       List<AuthMethod> visibleMethods = auth.stream().filter(AuthMethod::isVisible).toList();
+                       authList.setVisible(visibleMethods.size() > 1);
+                       authList.setManaged(visibleMethods.size() > 1);
+                       for (AuthMethod method : visibleMethods) {
+                           addAuthAvailability(method);
                        }
                        this.authAvailability = LauncherBackendAPIHolder.getApi().getAuthMethod();
-                       if(this.authAvailability != null) {
-                           changeAuthAvailability(this.authAvailability);
+                       if (this.authAvailability == null || !this.authAvailability.isVisible()) {
+                           this.authAvailability = visibleMethods.isEmpty() ? null : visibleMethods.get(0);
                        }
-                       if (this.authAvailability == null && !auth.isEmpty()) {
-                           changeAuthAvailability(auth.get(0));
+                       if (this.authAvailability != null) {
+                           changeAuthAvailability(this.authAvailability);
                        }
                        runAutoAuth();
                    }), (e) -> {
@@ -189,7 +185,7 @@ public class LoginScene extends FxScene {
     }
 
     public void changeAuthAvailability(AuthMethod authAvailability) {
-        boolean isChanged = this.authAvailability != authAvailability; //TODO: FIX
+        if (authAvailability == null || !authAvailability.isVisible()) return;
         LauncherBackendAPIHolder.getApi().selectAuthMethod(authAvailability);
         this.authAvailability = authAvailability;
         this.application.authService.setAuthAvailability(authAvailability);
