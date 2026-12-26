@@ -37,7 +37,7 @@ public class WarpCommand extends Command {
                 if (!stage.isShowing()) {
                     stage.show();
                 }
-            });
+            }).get();
         } else if (args[0].equals("overlay")) {
             FxOverlay overlay = (FxOverlay) application.gui.getByName(args[1]);
             if (overlay == null) throw new IllegalArgumentException("Overlay %s not found".formatted(args[1]));
@@ -45,7 +45,7 @@ public class WarpCommand extends Command {
             if (stage.isNullScene()) throw new IllegalStateException("Please wrap to scene before");
             FxScene scene = (FxScene) stage.getVisualComponent();
             ContextHelper.runInFxThreadStatic(() -> scene.showOverlay(overlay, e -> {
-            }));
+            })).get();
         } else throw new IllegalArgumentException("%s not found".formatted(args[0]));
     }
 }

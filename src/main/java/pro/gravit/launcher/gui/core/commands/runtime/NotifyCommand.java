@@ -23,11 +23,14 @@ public class NotifyCommand extends Command {
     @Override
     public void invoke(String... args) throws Exception {
         verifyArgs(args, 2);
-        boolean isDefault = args.length <= 2 || args[2].equals("default");
-        boolean isLauncher = args.length <= 2 || args[2].equals("launcher");
         String header = args[0];
         String message = args[1];
-        if (isDefault) messageManager.createNotification(header, message);
-        else messageManager.createNotification(header, message, isLauncher);
+        String mode = args.length <= 2 ? "default" : args[2].toLowerCase(java.util.Locale.ROOT);
+        switch (mode) {
+            case "default" -> messageManager.createNotification(header, message);
+            case "launcher" -> messageManager.createNotification(header, message, true);
+            case "native" -> messageManager.createNotification(header, message, false);
+            default -> throw new IllegalArgumentException("Notification mode must be default, launcher, or native");
+        }
     }
 }

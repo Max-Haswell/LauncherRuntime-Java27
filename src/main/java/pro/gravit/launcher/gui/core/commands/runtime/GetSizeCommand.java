@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import javafx.scene.layout.Pane;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.core.impl.FxStage;
+import pro.gravit.launcher.gui.core.impl.ContextHelper;
 import pro.gravit.utils.command.Command;
 
 public class GetSizeCommand extends Command {
@@ -30,14 +31,20 @@ public class GetSizeCommand extends Command {
 
     @Override
     public void invoke(String... args) throws Exception {
-        FxStage fxStage = application.getMainStage();
-        var stage = fxStage.getStage();
-        logger.info("Stage: H: {} W: {}", stage.getHeight(), stage.getWidth());
-        var scene = stage.getScene();
-        logger.info("Scene: H: {} W: {}", scene.getHeight(), scene.getWidth());
-        var stackPane = (Pane)scene.getRoot();
-        logger.info("StackPane: H: {} W: {}", stackPane.getHeight(), stackPane.getWidth());
-        var layout = (Pane)stackPane.getChildren().get(0);
-        logger.info("Layout: H: {} W: {}", layout.getHeight(), layout.getWidth());
+        ContextHelper.runInFxThreadStatic(() -> {
+            FxStage fxStage = application.getMainStage();
+            if (fxStage == null || fxStage.getVisualComponent() == null) {
+                logger.warn("Cannot report UI size before a scene is displayed");
+                return;
+            }
+            var stage = fxStage.getStage();
+            logger.info("Stage: H: {} W: {}", stage.getHeight(), stage.getWidth());
+            var scene = stage.getScene();
+            logger.info("Scene: H: {} W: {}", scene.getHeight(), scene.getWidth());
+            var stackPane = (Pane) scene.getRoot();
+            logger.info("StackPane: H: {} W: {}", stackPane.getHeight(), stackPane.getWidth());
+            var layout = fxStage.getVisualComponent().getLayout();
+            logger.info("Layout: H: {} W: {}", layout.getHeight(), layout.getWidth());
+        }).get();
     }
 }

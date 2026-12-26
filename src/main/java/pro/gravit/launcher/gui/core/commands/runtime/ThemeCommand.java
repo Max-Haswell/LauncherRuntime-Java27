@@ -2,6 +2,7 @@ package pro.gravit.launcher.gui.core.commands.runtime;
 
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.core.config.RuntimeSettings;
+import pro.gravit.launcher.gui.core.impl.ContextHelper;
 import pro.gravit.utils.command.Command;
 
 public class ThemeCommand extends Command {
@@ -24,7 +25,17 @@ public class ThemeCommand extends Command {
     @Override
     public void invoke(String... args) throws Exception {
         verifyArgs(args, 1);
-        application.runtimeSettings.theme = RuntimeSettings.LAUNCHER_THEME.valueOf(args[0]);
-        application.gui.reload();
+        RuntimeSettings.LAUNCHER_THEME theme;
+        try {
+            theme = RuntimeSettings.LAUNCHER_THEME.valueOf(args[0].toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException error) {
+            throw new IllegalArgumentException("Unknown theme '%s'. Valid values: %s".formatted(args[0],
+                    java.util.Arrays.toString(RuntimeSettings.LAUNCHER_THEME.values())), error);
+        }
+        ContextHelper.runInFxThreadStatic(() -> {
+            application.runtimeSettings.theme = theme;
+            application.saveLocalUiSettings();
+            application.gui.reload();
+        }).get();
     }
 }
