@@ -22,6 +22,7 @@ public class ReloadCommand extends Command {
 
     @Override
     public void invoke(String... args) throws Exception {
+        if (args.length != 0) throw new IllegalArgumentException(getArgsDescription());
         application.gui.reload();
     }
 }

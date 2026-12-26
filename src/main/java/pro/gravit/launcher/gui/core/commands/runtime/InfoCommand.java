@@ -34,6 +34,7 @@ public class InfoCommand extends Command {
 
     @Override
     public void invoke(String... args) {
+        if (args.length != 0) throw new IllegalArgumentException(getArgsDescription());
         Platform.runLater(() -> {
             logger.info("OS {} ARCH {} Java {}", JVMHelper.OS_TYPE.name(), JVMHelper.ARCH_TYPE.name(), JVMHelper.JVM_VERSION);
             logger.info("JavaFX version: {}", System.getProperty( "javafx.runtime.version"));

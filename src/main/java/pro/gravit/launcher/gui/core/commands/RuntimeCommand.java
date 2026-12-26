@@ -20,12 +20,12 @@ public class RuntimeCommand extends Command {
 
     @Override
     public String getArgsDescription() {
-        return null;
+        return "[subcommand] [arguments]";
     }
 
     @Override
     public String getUsageDescription() {
-        return null;
+        return "runtime <subcommand> [arguments]";
     }
 
     @Override

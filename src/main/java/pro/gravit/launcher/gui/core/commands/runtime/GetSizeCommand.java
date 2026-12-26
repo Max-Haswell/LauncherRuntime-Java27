@@ -21,16 +21,17 @@ public class GetSizeCommand extends Command {
 
     @Override
     public String getArgsDescription() {
-        return null;
+        return "[]";
     }
 
     @Override
     public String getUsageDescription() {
-        return null;
+        return "report current stage, scene, and layout dimensions";
     }
 
     @Override
     public void invoke(String... args) throws Exception {
+        if (args.length != 0) throw new IllegalArgumentException(getArgsDescription());
         ContextHelper.runInFxThreadStatic(() -> {
             FxStage fxStage = application.getMainStage();
             if (fxStage == null || fxStage.getVisualComponent() == null) {

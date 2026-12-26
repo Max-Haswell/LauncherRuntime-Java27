@@ -27,10 +27,13 @@ public class WarpCommand extends Command {
     @Override
     public void invoke(String... args) throws Exception {
         verifyArgs(args, 2);
+        if (args.length != 2) throw new IllegalArgumentException(getArgsDescription());
         if (application == null) application = JavaFXApplication.getInstance();
         if (args[0].equals("scene")) {
-            FxScene scene = (FxScene) application.gui.getByName(args[1]);
-            if (scene == null) throw new IllegalArgumentException("Scene %s not found".formatted(args[1]));
+            var component = application.gui.getByName(args[1]);
+            if (!(component instanceof FxScene scene)) {
+                throw new IllegalArgumentException("Scene %s not found".formatted(args[1]));
+            }
             PrimaryStage stage = application.getMainStage();
             ContextHelper.runInFxThreadStatic(() -> {
                 stage.setScene(scene, true);
@@ -39,8 +42,10 @@ public class WarpCommand extends Command {
                 }
             }).get();
         } else if (args[0].equals("overlay")) {
-            FxOverlay overlay = (FxOverlay) application.gui.getByName(args[1]);
-            if (overlay == null) throw new IllegalArgumentException("Overlay %s not found".formatted(args[1]));
+            var component = application.gui.getByName(args[1]);
+            if (!(component instanceof FxOverlay overlay)) {
+                throw new IllegalArgumentException("Overlay %s not found".formatted(args[1]));
+            }
             PrimaryStage stage = application.getMainStage();
             if (stage.isNullScene()) throw new IllegalStateException("Please wrap to scene before");
             FxScene scene = (FxScene) stage.getVisualComponent();
