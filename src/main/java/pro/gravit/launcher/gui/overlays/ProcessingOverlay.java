@@ -44,6 +44,7 @@ public class ProcessingOverlay extends FxOverlay {
     }
 
     public void errorHandle(Throwable e) {
+        if (e == null) e = new IllegalStateException("Request failed without error details");
         super.errorHandle(e);
         description.textProperty().unbind();
         description.getStyleClass().add("error");

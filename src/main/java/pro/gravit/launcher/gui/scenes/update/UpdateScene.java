@@ -88,9 +88,10 @@ public class UpdateScene extends FxScene {
 
     @Override
     public void errorHandle(Throwable e) {
-        if(e instanceof CompletionException) {
+        while (e instanceof CompletionException && e.getCause() != null && e.getCause() != e) {
             e = e.getCause();
         }
+        if (e == null) e = new IllegalStateException("Update failed without error details");
         addLog("Exception %s: %s".formatted(e.getClass(), e.getMessage() == null ? "" : e.getMessage()));
         progressBar.getStyleClass().add("progressError");
         speederr.setVisible(true);

@@ -44,17 +44,23 @@ public class FXExecutorService implements ExecutorService {
 
     @Override
     public <T> Future<T> submit(Callable<T> callable) {
-        return contextHelper.runInFxThread(callable::call);
+        return ContextHelper.runInFxThreadStatic(callable::call);
     }
 
     @Override
     public <T> Future<T> submit(Runnable runnable, T t) {
-        return contextHelper.runInFxThread(runnable::run).thenApply((v) -> t);
+        return ContextHelper.runInFxThreadStatic(() -> {
+            runnable.run();
+            return t;
+        });
     }
 
     @Override
     public Future<?> submit(Runnable runnable) {
-        return contextHelper.runInFxThread(runnable::run);
+        return ContextHelper.runInFxThreadStatic(() -> {
+            runnable.run();
+            return null;
+        });
     }
 
     @Override

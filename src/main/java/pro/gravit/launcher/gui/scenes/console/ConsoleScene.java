@@ -19,7 +19,6 @@ public class ConsoleScene extends FxScene {
             LoggerFactory.getLogger(ConsoleScene.class);
 
     private static final long MAX_LENGTH = 16384;
-    private static final int REMOVE_LENGTH = 1024;
     private TextField commandLine;
     private TextArea output;
 
@@ -69,9 +68,16 @@ public class ConsoleScene extends FxScene {
     }
 
     private void append(String text) {
+        if (text == null || text.isEmpty()) return;
+        String addition = text + "\n";
+        if (addition.length() > MAX_LENGTH) addition = addition.substring(addition.length() - (int) MAX_LENGTH);
+        final String boundedAddition = addition;
         contextHelper.runInFxThread(() -> {
-            if (output.lengthProperty().get() > MAX_LENGTH) output.deleteText(0, REMOVE_LENGTH);
-            output.appendText(text.concat("\n"));
+            int overflow = output.getLength() + boundedAddition.length() - (int) MAX_LENGTH;
+            if (overflow > 0) {
+                output.deleteText(0, Math.min(output.getLength(), overflow));
+            }
+            output.appendText(boundedAddition);
         });
     }
 }

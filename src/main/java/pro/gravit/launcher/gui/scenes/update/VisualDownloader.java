@@ -41,8 +41,12 @@ public class VisualDownloader extends LauncherBackendAPI.DownloadCallback {
     @Override
     public void onStage(String stage) {
         super.onStage(stage);
+        totalDownloaded.set(0);
+        totalSize.set(0);
+        lastUpdateTime.set(System.currentTimeMillis());
+        lastDownloaded.set(0);
         addLog.accept(application.getTranslation("runtime.scenes.update.stage." + stage));
-        ContextHelper.runInFxThreadStatic(this::resetProgress);
+        ContextHelper.runInFxThreadStatic(this::resetProgressDisplay);
     }
 
     @Override
@@ -63,10 +67,7 @@ public class VisualDownloader extends LauncherBackendAPI.DownloadCallback {
         updateProgress(totalDownloaded.addAndGet(current));
     }
 
-    private void resetProgress() {
-        totalDownloaded.set(0);
-        lastUpdateTime.set(System.currentTimeMillis());
-        lastDownloaded.set(0);
+    private void resetProgressDisplay() {
         progressBar.progressProperty().setValue(0);
         remaining.setText("");
     }
