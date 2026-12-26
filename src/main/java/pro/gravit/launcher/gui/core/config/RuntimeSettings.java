@@ -49,7 +49,9 @@ public class RuntimeSettings extends UserSettings {
     }
 
     public void apply() {
-        if (updatesDirPath != null) updatesDir = Paths.get(updatesDirPath);
+        if (updatesDirPath != null && !updatesDirPath.isBlank()) {
+            updatesDir = Paths.get(updatesDirPath);
+        }
     }
 
     public enum LAUNCHER_LOCALE {

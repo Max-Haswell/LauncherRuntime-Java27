@@ -114,7 +114,18 @@ public class JavaFXApplication extends Application {
             isFirstStart.set(true);
             return RuntimeSettings.getDefault(guiModuleConfig);
         });
-        runtimeSettings.apply();
+        if (runtimeSettings.globalSettings == null) {
+            runtimeSettings.globalSettings = new RuntimeSettings.GlobalSettings();
+            logger.warn("Restored missing global launcher settings to defaults");
+        }
+        try {
+            runtimeSettings.apply();
+        } catch (java.nio.file.InvalidPathException invalidUpdatesPath) {
+            logger.warn("Ignoring invalid saved updates directory path: {}", runtimeSettings.updatesDirPath,
+                    invalidUpdatesPath);
+            runtimeSettings.updatesDirPath = null;
+            runtimeSettings.updatesDir = DirBridge.defaultUpdatesDir;
+        }
         loadLocalUiSettings();
         try {
             savedCredentials = pro.gravit.launcher.gui.core.service.CredentialVault.load();
@@ -256,8 +267,10 @@ public class JavaFXApplication extends Application {
     }
 
     public void showErrorDialog(String title, Throwable error) {
+        Throwable actualError = error == null
+                ? new IllegalStateException("No error details were provided") : error;
         if (!Platform.isFxApplicationThread()) {
-            Platform.runLater(() -> showErrorDialog(title, error));
+            Platform.runLater(() -> showErrorDialog(title, actualError));
             return;
         }
         try {
@@ -267,7 +280,7 @@ public class JavaFXApplication extends Application {
             alert.setContentText(getTranslation("runtime.errors.dialog.message",
                     "The launcher encountered an error. Expand Details to inspect the stack trace, then close this dialog."));
             StringWriter trace = new StringWriter();
-            error.printStackTrace(new PrintWriter(trace));
+            actualError.printStackTrace(new PrintWriter(trace));
             TextArea details = new TextArea(trace.toString());
             details.setEditable(false);
             details.setWrapText(false);
@@ -394,7 +407,13 @@ public class JavaFXApplication extends Application {
     @Override
     public void stop() {
         logger.debug("JavaFX method stop invoked");
-        LauncherEngine.modulesManager.invokeEvent(new ClientExitPhase(0));
+        if (windowSaveDebounce != null) windowSaveDebounce.stop();
+        if (mainStage != null && runtimeSettings != null) persistWindowSize();
+        try {
+            LauncherEngine.modulesManager.invokeEvent(new ClientExitPhase(0));
+        } finally {
+            workers.shutdown();
+        }
     }
 
     public boolean isDebugMode() {
