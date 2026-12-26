@@ -73,6 +73,7 @@ public class UserBlock extends FxComponent {
         if (avatar == null) {
             return;
         }
-        JavaFxUtils.putAvatarToImageView(application, application.authService.getUsername(), avatar);
+        JavaFxUtils.putAvatarToImageViewAsync(application, application.authService.getUsername(), avatar,
+                originalAvatarImage);
     }
 }

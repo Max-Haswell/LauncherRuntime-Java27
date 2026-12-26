@@ -11,6 +11,7 @@ import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
+import java.awt.image.RasterFormatException;
 import java.awt.image.SinglePixelPackedSampleModel;
 import java.io.IOException;
 import java.io.InputStream;
@@ -66,15 +67,18 @@ public class SkinUtils {
                                                   .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.85 Safari/537.36")
                                                   .timeout(Duration.of(10, ChronoUnit.SECONDS))
                                                   .build(), HttpResponse.BodyHandlers.ofInputStream());
-            if(response.statusCode() >= 300 || response.statusCode() < 200) {
-                logger.error("Skin {} not found (error {})", url.toString(), response.statusCode());
-                return null;
-            }
             try (InputStream input = response.body()) {
-                return ImageIO.read(input);
+                if (response.statusCode() >= 300 || response.statusCode() < 200) {
+                    logger.warn("Skin download failed for {} (HTTP {})", url, response.statusCode());
+                    return null;
+                }
+                BufferedImage image = ImageIO.read(input);
+                if (image == null) logger.warn("Skin response from {} was not a supported image", url);
+                return image;
             }
         } catch (IOException | InterruptedException e) {
-            logger.error("", e);
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            logger.debug("Could not download skin {}", url, e);
             return null;
         }
     }
@@ -184,7 +188,19 @@ public class SkinUtils {
                 } else {
                     BufferedImage image = getFullImage();
                     if (image == null) return null;
-                    result = Optional.of(sumBufferedImage(getHeadFromSkinImage(image), getHeadLayerFromSkinImage(image)));
+                    if (image.getWidth() < 64 || image.getWidth() % 64 != 0
+                            || (image.getHeight() != image.getWidth() && image.getHeight() != image.getWidth() / 2)) {
+                        logger.warn("Unsupported skin dimensions {}x{} for {}", image.getWidth(), image.getHeight(), url);
+                        result = Optional.empty();
+                    } else {
+                        try {
+                            result = Optional.of(sumBufferedImage(
+                                    getHeadFromSkinImage(image), getHeadLayerFromSkinImage(image)));
+                        } catch (RasterFormatException error) {
+                            logger.warn("Could not extract skin head from {}", url, error);
+                            result = Optional.empty();
+                        }
+                    }
                 }
                 avatarRef = new SoftReference<>(result);
             }

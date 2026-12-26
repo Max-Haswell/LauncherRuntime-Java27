@@ -3,6 +3,8 @@ package pro.gravit.launcher.gui.scenes.options;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.TouchEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import pro.gravit.launcher.core.api.features.ProfileFeatureAPI;
@@ -87,19 +89,24 @@ public class OptionsTab {
             Consumer<Boolean> onChanged, List<String> libraries) {
         VBox vBox = new VBox();
         CheckBox checkBox = new CheckBox();
+        checkBox.addEventHandler(MouseEvent.MOUSE_CLICKED, event -> event.consume());
+        checkBox.addEventHandler(TouchEvent.TOUCH_PRESSED, event -> event.consume());
         Label label = new Label();
         vBox.getChildren().add(checkBox);
         vBox.getChildren().add(label);
         VBox.setMargin(vBox, new Insets(0, 0, 0, 15 * padding));
         vBox.setOnMouseClicked((e) -> {
-            if (e.getButton() == MouseButton.PRIMARY) {
+            if (e.getButton() == MouseButton.PRIMARY && e.getTarget() != checkBox) {
                 checkBox.setSelected(!checkBox.isSelected());
                 onChanged.accept(checkBox.isSelected());
             }
         });
         vBox.setOnTouchPressed((e) -> {
-            checkBox.setSelected(!checkBox.isSelected());
-            onChanged.accept(checkBox.isSelected());
+            if (e.getTarget() != checkBox) {
+                checkBox.setSelected(!checkBox.isSelected());
+                onChanged.accept(checkBox.isSelected());
+                e.consume();
+            }
         });
         vBox.getStyleClass().add("optional-container");
         checkBox.setSelected(value);

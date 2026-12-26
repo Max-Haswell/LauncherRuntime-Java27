@@ -38,16 +38,9 @@ public class WelcomeOverlay extends FxOverlay {
         LookupHelper.<ImageView>lookupIfPossible(layout, "#playerHead").ifPresent((h) -> {
             try {
                 JavaFxUtils.setStaticRadius(h, DesignConstants.AVATAR_IMAGE_RADIUS);
-                Image image = application.skinManager.getScaledFxSkinHead(
-                        application.authService.getUsername(), (int) h.getFitWidth(), (int) h.getFitHeight());
-                if (image != null) {
-                    if(originalImage == null) {
-                        originalImage = h.getImage();
-                    }
-                    h.setImage(image);
-                } else if(originalImage != null) {
-                    h.setImage(originalImage);
-                }
+                if (originalImage == null) originalImage = h.getImage();
+                JavaFxUtils.putAvatarToImageViewAsync(application, application.authService.getUsername(), h,
+                        originalImage);
             } catch (Throwable e) {
                 logger.warn("Skin head error");
             }

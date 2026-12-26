@@ -1,6 +1,9 @@
 package pro.gravit.launcher.gui.core.utils;
 
 import javafx.animation.FadeTransition;
+import javafx.application.Platform;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
@@ -16,8 +19,10 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.NoSuchFileException;
+import java.util.concurrent.CompletableFuture;
 
 public class JavaFxUtils {
+    private static final Logger logger = LoggerFactory.getLogger(JavaFxUtils.class);
 
     private JavaFxUtils() {
 
@@ -30,6 +35,29 @@ public class JavaFxUtils {
         if (head == null) return false;
         imageView.setImage(head);
         return true;
+    }
+
+    public static void putAvatarToImageViewAsync(JavaFXApplication application, String username,
+            ImageView imageView, Image fallback) {
+        if (username == null || username.isBlank() || imageView == null) return;
+        int width = (int) imageView.getFitWidth();
+        int height = (int) imageView.getFitHeight();
+        if (width <= 0 || height <= 0) return;
+        CompletableFuture.supplyAsync(() -> application.skinManager.getScaledSkinHead(username, width, height),
+                application.workers).whenComplete((head, error) -> {
+            if (error != null) {
+                logger.debug("Could not load avatar for {}", username, error);
+                return;
+            }
+            Platform.runLater(() -> {
+                if (!username.equals(application.authService.getUsername())) return;
+                if (head == null) {
+                    if (fallback != null) imageView.setImage(fallback);
+                    return;
+                }
+                imageView.setImage(SkinUtils.convertToFxImage(head));
+            });
+        });
     }
 
     public static void setRadius(Region node, double radius) {
