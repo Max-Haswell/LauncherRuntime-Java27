@@ -34,6 +34,7 @@ public class LanguageSelector {
             if(locale == application.runtimeSettings.locale) return;
             try {
                 application.changeLanguage(locale);
+                comboBox.getSelectionModel().select(application.runtimeSettings.locale);
             } catch (Exception ex) {
                 logger.error("", ex);
             }
