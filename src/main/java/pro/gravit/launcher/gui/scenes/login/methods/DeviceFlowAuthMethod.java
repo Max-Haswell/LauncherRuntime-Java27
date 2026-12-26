@@ -134,16 +134,18 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
         public void follow(String url, String deviceCode, String userCode, Consumer<String> redirectCallback) {
             logger.info("Open external browser with URL {}", url);
             codeLabel.setText("Code: " + userCode + " — " + url);
-            codeLabel.setOnMouseClicked(evt -> application.openURL(url));
-            codeLabel.setOnMouseClicked(evt -> {
+            codeLabel.setOnMouseClicked(event -> {
+                if (event.getClickCount() >= 2) {
+                    application.openURL(url);
+                    return;
+                }
                 try {
-                    Clipboard clipboard = Clipboard.getSystemClipboard();
                     ClipboardContent content = new ClipboardContent();
                     content.putString(userCode);
-                    clipboard.setContent(content);
-                    codeLabel.setText("Code: " + userCode + " (copied)");
-                } catch (Exception ex) {
-                    accessor.errorHandle(ex);
+                    Clipboard.getSystemClipboard().setContent(content);
+                    codeLabel.setText("Code: " + userCode + " (copied) — " + url);
+                } catch (Exception error) {
+                    accessor.errorHandle(error);
                 }
             });
             // try to open immediately

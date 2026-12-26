@@ -141,23 +141,34 @@ public class WebAuthMethod extends AbstractAuthMethod<AuthWebDetails> {
                 if (userCode != null) {
                     codeLabel.setText("Code: " + userCode);
                     codeLabel.setUserData("device:" + (deviceCode != null ? deviceCode : ""));
-                    codeLabel.setOnMouseClicked(evt -> {
-                        try {
-                            Clipboard clipboard = Clipboard.getSystemClipboard();
-                            ClipboardContent content = new ClipboardContent();
-                            content.putString(userCode);
-                            clipboard.setContent(content);
-                            codeLabel.setText("Code: " + userCode + " (copied)");
-                        } catch (Exception ex) {
-                            accessor.errorHandle(ex);
-                        }
-                    });
                 }
             } else {
                 codeLabel.setText(url);
                 codeLabel.setUserData(null);
             }
-            codeLabel.setOnMouseClicked(evt -> application.openURL(url));
+            if (redirectUrl != null && redirectUrl.startsWith("device:") && codeLabel.getUserData() != null) {
+                String codeToCopy = codeLabel.getText().replaceFirst("^Code: ", "");
+                int copiedSuffix = codeToCopy.indexOf(" (copied)");
+                if (copiedSuffix >= 0) codeToCopy = codeToCopy.substring(0, copiedSuffix);
+                codeToCopy = codeToCopy.trim();
+                final String deviceUserCode = codeToCopy;
+                codeLabel.setOnMouseClicked(event -> {
+                    if (event.getClickCount() >= 2) {
+                        application.openURL(url);
+                        return;
+                    }
+                    try {
+                        ClipboardContent content = new ClipboardContent();
+                        content.putString(deviceUserCode);
+                        Clipboard.getSystemClipboard().setContent(content);
+                        codeLabel.setText("Code: " + deviceUserCode + " (copied)");
+                    } catch (Exception error) {
+                        accessor.errorHandle(error);
+                    }
+                });
+            } else {
+                codeLabel.setOnMouseClicked(evt -> application.openURL(url));
+            }
             // try to open immediately
             try {
                 if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(new URI(url));
