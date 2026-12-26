@@ -12,6 +12,7 @@ import java.util.List;
 
 public abstract class AbstractDialog extends FxComponent {
     private final List<ContextHelper.GuiExceptionRunnable> onClose = new ArrayList<>(1);
+    private boolean closed;
 
     protected AbstractDialog(String fxmlPath, JavaFXApplication application) {
         super(fxmlPath, application);
@@ -42,9 +43,18 @@ public abstract class AbstractDialog extends FxComponent {
     }
 
     public void close() throws Throwable {
+        if (closed) return;
+        closed = true;
+        Throwable failure = null;
         for (ContextHelper.GuiExceptionRunnable callback : onClose) {
-            callback.call();
+            try {
+                callback.call();
+            } catch (Throwable throwable) {
+                if (failure == null) failure = throwable;
+                else failure.addSuppressed(throwable);
+            }
         }
+        if (failure != null) throw failure;
     }
 
     public LookupHelper.Point2D getOutSceneCoords(Rectangle2D bounds) {
