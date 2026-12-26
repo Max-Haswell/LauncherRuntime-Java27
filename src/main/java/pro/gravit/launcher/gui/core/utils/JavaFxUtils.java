@@ -19,10 +19,14 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.NoSuchFileException;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class JavaFxUtils {
     private static final Logger logger = LoggerFactory.getLogger(JavaFxUtils.class);
+    private static final Map<ImageView, AtomicLong> avatarRequestVersions = new WeakHashMap<>();
 
     private JavaFxUtils() {
 
@@ -40,6 +44,12 @@ public class JavaFxUtils {
     public static void putAvatarToImageViewAsync(JavaFXApplication application, String username,
             ImageView imageView, Image fallback) {
         if (username == null || username.isBlank() || imageView == null) return;
+        final AtomicLong requestVersion;
+        final long currentRequest;
+        synchronized (avatarRequestVersions) {
+            requestVersion = avatarRequestVersions.computeIfAbsent(imageView, ignored -> new AtomicLong());
+            currentRequest = requestVersion.incrementAndGet();
+        }
         int width = (int) imageView.getFitWidth();
         int height = (int) imageView.getFitHeight();
         if (width <= 0 || height <= 0) return;
@@ -50,6 +60,10 @@ public class JavaFxUtils {
                 return;
             }
             Platform.runLater(() -> {
+                synchronized (avatarRequestVersions) {
+                    AtomicLong latestRequest = avatarRequestVersions.get(imageView);
+                    if (latestRequest != requestVersion || latestRequest.get() != currentRequest) return;
+                }
                 if (!username.equals(application.authService.getUsername())) return;
                 if (head == null) {
                     if (fallback != null) imageView.setImage(fallback);
