@@ -35,14 +35,13 @@ public class NotificationDialog extends AbstractDialog {
         }
 
         void remove(NotificationSlot removeSlot) {
-            boolean isFound = false;
+            if (removeSlot == null) return;
+            boolean found = false;
             for (NotificationSlot slot : stack) {
-                if (isFound) {
-                    slot.onScroll.accept(removeSlot.size);
-                    continue;
-                }
-                if (removeSlot == slot) {
-                    isFound = true;
+                if (found) {
+                    if (slot.onScroll != null) slot.onScroll.accept(removeSlot.size);
+                } else if (removeSlot == slot) {
+                    found = true;
                 }
             }
             stack.remove(removeSlot);
@@ -100,12 +99,7 @@ public class NotificationDialog extends AbstractDialog {
                 }
             });
         }
-        setOnClose(() -> {
-            if (positionSlot != null) {
-                NotificationSlotsInfo slotsInfo = slots.get(positionInfo);
-                slotsInfo.remove(positionSlot);
-            }
-        });
+        setOnClose(this::removePositionSlot);
     }
 
     @Override
@@ -114,20 +108,26 @@ public class NotificationDialog extends AbstractDialog {
     }
 
     public void setPosition(PositionHelper.PositionInfo position, NotificationSlot positionSlot) {
-        if (positionInfo != null) {
-            NotificationSlotsInfo slotsInfo = slots.get(positionInfo);
-            slotsInfo.remove(positionSlot);
-        }
+        removePositionSlot();
         this.positionInfo = position;
-        logger.info("Notification position: {}", position);
-        if (position == null) return;
-        NotificationSlotsInfo slotsInfo = slots.get(position);
-        if (slotsInfo == null) {
-            slotsInfo = new NotificationSlotsInfo();
-            slots.put(position, slotsInfo);
-        }
         this.positionSlot = positionSlot;
+        this.positionOffset = 0;
+        logger.info("Notification position: {}", position);
+        if (position == null || positionSlot == null) return;
+        NotificationSlotsInfo slotsInfo = slots.computeIfAbsent(position, key -> new NotificationSlotsInfo());
         this.positionOffset = slotsInfo.add(positionSlot);
+    }
+
+    private void removePositionSlot() {
+        if (positionInfo == null || positionSlot == null) return;
+        NotificationSlotsInfo slotsInfo = slots.get(positionInfo);
+        if (slotsInfo != null) {
+            slotsInfo.remove(positionSlot);
+            if (slotsInfo.stack.isEmpty()) slots.remove(positionInfo, slotsInfo);
+        }
+        positionSlot = null;
+        positionInfo = null;
+        positionOffset = 0;
     }
 
     public void setHeader(String header) {
