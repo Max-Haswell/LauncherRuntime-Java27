@@ -113,6 +113,7 @@ jobs:
                   "Keep language selector aligned after switch failure") description="После попытки смены языка список выбора синхронизируется с реально активной локалью;При сбое переключения интерфейс не показывает язык, который фактически не применён" ;;
                   "Reject invalid server player counts") description="Ответ ping проверяется на отрицательное число игроков и превышение онлайна над лимитом;Некорректные данные сервера отображаются как недоступность вместо невозможного количества игроков" ;;
                   "Snapshot backend profile lists") description="Список профилей копируется при передаче в сервис и становится неизменяемым;Изменение исходной коллекции backend-потоком не ломает обход профилей в интерфейсе" ;;
+                  "Create timeout timelines on JavaFX thread") description="Таймеры задержки создаются и запускаются в JavaFX-потоке;Вызов от фонового потока больше не приводит к нарушению правил потоков JavaFX" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

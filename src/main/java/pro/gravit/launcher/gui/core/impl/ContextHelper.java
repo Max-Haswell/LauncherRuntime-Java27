@@ -36,16 +36,29 @@ public class ContextHelper {
 
     public static<T> CompletableFuture<T> runAfterTimeoutStatic(Duration duration, GuiExceptionCallback<T> callback) {
         CompletableFuture<T> result = new CompletableFuture<>();
-        Timeline timeline = new Timeline(new KeyFrame(duration, (x) -> {
-            Platform.runLater(() -> {
-                try {
-                    result.complete(callback.call());
-                } catch (Throwable throwable) {
-                    result.completeExceptionally(throwable);
-                }
-            });
-        }));
-        timeline.play();
+        Runnable schedule = () -> {
+            try {
+                Timeline timeline = new Timeline(new KeyFrame(duration, event -> {
+                    try {
+                        result.complete(callback.call());
+                    } catch (Throwable throwable) {
+                        result.completeExceptionally(throwable);
+                    }
+                }));
+                timeline.play();
+            } catch (Throwable throwable) {
+                result.completeExceptionally(throwable);
+            }
+        };
+        if (Platform.isFxApplicationThread()) {
+            schedule.run();
+        } else {
+            try {
+                Platform.runLater(schedule);
+            } catch (Throwable throwable) {
+                result.completeExceptionally(throwable);
+            }
+        }
         return result;
     }
 
