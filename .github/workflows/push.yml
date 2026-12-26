@@ -104,6 +104,7 @@ jobs:
                   "Guard auth chains against missing passwords and methods") description="В цепочках авторизации корректно обрабатываются методы без пароля;Проверяются индексы и поддерживаемость методов авторизации из ответа сервера;Результат входа завершается ошибкой при отмене или сбое вместо зависания" ;;
                   "Prevent stale avatar loads from overwriting current skin") description="Устаревшие асинхронные загрузки аватаров больше не перезаписывают актуальный скин" ;;
                   "Keep screenshots folder access inside client directory") description="Проверяется реальный путь папки клиента и предотвращён выход через символическую ссылку при открытии скриншотов" ;;
+                  "Improve download time remaining visibility") description="Увеличена контрастность и читаемость индикатора оставшегося времени загрузки" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;
