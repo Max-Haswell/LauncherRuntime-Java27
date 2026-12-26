@@ -46,13 +46,18 @@ public class ServerButtonStateService {
     }
 
     public void clear() {
+        states.values().forEach(ServerButtonState::dispose);
         states.clear();
         fxmlPathCache.clear();
         imageCache.clear();
     }
 
     public void pruneProfiles(Set<UUID> activeProfileIds) {
-        states.keySet().removeIf(profileId -> !activeProfileIds.contains(profileId));
+        states.forEach((profileId, state) -> {
+            if (!activeProfileIds.contains(profileId) && states.remove(profileId, state)) {
+                state.dispose();
+            }
+        });
         fxmlPathCache.keySet().removeIf(profileId -> !activeProfileIds.contains(profileId));
     }
 

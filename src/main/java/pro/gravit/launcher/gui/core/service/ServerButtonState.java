@@ -12,6 +12,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ObservableValue;
+import javafx.beans.value.ChangeListener;
 import javafx.scene.image.Image;
 import javafx.scene.input.MouseEvent;
 import pro.gravit.launcher.core.api.features.ProfileFeatureAPI;
@@ -36,6 +37,8 @@ public class ServerButtonState {
     private final StringProperty onlineText = new SimpleStringProperty("0 / 0");
     private final StringProperty pingText = new SimpleStringProperty("— ms");
     private PingService.PingServerReport lastPingReport;
+    private final ObservableValue<PingService.PingServerReport> pingReport;
+    private final ChangeListener<PingService.PingServerReport> pingReportListener;
     private final BooleanProperty saveVisible = new SimpleBooleanProperty(false);
     private final StringProperty saveText = new SimpleStringProperty("");
     private final ObjectProperty<EventHandler<ActionEvent>> saveAction = new SimpleObjectProperty<>();
@@ -49,7 +52,9 @@ public class ServerButtonState {
             ObservableValue<PingService.PingServerReport> pingReport) {
         this.application = application;
         this.profileId = profile.getUUID();
-        pingReport.addListener((observable, oldValue, newValue) -> updatePingReport(newValue));
+        this.pingReport = pingReport;
+        this.pingReportListener = (observable, oldValue, newValue) -> updatePingReport(newValue);
+        pingReport.addListener(pingReportListener);
         updateProfile(profile, fxmlPath, imagePath, logo);
         updatePingReport(pingReport.getValue());
     }
@@ -100,6 +105,10 @@ public class ServerButtonState {
 
     public void refreshTranslations() {
         updatePingReport(lastPingReport);
+    }
+
+    public void dispose() {
+        pingReport.removeListener(pingReportListener);
     }
 
     public UUID getProfileId() {
