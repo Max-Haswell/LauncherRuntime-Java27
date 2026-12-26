@@ -3,10 +3,12 @@ package pro.gravit.launcher.gui.core.service;
 import pro.gravit.launcher.core.api.features.ProfileFeatureAPI;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class ProfileService {
-    private List<ProfileFeatureAPI.ClientProfile> profiles;
+    private List<ProfileFeatureAPI.ClientProfile> profiles = List.of();
     private ProfileFeatureAPI.ClientProfile currentProfile;
     private final JavaFXApplication application;
 
@@ -19,7 +21,8 @@ public class ProfileService {
     }
 
     public void setProfiles(List<ProfileFeatureAPI.ClientProfile> profiles) {
-        this.profiles = profiles;
+        this.profiles = profiles == null ? List.of()
+                : Collections.unmodifiableList(new ArrayList<>(profiles));
     }
 
     public ProfileFeatureAPI.ClientProfile getCurrentProfile() {
