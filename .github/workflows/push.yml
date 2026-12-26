@@ -94,6 +94,7 @@ jobs:
               git log --no-merges --format='%h%x09%s' "$PREVIOUS_TAG..$GITHUB_SHA" | while IFS=$'\t' read -r hash subject; do
                 case "$subject" in
                   "Format release notes in Russian with install steps") description="Оформление релизов: описание изменений и инструкции по установке на русском языке" ;;
+                  "Use Russian descriptions in release change tables") description="Описания изменений в таблицах релизов переведены на русский язык" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;
