@@ -52,23 +52,41 @@ public class GlobalSettingsScene extends BaseSettingsScene {
         if (updateDirLink.getTooltip() != null) {
             updateDirLink.getTooltip().setText(directoryUpdates);
         }
-        updateDirLink.setOnAction((e) -> application.openURL(directoryUpdates));
+        updateDirLink.setOnAction((e) -> {
+            try {
+                Path updatesDir = DirBridge.dirUpdates;
+                if (!java.awt.Desktop.isDesktopSupported()) {
+                    throw new IOException("Opening folders is not supported on this system");
+                }
+                java.awt.Desktop.getDesktop().open(updatesDir.toFile());
+            } catch (Exception error) {
+                errorHandle(error);
+            }
+        });
         LookupHelper.<ButtonBase>lookup(componentList, "#changeDir").setOnAction((e) -> {
             DirectoryChooser directoryChooser = new DirectoryChooser();
             directoryChooser.setTitle(application.getTranslation("runtime.scenes.settings.dirTitle"));
             directoryChooser.setInitialDirectory(DirBridge.dir.toFile());
             File choose = directoryChooser.showDialog(application.getMainStage().getStage());
             if (choose == null) return;
-            Path newDir = choose.toPath().toAbsolutePath();
+            Path newDir = choose.toPath().toAbsolutePath().normalize();
+            Path oldUpdatesDir = DirBridge.dirUpdates.toAbsolutePath().normalize();
+            if (newDir.equals(oldUpdatesDir) || newDir.startsWith(oldUpdatesDir)
+                    || oldUpdatesDir.startsWith(newDir)) {
+                errorHandle(new IOException(application.getTranslation("runtime.scenes.settings.dir.invalid",
+                        "Папка обновлений не может совпадать с текущей папкой или быть вложенной в неё.")));
+                return;
+            }
             try {
                 DirBridge.move(newDir);
             } catch (IOException ex) {
+                DirBridge.dirUpdates = oldUpdatesDir;
                 errorHandle(ex);
+                return;
             }
             application.runtimeSettings.updatesDirPath = newDir.toString();
             application.runtimeSettings.updatesDir = newDir;
-            String oldDir = DirBridge.dirUpdates.toString();
-            DirBridge.dirUpdates = newDir;
+            application.saveLocalUiSettings();
             // TODO changeDir Java update
             /*for (ClientProfile profile : application.profilesService.getProfiles()) {
                 RuntimeSettings.ProfileSettings settings = application.getProfileSettings(profile);
@@ -77,7 +95,8 @@ public class GlobalSettingsScene extends BaseSettingsScene {
                 }
             }
             application.javaService.update();*/
-            updateDirLink.setText(application.runtimeSettings.updatesDirPath);
+            updateDirLink.setText(newDir.toString());
+            if (updateDirLink.getTooltip() != null) updateDirLink.getTooltip().setText(newDir.toString());
         });
         LookupHelper.<ButtonBase>lookupIfPossible(layout, "#deleteDir").ifPresent(a -> a.setOnAction(
                 (e) -> application.messageManager.showApplyDialog(

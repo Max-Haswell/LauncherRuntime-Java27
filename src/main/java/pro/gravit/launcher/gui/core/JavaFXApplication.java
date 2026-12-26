@@ -299,6 +299,17 @@ public class JavaFXApplication extends Application {
         Properties local = new Properties();
         try (InputStream input = Files.newInputStream(file)) {
             local.load(input);
+            String updatesPath = local.getProperty("updatesDirPath");
+            if (updatesPath != null && !updatesPath.isBlank()) {
+                try {
+                    Path normalizedUpdatesPath = Path.of(updatesPath).toAbsolutePath().normalize();
+                    runtimeSettings.updatesDirPath = normalizedUpdatesPath.toString();
+                    runtimeSettings.updatesDir = normalizedUpdatesPath;
+                } catch (java.nio.file.InvalidPathException invalidPath) {
+                    logger.warn("Ignoring invalid local updates directory path: {}", updatesPath, invalidPath);
+                    runtimeSettings.updatesDirPath = null;
+                }
+            }
             if (local.containsKey("autoAuth")) runtimeSettings.autoAuth = Boolean.parseBoolean(local.getProperty("autoAuth"));
             if (runtimeSettings.globalSettings == null) runtimeSettings.globalSettings = new RuntimeSettings.GlobalSettings();
             if (local.containsKey("prismVSync")) runtimeSettings.globalSettings.prismVSync = Boolean.parseBoolean(local.getProperty("prismVSync"));
@@ -338,6 +349,9 @@ public class JavaFXApplication extends Application {
         Path file = DirBridge.dir.resolve("launcher-ui.properties");
         Properties local = new Properties();
         local.setProperty("autoAuth", Boolean.toString(runtimeSettings.autoAuth));
+        if (runtimeSettings.updatesDirPath != null && !runtimeSettings.updatesDirPath.isBlank()) {
+            local.setProperty("updatesDirPath", runtimeSettings.updatesDirPath);
+        }
         local.setProperty("prismVSync", Boolean.toString(runtimeSettings.globalSettings.prismVSync));
         local.setProperty("debugAllClients", Boolean.toString(runtimeSettings.globalSettings.debugAllClients));
         local.setProperty("windowWidth", Double.toString(savedWindowWidth));

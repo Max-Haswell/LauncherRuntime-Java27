@@ -47,7 +47,7 @@ public class JavaSelector {
                     if (currentRequestVersion != requestVersion.get()) {
                         return;
                     }
-                    if (throwable != null) {
+                    if (throwable != null || result == null) {
                         logger.error("JavaSelector load failed profile={} requestVersion={}",
                                 profile.getUUID(), currentRequestVersion, throwable);
                         comboBox.setDisable(false);

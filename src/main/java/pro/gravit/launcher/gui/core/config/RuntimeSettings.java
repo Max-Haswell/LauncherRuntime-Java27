@@ -50,7 +50,7 @@ public class RuntimeSettings extends UserSettings {
 
     public void apply() {
         if (updatesDirPath != null && !updatesDirPath.isBlank()) {
-            updatesDir = Paths.get(updatesDirPath);
+            updatesDir = Paths.get(updatesDirPath).toAbsolutePath().normalize();
         }
     }
 
