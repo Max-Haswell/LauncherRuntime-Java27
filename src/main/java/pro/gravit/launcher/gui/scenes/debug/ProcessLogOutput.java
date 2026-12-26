@@ -9,6 +9,12 @@ import javafx.util.Duration;
 import pro.gravit.launcher.core.backend.LauncherBackendAPI;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.CoderResult;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,6 +37,8 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     private final Object syncObject = new Object();
     private final StringBuilder logHistory = new StringBuilder();
     private final StringBuilder pendingText = new StringBuilder();
+    private final StreamDecoder stdoutDecoder = new StreamDecoder();
+    private final StreamDecoder stderrDecoder = new StreamDecoder();
     private final PauseTransition flushTimer = new PauseTransition(Duration.millis(100));
     private volatile boolean pageReady;
     private Runnable terminateProcessCallback;
@@ -38,6 +46,56 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     final AtomicBoolean isReadyToExit = new AtomicBoolean();
     private final AtomicBoolean isRunned = new AtomicBoolean();
     private final AtomicBoolean isAttached = new AtomicBoolean(true);
+
+    private static final class StreamDecoder {
+        private CharsetDecoder decoder = newDecoder();
+        private byte[] pending = new byte[0];
+
+        private static CharsetDecoder newDecoder() {
+            return Charset.defaultCharset().newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPLACE)
+                    .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        }
+
+        synchronized String decode(byte[] bytes, int offset, int length, boolean endOfInput) {
+            ByteBuffer input = ByteBuffer.allocate(pending.length + length);
+            input.put(pending);
+            if (length > 0) input.put(bytes, offset, length);
+            input.flip();
+            int capacity = Math.max(16, (int) Math.ceil(input.remaining() * decoder.maxCharsPerByte()) + 4);
+            CharBuffer output = CharBuffer.allocate(capacity);
+            CoderResult result = decoder.decode(input, output, endOfInput);
+            if (result.isError()) {
+                try {
+                    result.throwException();
+                } catch (java.nio.charset.CharacterCodingException impossible) {
+                    throw new IllegalStateException("Could not decode process output", impossible);
+                }
+            }
+            if (endOfInput) {
+                result = decoder.flush(output);
+                if (result.isError()) {
+                    try {
+                        result.throwException();
+                    } catch (java.nio.charset.CharacterCodingException impossible) {
+                        throw new IllegalStateException("Could not flush process output decoder", impossible);
+                    }
+                }
+                decoder = newDecoder();
+                pending = new byte[0];
+            } else {
+                pending = new byte[input.remaining()];
+                input.get(pending);
+            }
+            output.flip();
+            return output.toString();
+        }
+
+        synchronized void reset() {
+            decoder = newDecoder();
+            pending = new byte[0];
+        }
+    }
 
     public ProcessLogOutput(WebView output, boolean exitWhenStarted) {
         this.output = output;
@@ -155,6 +213,8 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     @Override
     public void onStarted() {
         super.onStarted();
+        stdoutDecoder.reset();
+        stderrDecoder.reset();
         isRunned.set(true);
     }
 
@@ -168,19 +228,23 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     public void onFinished(int code) {
         super.onFinished(code);
         isRunned.set(false);
-        if (isAttached.get()) append(String.format("\nProcess finished with exit code %s\n", code));
+        if (isAttached.get()) {
+            append(stdoutDecoder.decode(new byte[0], 0, 0, true));
+            append(stderrDecoder.decode(new byte[0], 0, 0, true));
+            append(String.format("\nProcess finished with exit code %s\n", code));
+        }
     }
 
     @Override
     public void onNormalOutput(byte[] buf, int offset, int size) {
         super.onNormalOutput(buf, offset, size);
-        if (isAttached.get()) append(new String(buf, offset, size));
+        if (isAttached.get()) append(stdoutDecoder.decode(buf, offset, size, false));
     }
 
     @Override
     public void onErrorOutput(byte[] buf, int offset, int size) {
         super.onErrorOutput(buf, offset, size);
-        if (isAttached.get()) append(new String(buf, offset, size));
+        if (isAttached.get()) append(stderrDecoder.decode(buf, offset, size, false));
     }
 
     public void terminate() {

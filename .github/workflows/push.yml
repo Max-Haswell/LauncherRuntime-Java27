@@ -96,6 +96,7 @@ jobs:
                   "Format release notes in Russian with install steps") description="Оформление релизов: описание изменений и инструкции по установке на русском языке" ;;
                   "Use Russian descriptions in release change tables") description="Описания изменений в таблицах релизов переведены на русский язык" ;;
                   "Fix UI fallbacks, FXML lookup, and client deletion safety") description="Исправлено отображение названий языков;Улучшена диагностика отсутствующих FXML-ресурсов;Усилена защита при удалении папки клиента" ;;
+                  "Preserve multibyte characters in process logs") description="Исправлено декодирование многобайтовых символов в потоковых логах;Вывод stdout и stderr декодируется раздельно" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;
