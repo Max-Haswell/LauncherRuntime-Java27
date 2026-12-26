@@ -71,10 +71,39 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          latest=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '[.[].tagName | select(test("^v[0-9]+$")) | ltrimstr("v") | tonumber] | max // 0')
+          latest_tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '[.[] | select(.tagName | test("^v[0-9]+$"))] | sort_by(.tagName | ltrimstr("v") | tonumber) | last | .tagName // ""')
+          latest=${latest_tag#v}
+          latest=${latest:-0}
           next=$((latest + 1))
           echo "tag=v${next}" >> "$GITHUB_OUTPUT"
+          echo "previous_tag=${latest_tag}" >> "$GITHUB_OUTPUT"
           echo "tag=v${next}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Write release notes
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          PREVIOUS_TAG: ${{ steps.version.outputs.previous_tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## Внесённые изменения"
+            echo
+            echo "| # | Описание изменения | Коммит |"
+            echo "|---:|---|---|"
+            if [[ -n "$PREVIOUS_TAG" ]]; then
+              git log --no-merges --format='%h%x09%s' "$PREVIOUS_TAG..$GITHUB_SHA" | awk -F '\t' 'BEGIN { n=1 } { gsub(/\|/, "\\|", $2); printf "| %d | %s | [%s](https://github.com/'"$GITHUB_REPOSITORY"'/commit/%s) |\n", n++, $2, $1, $1 }'
+            else
+              git log --no-merges --format='%h%x09%s' -10 "$GITHUB_SHA" | awk -F '\t' 'BEGIN { n=1 } { gsub(/\|/, "\\|", $2); printf "| %d | %s | %s |\n", n++, $2, $1 }'
+            fi
+            echo
+            echo "## Установка"
+            echo
+            echo '1. Скачайте архив `runtime.zip` и файл лаунчера `.jar` из раздела **Assets** этого релиза.'
+            echo '2. Распакуйте `runtime.zip` в каталог установки лаунчера, сохранив структуру папок.'
+            echo '3. Поместите JAR-файл в тот же каталог и запускайте лаунчер согласно используемому дистрибутиву.'
+          } > release-notes.md
+          cat release-notes.md
 
       - name: Create GitHub release
         env:
@@ -85,4 +114,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "LauncherRuntime $RELEASE_TAG" \
-            --generate-notes
+            --notes-file release-notes.md
