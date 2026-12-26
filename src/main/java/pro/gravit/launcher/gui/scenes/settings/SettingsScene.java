@@ -28,7 +28,6 @@ public class SettingsScene extends BaseSettingsScene implements SceneSupportUser
     private JavaSelector javaSelector;
     private UserBlock userBlock;
     private boolean ignoreRamSliderChanges;
-    private Long cachedMaxMemoryMbs;
 
     public SettingsScene(JavaFXApplication application) {
         super("scenes/settings/settings.fxml", application);
@@ -146,11 +145,8 @@ public class SettingsScene extends BaseSettingsScene implements SceneSupportUser
     }
 
     private long getCachedMaxMemoryMbs() {
-        if (cachedMaxMemoryMbs == null) {
-            cachedMaxMemoryMbs = profileSettings.getMaxMemoryBytes(
-                    LauncherBackendAPI.ClientProfileSettings.MemoryClass.TOTAL) >> 20;
-        }
-        return cachedMaxMemoryMbs;
+        return profileSettings.getMaxMemoryBytes(
+                LauncherBackendAPI.ClientProfileSettings.MemoryClass.TOTAL) >> 20;
     }
 
     @Override
