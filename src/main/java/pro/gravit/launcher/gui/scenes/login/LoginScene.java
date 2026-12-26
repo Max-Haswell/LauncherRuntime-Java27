@@ -23,6 +23,7 @@ import pro.gravit.launcher.runtime.backend.BackendSettings;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -126,8 +127,12 @@ public class LoginScene extends FxScene {
         processing(application.backendCallbackService.initDataCallback,
                    application.getTranslation("runtime.overlay.processing.text.launcher"),
                    (initData) -> contextHelper.runInFxThread(() -> {
-                       this.auth = initData.methods();
-                       List<AuthMethod> visibleMethods = auth.stream().filter(AuthMethod::isVisible).toList();
+                       this.auth = initData.methods() == null ? List.of() : initData.methods();
+                       authList.getItems().clear();
+                       List<AuthMethod> visibleMethods = auth.stream()
+                               .filter(Objects::nonNull)
+                               .filter(AuthMethod::isVisible)
+                               .toList();
                        authList.setVisible(visibleMethods.size() > 1);
                        authList.setManaged(visibleMethods.size() > 1);
                        for (AuthMethod method : visibleMethods) {
