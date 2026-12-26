@@ -98,6 +98,7 @@ jobs:
                   "Fix UI fallbacks, FXML lookup, and client deletion safety") description="Исправлено отображение названий языков;Улучшена диагностика отсутствующих FXML-ресурсов;Усилена защита при удалении папки клиента" ;;
                   "Preserve multibyte characters in process logs") description="Исправлено декодирование многобайтовых символов в потоковых логах;Вывод stdout и stderr декодируется раздельно" ;;
                   "Fix executor bulk-wait timeout and interruption handling") description="Исправлено переполнение таймаута при запуске invokeAny без ограничения времени;Прерывание invokeAll теперь передаётся вызывающему коду, незавершённые задачи отменяются" ;;
+                  "Prevent debug log listener leaks on navigation") description="При выходе из окна диагностики освобождаются обработчик загрузки WebView и таймер пакетного вывода" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

@@ -2,6 +2,8 @@ package pro.gravit.launcher.gui.scenes.debug;
 
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
+import javafx.concurrent.Worker;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.web.WebView;
@@ -40,6 +42,7 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     private final StreamDecoder stdoutDecoder = new StreamDecoder();
     private final StreamDecoder stderrDecoder = new StreamDecoder();
     private final PauseTransition flushTimer = new PauseTransition(Duration.millis(100));
+    private final ChangeListener<Worker.State> loadStateListener;
     private volatile boolean pageReady;
     private Runnable terminateProcessCallback;
     private final boolean exitWhenStarted;
@@ -101,12 +104,13 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
         this.output = output;
         this.exitWhenStarted = exitWhenStarted;
         flushTimer.setOnFinished(event -> flushPending());
-        output.getEngine().getLoadWorker().stateProperty().addListener((observable, oldState, newState) -> {
-            if (newState == javafx.concurrent.Worker.State.SUCCEEDED) {
+        loadStateListener = (observable, oldState, newState) -> {
+            if (newState == Worker.State.SUCCEEDED) {
                 pageReady = true;
                 flushPending();
             }
-        });
+        };
+        output.getEngine().getLoadWorker().stateProperty().addListener(loadStateListener);
         output.getEngine().loadContent(PAGE, "text/html");
     }
 
@@ -252,7 +256,12 @@ public class ProcessLogOutput extends LauncherBackendAPI.RunCallback {
     }
 
     public void detach() {
-        isAttached.set(false);
+        if (!isAttached.getAndSet(false)) return;
+        pageReady = false;
+        runOnFx(() -> {
+            flushTimer.stop();
+            output.getEngine().getLoadWorker().stateProperty().removeListener(loadStateListener);
+        });
     }
 
     @Override
