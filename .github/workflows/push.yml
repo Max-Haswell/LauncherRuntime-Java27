@@ -111,6 +111,7 @@ jobs:
                   "Handle device authorization data failures") description="Ошибки запуска и пустой результат запроса данных device flow корректно завершают авторизацию;Отложенный результат не меняет уже отменённый вход" ;;
                   "Recalculate memory limit for selected profile") description="Максимальная память для ползунка настроек вычисляется заново для текущего профиля;Переключение профилей больше не использует случайно сохранённый лимит предыдущего профиля" ;;
                   "Keep language selector aligned after switch failure") description="После попытки смены языка список выбора синхронизируется с реально активной локалью;При сбое переключения интерфейс не показывает язык, который фактически не применён" ;;
+                  "Reject invalid server player counts") description="Ответ ping проверяется на отрицательное число игроков и превышение онлайна над лимитом;Некорректные данные сервера отображаются как недоступность вместо невозможного количества игроков" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

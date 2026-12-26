@@ -80,7 +80,7 @@ public class ServerButtonState {
             pingText.set(application.getTranslation("runtime.server.ping.unknown", "Ping —"));
             return;
         }
-        if (report.maxPlayers < 0) {
+        if (report.maxPlayers < 0 || report.playersOnline < 0 || report.playersOnline > report.maxPlayers) {
             playersOnline.set(0);
             maxPlayers.set(0);
             pingAvailable.set(false);
