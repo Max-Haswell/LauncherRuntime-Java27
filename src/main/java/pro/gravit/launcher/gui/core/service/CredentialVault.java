@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /** Stores credentials encrypted with Windows DPAPI for the current user. */
@@ -49,6 +51,13 @@ public final class CredentialVault {
     private static String runPowerShell(String script, String input) throws IOException {
         Process process = new ProcessBuilder("powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script)
                 .redirectErrorStream(true).start();
+        CompletableFuture<byte[]> outputFuture = CompletableFuture.supplyAsync(() -> {
+            try {
+                return process.getInputStream().readAllBytes();
+            } catch (IOException e) {
+                throw new java.util.concurrent.CompletionException(e);
+            }
+        });
         try (var stdin = process.getOutputStream()) {
             stdin.write(input.getBytes(StandardCharsets.UTF_8));
         }
@@ -57,14 +66,18 @@ public final class CredentialVault {
                 process.destroyForcibly();
                 throw new IOException("Windows credential encryption timed out");
             }
-            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+            String output = new String(outputFuture.get(1, TimeUnit.SECONDS), StandardCharsets.UTF_8).trim();
             if (process.exitValue() != 0 || output.isEmpty()) {
                 throw new IOException("Windows credential encryption failed: " + output);
             }
             return output;
         } catch (InterruptedException e) {
+            process.destroyForcibly();
             Thread.currentThread().interrupt();
             throw new IOException("Interrupted while accessing Windows credential storage", e);
+        } catch (ExecutionException | java.util.concurrent.TimeoutException e) {
+            process.destroyForcibly();
+            throw new IOException("Could not read Windows credential encryption output", e);
         }
     }
 

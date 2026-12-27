@@ -116,6 +116,7 @@ jobs:
                   "Create timeout timelines on JavaFX thread") description="Таймеры задержки создаются и запускаются в JavaFX-потоке;Вызов от фонового потока больше не приводит к нарушению правил потоков JavaFX" ;;
                   "Make dialog closing idempotent") description="Обработчики закрытия диалога выполняются не более одного раза;Ручное закрытие уведомления и срабатывание таймера больше не закрывают одну сцену повторно" ;;
                   "Lower screenshots folder button slightly") description="Кнопка папки скриншотов опущена на 5 пикселей;Зазоры между пользовательским блоком, кнопкой и карточкой профиля выглядят равномернее" ;;
+                  "Drain credential process output while waiting") description="Вывод PowerShell для хранилища учётных данных читается параллельно работе процесса;Заполненный системный буфер больше не способен заблокировать ожидание завершения до тайм-аута" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;
