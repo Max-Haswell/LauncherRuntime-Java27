@@ -6,6 +6,7 @@ import pro.gravit.launcher.gui.core.JavaFXApplication;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 public class ProfileService {
     private volatile List<ProfileFeatureAPI.ClientProfile> profiles = List.of();
@@ -21,8 +22,13 @@ public class ProfileService {
     }
 
     public void setProfiles(List<ProfileFeatureAPI.ClientProfile> profiles) {
-        this.profiles = profiles == null ? List.of()
-                : Collections.unmodifiableList(new ArrayList<>(profiles));
+        if (profiles == null || profiles.isEmpty()) {
+            this.profiles = List.of();
+            return;
+        }
+        ArrayList<ProfileFeatureAPI.ClientProfile> snapshot = new ArrayList<>(profiles);
+        snapshot.removeIf(Objects::isNull);
+        this.profiles = Collections.unmodifiableList(snapshot);
     }
 
     public ProfileFeatureAPI.ClientProfile getCurrentProfile() {
