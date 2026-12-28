@@ -28,7 +28,12 @@ public abstract class FxOverlay extends FxComponent {
         if(!Platform.isFxApplicationThread()) {
             throw new RuntimeException("hide() called from non FX application thread");
         }
-        int remaining = useCounter.updateAndGet(current -> Math.max(0, current - 1));
+        int previousUses = useCounter.getAndUpdate(current -> Math.max(0, current - 1));
+        if (previousUses == 0) {
+            if (onFinished != null) onFinished.handle(null);
+            return;
+        }
+        int remaining = previousUses - 1;
         if (remaining != 0) {
             if (onFinished != null) onFinished.handle(null);
             return;
