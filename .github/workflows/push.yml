@@ -133,6 +133,7 @@ jobs:
                   "Ignore late ping reports for deleted profiles") description="Результаты ping перепроверяют актуальный список профилей перед публикацией;Поздний ответ завершившейся проверки не создаёт заново состояние уже удалённого сервера" ;;
                   "Avoid logging OAuth redirect secrets") description="OAuth redirect URI и URL аутентификации больше не попадают в журналы;Коды авторизации и параметры state не раскрываются через диагностические логи" ;;
                   "Redact usernames and signed skin URLs from logs") description="Из журналов убраны логин при авторизации и полные URL загрузки скинов;Личные данные и возможные query-токены не раскрываются в диагностических файлах" ;;
+                  "Redact usernames from avatar loading logs") description="Имя пользователя и подробности сетевого исключения больше не записываются при сбое загрузки аватара;Диагностический лог не раскрывает имя аккаунта или URL сервиса" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

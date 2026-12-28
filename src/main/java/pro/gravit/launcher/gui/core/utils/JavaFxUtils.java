@@ -56,7 +56,7 @@ public class JavaFxUtils {
         CompletableFuture.supplyAsync(() -> application.skinManager.getScaledSkinHead(username, width, height),
                 application.workers).whenComplete((head, error) -> {
             if (error != null) {
-                logger.debug("Could not load avatar for {}", username, error);
+                logger.debug("Could not load avatar ({}).", error.getClass().getSimpleName());
                 return;
             }
             Platform.runLater(() -> {

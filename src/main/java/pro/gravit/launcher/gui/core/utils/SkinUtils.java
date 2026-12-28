@@ -106,7 +106,7 @@ public class SkinUtils {
             }
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
-            logger.debug("Could not download skin", e);
+            logger.debug("Could not download skin ({})", e.getClass().getSimpleName());
             return null;
         }
     }
