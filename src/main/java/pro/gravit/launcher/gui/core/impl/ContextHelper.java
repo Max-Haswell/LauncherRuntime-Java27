@@ -23,14 +23,18 @@ public class ContextHelper {
                 result.completeExceptionally(throwable);
             }
         } else {
-            Platform.runLater(() -> {
-                if (result.isCancelled()) return;
-                try {
-                    result.complete(callback.call());
-                } catch (Throwable throwable) {
-                    result.completeExceptionally(throwable);
-                }
-            });
+            try {
+                Platform.runLater(() -> {
+                    if (result.isCancelled()) return;
+                    try {
+                        result.complete(callback.call());
+                    } catch (Throwable throwable) {
+                        result.completeExceptionally(throwable);
+                    }
+                });
+            } catch (Throwable throwable) {
+                result.completeExceptionally(throwable);
+            }
         }
         return result;
     }
@@ -92,15 +96,19 @@ public class ContextHelper {
                 result.completeExceptionally(throwable);
             }
         } else {
-            Platform.runLater(() -> {
-                if (result.isCancelled()) return;
-                try {
-                    callback.call();
-                    result.complete(null);
-                } catch (Throwable throwable) {
-                    result.completeExceptionally(throwable);
-                }
-            });
+            try {
+                Platform.runLater(() -> {
+                    if (result.isCancelled()) return;
+                    try {
+                        callback.call();
+                        result.complete(null);
+                    } catch (Throwable throwable) {
+                        result.completeExceptionally(throwable);
+                    }
+                });
+            } catch (Throwable throwable) {
+                result.completeExceptionally(throwable);
+            }
         }
         return result;
     }
