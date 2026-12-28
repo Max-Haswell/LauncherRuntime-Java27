@@ -11,19 +11,16 @@ import pro.gravit.launcher.core.backend.extensions.TextureUploadExtension;
 import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.scenes.interfaces.SceneSupportUserBlock;
-import pro.gravit.utils.helper.IOHelper;
 import pro.gravit.utils.helper.SecurityHelper;
 
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class UploadAssetOverlay extends CenterOverlay {
-    private static final HttpClient client = HttpClient.newBuilder()
-                                                       .build();
+    private static final int MAX_TEXTURE_UPLOAD_BYTES = 10 * 1024 * 1024;
     private Button uploadSkin;
     private Button uploadCape;
     private CheckBox useSlim;
@@ -67,7 +64,13 @@ public class UploadAssetOverlay extends CenterOverlay {
             return;
         }
         try {
-            byte[] skinBytes = IOHelper.read(file.toPath());
+            byte[] skinBytes;
+            try (var input = java.nio.file.Files.newInputStream(file.toPath())) {
+                skinBytes = input.readNBytes(MAX_TEXTURE_UPLOAD_BYTES + 1);
+            }
+            if (skinBytes.length > MAX_TEXTURE_UPLOAD_BYTES) {
+                throw new IOException("Image file exceeds the 10 MiB upload limit");
+            }
             TextureUploadExtension textureUploadExtension = LauncherBackendAPIHolder.getApi().getExtension(
                     TextureUploadExtension.class);
             textureUploadExtension.uploadTexture(name, skinBytes, options == null ? null : new TextureUploadFeatureAPI.UploadSettings(options.modelSlim())).thenAccept((texture) -> {
