@@ -276,7 +276,7 @@ public class AuthFlow {
         if (authAvailability == null || login == null || login.isBlank() || password == null) return;
         accessor.setState(AuthButton.AuthButtonState.UNACTIVE);
         CompletableFuture<SuccessAuth> result = new CompletableFuture<>();
-        login(login, new AuthPlainPassword(password), password, authAvailability, result);
+        login(login, new AuthPlainPassword(password), password, result);
         result.thenAccept(success -> {
             if (onSuccessAuth != null) onSuccessAuth.accept(success);
         });
