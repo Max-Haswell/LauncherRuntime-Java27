@@ -239,6 +239,11 @@ public abstract class FxStage {
     }
 
     public void disable() {
+        if (stackPane.getChildren().isEmpty() || scenePosition.get() < 0
+                || scenePosition.get() >= stackPane.getChildren().size()) {
+            logger.debug("Ignore scene disable without a mounted scene at position {}", scenePosition.get());
+            return;
+        }
         var value = disableCounter.incrementAndGet();
         logger.debug("Disable scene: stack_num: {} | blur: {} | counter: {}", stackPane.getChildren().size(), disablePane == null ? "null" : "not null", value);
         if (value != 1) return;
