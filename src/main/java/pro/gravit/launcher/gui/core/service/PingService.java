@@ -39,8 +39,14 @@ public class PingService {
         getPingReportProperty(name).set(new PingServerReport(name, -1, -1, -1));
     }
 
+    public void remove(UUID profileId) {
+        ObjectProperty<PingServerReport> report = reports.remove(profileId);
+        if (report != null) report.set(null);
+    }
+
     public void clear() {
         reports.values().forEach(report -> report.set(null));
+        reports.clear();
     }
 
     public static class PingServerReport {

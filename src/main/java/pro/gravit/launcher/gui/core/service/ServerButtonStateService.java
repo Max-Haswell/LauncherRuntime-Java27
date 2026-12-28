@@ -48,6 +48,7 @@ public class ServerButtonStateService {
     public void clear() {
         states.values().forEach(ServerButtonState::dispose);
         states.clear();
+        pingService.clear();
         fxmlPathCache.clear();
         imageCache.clear();
     }
@@ -56,6 +57,7 @@ public class ServerButtonStateService {
         states.forEach((profileId, state) -> {
             if (!activeProfileIds.contains(profileId) && states.remove(profileId, state)) {
                 state.dispose();
+                pingService.remove(profileId);
             }
         });
         fxmlPathCache.keySet().removeIf(profileId -> !activeProfileIds.contains(profileId));
