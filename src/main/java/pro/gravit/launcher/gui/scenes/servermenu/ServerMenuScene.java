@@ -130,18 +130,30 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
                     pingInFlight.remove(profileId);
                     if (error != null || result == null) {
                         logger.debug("Ping request failed for profile {}", profileId, error);
-                        contextHelper.runInFxThread(() -> application.pingService.markUnavailable(profileId));
+                        contextHelper.runInFxThread(() -> {
+                            if (isProfileActive(profileId)) application.pingService.markUnavailable(profileId);
+                        });
                         return;
                     }
                     long latencyMillis = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt);
-                    contextHelper.runInFxThread(() -> application.pingService.addReport(profileId, result, latencyMillis));
+                    contextHelper.runInFxThread(() -> {
+                        if (isProfileActive(profileId)) application.pingService.addReport(profileId, result, latencyMillis);
+                    });
                 });
             } catch (Throwable error) {
                 pingInFlight.remove(profileId);
                 logger.debug("Could not request ping for profile {}", profileId, error);
-                contextHelper.runInFxThread(() -> application.pingService.markUnavailable(profileId));
+                contextHelper.runInFxThread(() -> {
+                    if (isProfileActive(profileId)) application.pingService.markUnavailable(profileId);
+                });
             }
         }
+    }
+
+    private boolean isProfileActive(UUID profileId) {
+        List<ProfileFeatureAPI.ClientProfile> profiles = application.profileService.getProfiles();
+        return profiles != null && profiles.stream().anyMatch(profile -> profile != null
+                && profileId.equals(profile.getUUID()));
     }
 
     @Override
