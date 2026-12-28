@@ -31,7 +31,12 @@ public final class CredentialVault {
         if (!hasCredentials()) return null;
         String encoded = Files.readString(FILE, StandardCharsets.US_ASCII).trim();
         String clear = runPowerShell(UNPROTECT, encoded);
-        String[] values = new String(Base64.getDecoder().decode(clear), StandardCharsets.UTF_8).split("\\n", 2);
+        final String[] values;
+        try {
+            values = new String(Base64.getDecoder().decode(clear), StandardCharsets.UTF_8).split("\\n", 2);
+        } catch (IllegalArgumentException malformedData) {
+            throw new IOException("Saved credentials contain invalid encoded data", malformedData);
+        }
         if (values.length != 2 || values[0].isBlank()) return null;
         return new Credentials(values[0], values[1]);
     }
