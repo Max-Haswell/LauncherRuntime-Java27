@@ -122,6 +122,7 @@ jobs:
                   "Handle Java entries without paths") description="Селектор Java корректно показывает элементы без пути и пишет диагностический placeholder;Некорректная запись доступной Java больше не вызывает NullPointerException в ячейке списка" ;;
                   "Guard scene disabling before mount") description="Блокировка сцены сначала проверяет наличие смонтированного узла;Ранний вызов диалога до показа сцены больше не вызывает IndexOutOfBoundsException" ;;
                   "Ignore repeated overlay hides") description="Повторное скрытие уже неактивного overlay завершает callback без запуска второй анимации;Повторные отмена и закрытие не запускают конкурирующие fade-переходы" ;;
+                  "Run processing callbacks on JavaFX thread") description="Обработчики результата и ошибки запроса выполняются в JavaFX-потоке;Пользовательские callback-и больше не меняют UI из сетевого или рабочего потока" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

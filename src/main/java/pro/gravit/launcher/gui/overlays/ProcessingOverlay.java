@@ -61,16 +61,26 @@ public class ProcessingOverlay extends FxOverlay {
         try {
             ContextHelper.runInFxThreadStatic(() -> show(stage, (e) -> {
                 description.setText(message);
-                request.thenAccept((result) -> {
-                    logger.trace("RequestFuture complete normally");
-                    onSuccess.accept(result);
-                    ContextHelper.runInFxThreadStatic(() -> hide(0, null));
-                }).exceptionally((error) -> {
-                    if (onException != null) onException.accept(error);
-                    else ContextHelper.runInFxThreadStatic(() -> errorHandle(error.getCause()));
-                    ContextHelper.runInFxThreadStatic(() -> hide(1500, onError));
-                    return null;
-                });
+                request.whenComplete((result, error) -> ContextHelper.runInFxThreadStatic(() -> {
+                    if (error == null) {
+                        try {
+                            logger.trace("RequestFuture complete normally");
+                            onSuccess.accept(result);
+                            hide(0, null);
+                        } catch (Throwable callbackError) {
+                            errorHandle(callbackError);
+                            hide(1500, onError);
+                        }
+                    } else {
+                        try {
+                            if (onException != null) onException.accept(error);
+                            else errorHandle(error);
+                        } catch (Throwable callbackError) {
+                            errorHandle(callbackError);
+                        }
+                        hide(1500, onError);
+                    }
+                }));
             }));
         } catch (Exception e) {
             ContextHelper.runInFxThreadStatic(() -> errorHandle(e));
