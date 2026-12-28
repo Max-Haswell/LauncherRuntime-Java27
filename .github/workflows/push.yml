@@ -135,6 +135,7 @@ jobs:
                   "Redact usernames and signed skin URLs from logs") description="Из журналов убраны логин при авторизации и полные URL загрузки скинов;Личные данные и возможные query-токены не раскрываются в диагностических файлах" ;;
                   "Redact usernames from avatar loading logs") description="Имя пользователя и подробности сетевого исключения больше не записываются при сбое загрузки аватара;Диагностический лог не раскрывает имя аккаунта или URL сервиса" ;;
                   "Handle null Java inventory responses") description="Null-элементы списка Java пропускаются, а отсутствующий список превращается в понятную IOException;Повреждённый ответ backend не вызывает падение селектора или запуска клиента" ;;
+                  "Restrict embedded browser to web URLs") description="Встроенный браузер открывает только корректные HTTP/HTTPS-адреса;Схемы file и javascript не позволяют загрузить локальные файлы или выполнить введённый код" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

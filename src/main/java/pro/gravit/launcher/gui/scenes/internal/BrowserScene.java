@@ -8,6 +8,8 @@ import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.core.impl.FxScene;
 
+import java.net.URI;
+
 public class BrowserScene extends FxScene {
     private TextField address;
     private Button browseButton;
@@ -29,7 +31,21 @@ public class BrowserScene extends FxScene {
         stackPane.getChildren().add(webView);
         browseButton = LookupHelper.lookup(layout, "#browse");
         address = LookupHelper.lookup(layout, "#address");
-        browseButton.setOnAction((e) -> webView.getEngine().load(address.getText()));
+        browseButton.setOnAction((e) -> loadAddress());
+    }
+
+    private void loadAddress() {
+        try {
+            URI uri = URI.create(address.getText().trim());
+            String scheme = uri.getScheme();
+            if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))
+                    || uri.getHost() == null) {
+                throw new IllegalArgumentException("Only valid HTTP and HTTPS URLs can be opened");
+            }
+            webView.getEngine().load(uri.toASCIIString());
+        } catch (IllegalArgumentException error) {
+            errorHandle(new IllegalArgumentException("Only a valid HTTP or HTTPS URL is allowed"));
+        }
     }
 
     @Override
