@@ -131,6 +131,7 @@ jobs:
                   "Complete futures when JavaFX rejects dispatch") description="Ошибки постановки callback-а после остановки JavaFX завершают future исключением;Ожидающие операции больше не остаются незавершёнными при закрытии приложения" ;;
                   "Release ping properties for removed profiles") description="Ping-свойства удалённых профилей снимаются при очистке и prune;Долгоживущий сервис больше не накапливает свойства для серверов, которые уже удалены" ;;
                   "Ignore late ping reports for deleted profiles") description="Результаты ping перепроверяют актуальный список профилей перед публикацией;Поздний ответ завершившейся проверки не создаёт заново состояние уже удалённого сервера" ;;
+                  "Avoid logging OAuth redirect secrets") description="OAuth redirect URI и URL аутентификации больше не попадают в журналы;Коды авторизации и параметры state не раскрываются через диагностические логи" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

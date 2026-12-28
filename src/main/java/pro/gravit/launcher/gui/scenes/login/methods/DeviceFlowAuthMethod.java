@@ -143,7 +143,7 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
         }
 
         public void follow(String url, String deviceCode, String userCode, Consumer<String> redirectCallback) {
-            logger.info("Open external browser with URL {}", url);
+            logger.debug("Opening external browser for device-flow authentication");
             codeLabel.setText("Code: " + userCode + " — " + url);
             codeLabel.setOnMouseClicked(event -> {
                 if (event.getClickCount() >= 2) {

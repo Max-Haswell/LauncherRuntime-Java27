@@ -66,7 +66,7 @@ public class WebAuthMethod extends AbstractAuthMethod<AuthWebDetails> {
     public CompletableFuture<AuthFlow.LoginAndPasswordResult> auth(AuthWebDetails details) {
         overlay.future = new CompletableFuture<>();
         overlay.follow(details.url(), details.redirectUrl(), (r) -> {
-            logger.info("Redirect uri: {}", r);
+            logger.debug("OAuth redirect received");
             overlay.future.complete(new AuthFlow.LoginAndPasswordResult(null, new AuthOAuthPassword(r)));
         });
         return overlay.future;
@@ -132,7 +132,7 @@ public class WebAuthMethod extends AbstractAuthMethod<AuthWebDetails> {
         }
 
         public void follow(String url, String redirectUrl, Consumer<String> redirectCallback) {
-            logger.info("Open external browser with URL {}", url);
+            logger.debug("Opening external browser for OAuth authentication");
             // detect device flow marker in redirectUrl
             if (redirectUrl != null && redirectUrl.startsWith("device:")) {
                 String[] parts = redirectUrl.split(":", 3);
