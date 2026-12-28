@@ -154,7 +154,7 @@ public class AuthFlow {
             return;
         }
         CompletableFuture<LoginAndPasswordResult> authFuture = tryLogin(resentLogin, resentPassword, rawPassword);
-        authFuture.thenAccept(e -> login(e.login, e.password, e.rawPassword(), authAvailability, result)).exceptionally((error) -> {
+        authFuture.thenAccept(e -> login(e.login, e.password, e.rawPassword(), result)).exceptionally((error) -> {
             Throwable cause = error;
             while (cause.getCause() != null && cause.getCause() != cause) {
                 cause = cause.getCause();
@@ -178,10 +178,10 @@ public class AuthFlow {
 
 
     private void login(String login, AuthMethodPassword password, String rawPassword,
-            AuthMethod authId, CompletableFuture<SuccessAuth> result) {
+            CompletableFuture<SuccessAuth> result) {
         isLoginStarted = true;
         var application = accessor.getApplication();
-        logger.info("Auth with {} password ***** authId {}", login, authId);
+        logger.debug("Starting authentication using the selected method");
         accessor.processing(LauncherBackendAPIHolder.getApi().authorize(login, password), application.getTranslation("runtime.overlay.processing.text.auth"),
                             (event) -> result.complete(new SuccessAuth(event, login, password, rawPassword)), (error) -> {
                     if (error == null) {

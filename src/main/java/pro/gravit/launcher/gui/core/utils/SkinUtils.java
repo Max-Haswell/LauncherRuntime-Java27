@@ -74,19 +74,19 @@ public class SkinUtils {
                                                   .build(), HttpResponse.BodyHandlers.ofInputStream());
             try (InputStream input = response.body()) {
                 if (response.statusCode() >= 300 || response.statusCode() < 200) {
-                    logger.warn("Skin download failed for {} (HTTP {})", url, response.statusCode());
+                    logger.warn("Skin download failed (HTTP {})", response.statusCode());
                     return null;
                 }
                 byte[] data = input.readNBytes(MAX_SKIN_DOWNLOAD_BYTES + 1);
                 if (data.length > MAX_SKIN_DOWNLOAD_BYTES) {
-                    logger.warn("Skin response from {} exceeds the {} byte limit", url, MAX_SKIN_DOWNLOAD_BYTES);
+                    logger.warn("Skin response exceeds the {} byte limit", MAX_SKIN_DOWNLOAD_BYTES);
                     return null;
                 }
                 try (ImageInputStream imageInput = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
                     if (imageInput == null) return null;
                     var readers = ImageIO.getImageReaders(imageInput);
                     if (!readers.hasNext()) {
-                        logger.warn("Skin response from {} was not a supported image", url);
+                        logger.warn("Skin response was not a supported image");
                         return null;
                     }
                     ImageReader reader = readers.next();
@@ -95,7 +95,7 @@ public class SkinUtils {
                         int width = reader.getWidth(0);
                         int height = reader.getHeight(0);
                         if (width <= 0 || height <= 0 || (long) width * height > MAX_SKIN_PIXELS) {
-                            logger.warn("Skin response from {} has unsafe dimensions {}x{}", url, width, height);
+                            logger.warn("Skin response has unsafe dimensions {}x{}", width, height);
                             return null;
                         }
                         return reader.read(0);
@@ -106,7 +106,7 @@ public class SkinUtils {
             }
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
-            logger.debug("Could not download skin {}", url, e);
+            logger.debug("Could not download skin", e);
             return null;
         }
     }
@@ -218,14 +218,14 @@ public class SkinUtils {
                     if (image == null) return null;
                     if (image.getWidth() < 64 || image.getWidth() % 64 != 0
                             || (image.getHeight() != image.getWidth() && image.getHeight() != image.getWidth() / 2)) {
-                        logger.warn("Unsupported skin dimensions {}x{} for {}", image.getWidth(), image.getHeight(), url);
+                        logger.warn("Unsupported skin dimensions {}x{}", image.getWidth(), image.getHeight());
                         result = Optional.empty();
                     } else {
                         try {
                             result = Optional.of(sumBufferedImage(
                                     getHeadFromSkinImage(image), getHeadLayerFromSkinImage(image)));
                         } catch (RasterFormatException error) {
-                            logger.warn("Could not extract skin head from {}", url, error);
+                            logger.warn("Could not extract skin head", error);
                             result = Optional.empty();
                         }
                     }
