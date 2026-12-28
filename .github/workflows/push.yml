@@ -126,6 +126,7 @@ jobs:
                   "Handle malformed saved credential data") description="Некорректные данные DPAPI-хранилища оборачиваются в IOException;Повреждённая запись сохранённого входа не прерывает запуск приложения" ;;
                   "Publish profile state safely across threads") description="Списки профилей и текущий профиль публикуются через volatile-ссылки;UI и backend callback-и получают актуальное состояние без гонки видимости" ;;
                   "Ignore null entries in backend profiles") description="При создании снимка профилей удаляются null-элементы из ответа backend;Сортировка и построение меню сервера не падают из-за пустой записи профиля" ;;
+                  "Do not downgrade encrypted password authentication") description="При ошибке AES-шифрования с настроенным ключом выбрасывается явная ошибка;Пароль больше не отправляется незашифрованным из-за сбоя шифрования" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

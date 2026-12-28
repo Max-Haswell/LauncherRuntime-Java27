@@ -27,7 +27,8 @@ public class AuthService {
         if (config.passwordEncryptKey != null) {
             try {
                 return new AuthAESPassword(encryptAESPassword(plainPassword));
-            } catch (Exception ignored) {
+            } catch (Exception error) {
+                throw new IllegalStateException("Could not encrypt password with the configured key", error);
             }
         }
         return new AuthPlainPassword(plainPassword);
