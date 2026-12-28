@@ -237,7 +237,13 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             });
         }
         return LauncherBackendAPIHolder.getApi().getAvailableJava().thenCompose(available -> {
+            if (available == null) {
+                return CompletableFuture.failedFuture(new IOException(application.getTranslation(
+                        "runtime.scenes.serverinfo.java.listUnavailable",
+                        "Не удалось получить список установленных версий Java.")));
+            }
             LauncherBackendAPI.Java replacement = available.stream()
+                    .filter(java -> java != null)
                     .filter(profileSettings::isCompatible)
                     .filter(java -> java.getMajorVersion() == 27 && java.getPath() != null)
                     .filter(java -> isUsableJavaPath(java.getPath()))

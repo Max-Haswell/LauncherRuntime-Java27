@@ -75,7 +75,7 @@ public class JavaSelector {
             List<LauncherBackendAPI.Java> javas) {
         List<LauncherBackendAPI.Java> compatibleJavas = new ArrayList<>();
         for (LauncherBackendAPI.Java version : javas) {
-            if (!profileSettings.isCompatible(version)) {
+            if (version == null || !profileSettings.isCompatible(version)) {
                 continue;
             }
             compatibleJavas.add(version);
