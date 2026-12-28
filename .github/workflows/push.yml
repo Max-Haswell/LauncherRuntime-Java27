@@ -119,6 +119,7 @@ jobs:
                   "Drain credential process output while waiting") description="Вывод PowerShell для хранилища учётных данных читается параллельно работе процесса;Заполненный системный буфер больше не способен заблокировать ожидание завершения до тайм-аута" ;;
                   "Snapshot authenticated user during permission checks") description="Пользователь авторизации считывается один раз при проверке разрешения;Параллельный выход из аккаунта не приводит к повторному чтению null и NullPointerException" ;;
                   "Bound uploaded texture file size") description="Перед загрузкой изображения читается не более 10 МиБ плюс байт для проверки превышения лимита;Большой выбранный файл не может без ограничения занять память лаунчера" ;;
+                  "Handle Java entries without paths") description="Селектор Java корректно показывает элементы без пути и пишет диагностический placeholder;Некорректная запись доступной Java больше не вызывает NullPointerException в ячейке списка" ;;
                   "Bound downloaded skin image size and dimensions") description="Ограничен размер загружаемых изображений скинов и добавлена проверка их размеров" ;;
                   "Guard against missing authentication method data") description="Добавлена защита от отсутствующих данных способов авторизации" ;;
                   "Handle unavailable authentication methods safely") description="Исправлена обработка недоступных способов авторизации" ;;

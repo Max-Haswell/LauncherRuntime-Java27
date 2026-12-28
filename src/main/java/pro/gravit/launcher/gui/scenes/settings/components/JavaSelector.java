@@ -114,7 +114,8 @@ public class JavaSelector {
             return;
         }
         profileSettings.setSelectedJava(version);
-        logger.info("Select Java {}", version.getPath().toAbsolutePath());
+        logger.info("Select Java {}", version.getPath() == null ? "<unknown path>"
+                : version.getPath().toAbsolutePath());
         updateTooltip(version);
     }
 
@@ -185,9 +186,13 @@ public class JavaSelector {
                 setTooltip(null);
             } else {
                 setText(converter.toString(item));
-                Tooltip tooltip = new Tooltip(item.getPath().toString());
-                tooltip.setAnchorLocation(Tooltip.AnchorLocation.WINDOW_BOTTOM_LEFT);
-                setTooltip(tooltip);
+                if (item.getPath() == null) {
+                    setTooltip(null);
+                } else {
+                    Tooltip tooltip = new Tooltip(item.getPath().toString());
+                    tooltip.setAnchorLocation(Tooltip.AnchorLocation.WINDOW_BOTTOM_LEFT);
+                    setTooltip(tooltip);
+                }
             }
         }
     }
