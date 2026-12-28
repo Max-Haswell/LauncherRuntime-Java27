@@ -8,8 +8,8 @@ import java.util.Collections;
 import java.util.List;
 
 public class ProfileService {
-    private List<ProfileFeatureAPI.ClientProfile> profiles = List.of();
-    private ProfileFeatureAPI.ClientProfile currentProfile;
+    private volatile List<ProfileFeatureAPI.ClientProfile> profiles = List.of();
+    private volatile ProfileFeatureAPI.ClientProfile currentProfile;
     private final JavaFXApplication application;
 
     public ProfileService(JavaFXApplication application) {
