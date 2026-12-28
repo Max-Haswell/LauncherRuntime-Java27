@@ -24,6 +24,7 @@ public class ContextHelper {
             }
         } else {
             Platform.runLater(() -> {
+                if (result.isCancelled()) return;
                 try {
                     result.complete(callback.call());
                 } catch (Throwable throwable) {
@@ -37,8 +38,10 @@ public class ContextHelper {
     public static<T> CompletableFuture<T> runAfterTimeoutStatic(Duration duration, GuiExceptionCallback<T> callback) {
         CompletableFuture<T> result = new CompletableFuture<>();
         Runnable schedule = () -> {
+            if (result.isCancelled()) return;
             try {
                 Timeline timeline = new Timeline(new KeyFrame(duration, event -> {
+                    if (result.isCancelled()) return;
                     try {
                         result.complete(callback.call());
                     } catch (Throwable throwable) {
@@ -90,6 +93,7 @@ public class ContextHelper {
             }
         } else {
             Platform.runLater(() -> {
+                if (result.isCancelled()) return;
                 try {
                     callback.call();
                     result.complete(null);
