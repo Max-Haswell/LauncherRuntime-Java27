@@ -63,10 +63,11 @@ public class AuthService {
     }
 
     public boolean checkPermission(String name) {
-        if (user.get() == null || user.get().getPermissions() == null) {
+        SelfUser currentUser = user.get();
+        if (currentUser == null || currentUser.getPermissions() == null) {
             return false;
         }
-        return user.get().getPermissions().hasPerm(name);
+        return currentUser.getPermissions().hasPerm(name);
     }
 
     public boolean checkDebugPermission(String name) {
