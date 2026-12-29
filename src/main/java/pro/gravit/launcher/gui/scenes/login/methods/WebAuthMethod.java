@@ -9,9 +9,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.web.WebView;
 import javafx.scene.control.Label;
 
-import java.awt.Desktop;
-import java.net.URI;
-
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import pro.gravit.launcher.core.api.method.details.AuthWebDetails;
@@ -169,12 +166,8 @@ public class WebAuthMethod extends AbstractAuthMethod<AuthWebDetails> {
             } else {
                 codeLabel.setOnMouseClicked(evt -> application.openURL(url));
             }
-            // try to open immediately
-            try {
-                if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(new URI(url));
-            } catch (Exception ex) {
-                accessor.errorHandle(ex);
-            }
+            // Open only web URLs; server-provided auth URLs must not launch local files or arbitrary schemes.
+            application.openURL(url);
             // when user clicks submit, prefer pasted URL; if empty and device marker present, use marker
             submitBtn.setOnAction((e) -> {
                 String marker = (String) codeLabel.getUserData();

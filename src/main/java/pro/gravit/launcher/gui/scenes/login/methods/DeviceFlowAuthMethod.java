@@ -16,8 +16,6 @@ import pro.gravit.launcher.gui.helper.LookupHelper;
 import pro.gravit.launcher.gui.scenes.login.AuthFlow;
 import pro.gravit.launcher.gui.scenes.login.LoginScene;
 
-import java.awt.*;
-import java.net.URI;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -159,12 +157,8 @@ public class DeviceFlowAuthMethod extends AbstractAuthMethod<AuthDeviceFlowDetai
                     accessor.errorHandle(error);
                 }
             });
-            // try to open immediately
-            try {
-                if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(new URI(url));
-            } catch (Exception ex) {
-                accessor.errorHandle(ex);
-            }
+            // Open only web URLs; server-provided auth URLs must not launch local files or arbitrary schemes.
+            application.openURL(url);
             // when user clicks submit, prefer pasted URL; if empty and device marker present, use marker
             submitBtn.setOnAction((e) -> {
                 if (redirectCallback != null) redirectCallback.accept(deviceCode);
