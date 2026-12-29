@@ -137,13 +137,31 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             throw new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirUnavailable",
                     "Не удалось определить папку клиента выбранного сервера."));
         }
-        Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
-        Path clientDir = updatesRoot.resolve(localProfile.getDir()).normalize();
-        if (!clientDir.startsWith(updatesRoot) || clientDir.equals(updatesRoot)) {
+        return resolveUpdatesDirectory(localProfile.getDir());
+    }
+
+    private Path resolveUpdatesDirectory(String relativePath) throws IOException {
+        if (relativePath == null || relativePath.isBlank() || DirBridge.dirUpdates == null) {
             throw new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirInvalid",
                     "Путь к папке клиента выходит за пределы каталога игры."));
         }
-        return clientDir;
+        Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize();
+        Path resolved = updatesRoot.resolve(relativePath).normalize();
+        if (!resolved.startsWith(updatesRoot) || resolved.equals(updatesRoot)) {
+            throw new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirInvalid",
+                    "Путь к папке клиента выходит за пределы каталога игры."));
+        }
+        Files.createDirectories(updatesRoot);
+        Path realUpdatesRoot = updatesRoot.toRealPath();
+        Path existing = resolved;
+        while (existing != null && !Files.exists(existing, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            existing = existing.getParent();
+        }
+        if (existing == null || !existing.toRealPath().startsWith(realUpdatesRoot)) {
+            throw new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirInvalid",
+                    "Путь к папке клиента выходит за пределы каталога игры."));
+        }
+        return resolved;
     }
 
     private void openScreenshotsFolder() {
@@ -341,6 +359,18 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
 
     private void runClient() {
         var profile = application.profileService.getCurrentProfile();
+        if (!(profile instanceof ClientProfile localProfile)) {
+            errorHandle(new IOException(application.getTranslation("runtime.scenes.serverinfo.clientDirUnavailable",
+                    "Не удалось определить папку клиента выбранного сервера.")));
+            return;
+        }
+        try {
+            resolveUpdatesDirectory(localProfile.getDir());
+            resolveUpdatesDirectory(localProfile.getAssetDir());
+        } catch (IOException invalidProfilePath) {
+            errorHandle(invalidProfilePath);
+            return;
+        }
         contextHelper.runInFxThread(() -> {
             switchScene(application.gui.updateScene);
             var api = LauncherBackendAPIHolder.getApi();
