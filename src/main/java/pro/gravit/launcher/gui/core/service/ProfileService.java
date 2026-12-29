@@ -24,7 +24,7 @@ public class ProfileService {
     public void setProfiles(List<ProfileFeatureAPI.ClientProfile> profiles) {
         ArrayList<ProfileFeatureAPI.ClientProfile> snapshot = profiles == null
                 ? new ArrayList<>() : new ArrayList<>(profiles);
-        snapshot.removeIf(Objects::isNull);
+        snapshot.removeIf(profile -> profile == null || profile.getUUID() == null);
         this.profiles = Collections.unmodifiableList(snapshot);
 
         ProfileFeatureAPI.ClientProfile selected = currentProfile;

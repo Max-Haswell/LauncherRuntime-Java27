@@ -294,6 +294,7 @@ public class LoginScene extends FxScene {
                                    .filter(Objects::nonNull)
                                    .filter(pro.gravit.launcher.base.profiles.ClientProfile.class::isInstance)
                                    .map(pro.gravit.launcher.base.profiles.ClientProfile.class::cast)
+                                   .filter(profile -> profile.getUUID() != null)
                                    .toList();
                            application.setMainScene(application.gui.serverMenuScene);
                        });
