@@ -42,14 +42,26 @@ public class JavaSelector {
         comboBox.getItems().clear();
         comboBox.setDisable(true);
         int currentRequestVersion = requestVersion.incrementAndGet();
-        LauncherBackendAPIHolder.getApi().getAvailableJava()
-                .whenComplete((result, throwable) -> Platform.runLater(() -> {
+        final java.util.concurrent.CompletableFuture<List<LauncherBackendAPI.Java>> javaRequest;
+        try {
+            javaRequest = LauncherBackendAPIHolder.getApi().getAvailableJava();
+        } catch (RuntimeException error) {
+            logger.error("JavaSelector load failed requestVersion={}", currentRequestVersion, error);
+            comboBox.setDisable(false);
+            return;
+        }
+        if (javaRequest == null) {
+            logger.error("JavaSelector load returned no future requestVersion={}", currentRequestVersion);
+            comboBox.setDisable(false);
+            return;
+        }
+        javaRequest.whenComplete((result, throwable) -> Platform.runLater(() -> {
                     if (currentRequestVersion != requestVersion.get()) {
                         return;
                     }
                     if (throwable != null || result == null) {
                         logger.error("JavaSelector load failed profile={} requestVersion={}",
-                                profile.getUUID(), currentRequestVersion, throwable);
+                                profile == null ? "unknown" : profile.getUUID(), currentRequestVersion, throwable);
                         comboBox.setDisable(false);
                         return;
                     }
