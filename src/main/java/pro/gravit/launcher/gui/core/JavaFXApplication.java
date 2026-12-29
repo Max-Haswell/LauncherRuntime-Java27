@@ -63,6 +63,7 @@ public class JavaFXApplication extends Application {
             LoggerFactory.getLogger(JavaFXApplication.class);
 
     private static final AtomicReference<JavaFXApplication> INSTANCE = new AtomicReference<>();
+    private static final int MAX_LOCAL_UI_SETTINGS_BYTES = 64 * 1024;
     public final LauncherConfig config = Launcher.getConfig();
     public final ExecutorService workers = Executors.newWorkStealingPool(4);
     public RuntimeSettings runtimeSettings;
@@ -305,8 +306,18 @@ public class JavaFXApplication extends Application {
         Path file = DirBridge.dir.resolve("launcher-ui.properties");
         if (!Files.isRegularFile(file)) return;
         Properties local = new Properties();
-        try (InputStream input = Files.newInputStream(file)) {
-            local.load(input);
+        try {
+            byte[] settingsBytes;
+            try (InputStream input = Files.newInputStream(file)) {
+                settingsBytes = input.readNBytes(MAX_LOCAL_UI_SETTINGS_BYTES + 1);
+            }
+            if (settingsBytes.length > MAX_LOCAL_UI_SETTINGS_BYTES) {
+                logger.warn("Ignoring oversized launcher UI preferences file {}", file);
+                return;
+            }
+            try (InputStream input = new java.io.ByteArrayInputStream(settingsBytes)) {
+                local.load(input);
+            }
             String updatesPath = local.getProperty("updatesDirPath");
             if (updatesPath != null && !updatesPath.isBlank()) {
                 try {
