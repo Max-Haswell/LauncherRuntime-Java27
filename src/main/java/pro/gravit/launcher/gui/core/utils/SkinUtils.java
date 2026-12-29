@@ -63,7 +63,13 @@ public class SkinUtils {
     }
 
     public static BufferedImage downloadSkin(URI url) {
-        if(url == null) {
+        if (url == null) {
+            return null;
+        }
+        String scheme = url.getScheme();
+        if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))
+                || url.getHost() == null || url.getUserInfo() != null) {
+            logger.warn("Skin URL must be an absolute HTTP or HTTPS URL without user info");
             return null;
         }
         try {
@@ -104,7 +110,7 @@ public class SkinUtils {
                     }
                 }
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException | InterruptedException | IllegalArgumentException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             logger.debug("Could not download skin ({})", e.getClass().getSimpleName());
             return null;
