@@ -110,11 +110,13 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
     }
 
     private void refreshServerPings() {
-        List<ProfileFeatureAPI.ClientProfile> profiles = application.profileService.getProfiles() == null
-                ? List.of() : new ArrayList<>(application.profileService.getProfiles());
+        List<ProfileFeatureAPI.ClientProfile> currentProfiles = application.profileService.getProfiles();
+        List<ProfileFeatureAPI.ClientProfile> profiles = currentProfiles == null
+                ? List.of() : new ArrayList<>(currentProfiles);
         for (ProfileFeatureAPI.ClientProfile profile : profiles) {
+            if (profile == null) continue;
             UUID profileId = profile.getUUID();
-            if (!pingInFlight.add(profileId)) continue;
+            if (profileId == null || !pingInFlight.add(profileId)) continue;
             long startedAt = System.nanoTime();
             try {
                 // The backend's profile-ping API caches a completed future by profile UUID.
@@ -140,7 +142,7 @@ public class ServerMenuScene extends FxScene implements SceneSupportUserBlock {
                         if (isProfileActive(profileId)) application.pingService.addReport(profileId, result, latencyMillis);
                     });
                 });
-            } catch (Throwable error) {
+            } catch (RuntimeException error) {
                 pingInFlight.remove(profileId);
                 logger.debug("Could not request ping for profile {}", profileId, error);
                 contextHelper.runInFxThread(() -> {
