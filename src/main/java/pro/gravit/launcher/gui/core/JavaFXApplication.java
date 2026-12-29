@@ -501,8 +501,12 @@ public class JavaFXApplication extends Application {
         try {
             java.net.URI uri = java.net.URI.create(url);
             String scheme = uri.getScheme();
-            if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
-                throw new IllegalArgumentException("Only http/https URLs are allowed");
+            if (!uri.isAbsolute()
+                    || scheme == null
+                    || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))
+                    || uri.getHost() == null
+                    || uri.getUserInfo() != null) {
+                throw new IllegalArgumentException("Only absolute HTTP/HTTPS URLs with a host are allowed");
             }
             getHostServices().showDocument(uri.toASCIIString());
             return true;
