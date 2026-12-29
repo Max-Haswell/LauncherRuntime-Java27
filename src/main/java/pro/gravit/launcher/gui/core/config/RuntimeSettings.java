@@ -50,7 +50,12 @@ public class RuntimeSettings extends UserSettings {
 
     public void apply() {
         if (updatesDirPath != null && !updatesDirPath.isBlank()) {
-            updatesDir = Paths.get(updatesDirPath).toAbsolutePath().normalize();
+            try {
+                updatesDir = Paths.get(updatesDirPath).toAbsolutePath().normalize();
+            } catch (java.nio.file.InvalidPathException invalidPath) {
+                updatesDirPath = null;
+                updatesDir = DirBridge.defaultUpdatesDir;
+            }
         }
     }
 
