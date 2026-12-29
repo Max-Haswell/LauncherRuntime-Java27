@@ -13,6 +13,7 @@ import java.util.concurrent.CompletionException;
 
 public class UpdateScene extends FxScene {
 
+    private static final int MAX_UPDATE_LOG_LENGTH = 32 * 1024;
     private static final Logger logger =
             LoggerFactory.getLogger(UpdateScene.class);
 
@@ -70,8 +71,17 @@ public class UpdateScene extends FxScene {
     }
 
     public void addLog(String string) {
+        if (string == null) return;
         logger.info("Update event {}", string);
-        logOutput.appendText(string.concat("\n"));
+        String addition = string + "\n";
+        if (addition.length() > MAX_UPDATE_LOG_LENGTH) {
+            addition = addition.substring(addition.length() - MAX_UPDATE_LOG_LENGTH);
+        }
+        int overflow = logOutput.getLength() + addition.length() - MAX_UPDATE_LOG_LENGTH;
+        if (overflow > 0) {
+            logOutput.deleteText(0, Math.min(logOutput.getLength(), overflow));
+        }
+        logOutput.appendText(addition);
     }
 
     @Override
