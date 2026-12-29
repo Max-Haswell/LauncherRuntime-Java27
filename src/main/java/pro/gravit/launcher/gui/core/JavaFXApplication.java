@@ -218,7 +218,15 @@ public class JavaFXApplication extends Application {
         Path languageFile = DirBridge.dir.resolve("language.txt");
         try {
             if (!Files.isRegularFile(languageFile)) return;
-            String code = Files.readString(languageFile, StandardCharsets.UTF_8)
+            byte[] languageBytes;
+            try (InputStream input = Files.newInputStream(languageFile)) {
+                languageBytes = input.readNBytes(65);
+            }
+            if (languageBytes.length > 64) {
+                logger.warn("Ignoring oversized language override in {}", languageFile);
+                return;
+            }
+            String code = new String(languageBytes, StandardCharsets.UTF_8)
                     .replace("\uFEFF", "").trim();
             for (RuntimeSettings.LAUNCHER_LOCALE locale : RuntimeSettings.LAUNCHER_LOCALE.values()) {
                 if (locale.name.equalsIgnoreCase(code)) {
