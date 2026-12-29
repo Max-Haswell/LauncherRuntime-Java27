@@ -151,7 +151,8 @@ public class StdJavaRuntimeProvider implements RuntimeProvider {
         command.add(target.toString());
         if (applicationArgs != null) java.util.Collections.addAll(command, applicationArgs);
 
-        Path restartLog = Path.of(System.getProperty("user.home", "."), "LauncherRuntime-restart.log");
+        Path restartLog = Path.of(System.getProperty("user.home", ".")).toAbsolutePath().normalize()
+                .resolve("LauncherRuntime-restart.log");
         try {
             Files.createDirectories(restartLog.getParent());
             Process child = new ProcessBuilder(command)
@@ -166,6 +167,9 @@ public class StdJavaRuntimeProvider implements RuntimeProvider {
                     + "). See " + restartLog;
             logger.error(message);
             JOptionPane.showMessageDialog(null, message, "Launcher restart failed", JOptionPane.ERROR_MESSAGE);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            logger.warn("Interrupted while waiting for the restarted launcher", interrupted);
         } catch (Exception e) {
             logger.error("Failed to start the updated launcher", e);
             JOptionPane.showMessageDialog(null,
