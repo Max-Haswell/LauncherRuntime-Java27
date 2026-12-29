@@ -101,18 +101,8 @@ public class GlobalSettingsScene extends BaseSettingsScene {
         LookupHelper.<ButtonBase>lookupIfPossible(layout, "#deleteDir").ifPresent(a -> a.setOnAction(
                 (e) -> application.messageManager.showApplyDialog(
                         application.getTranslation("runtime.scenes.settings.deletedir.header"),
-                        application.getTranslation("runtime.scenes.settings.deletedir.description"), () -> {
-                            logger.debug("Delete dir: {}", DirBridge.dirUpdates);
-                            try {
-                                IOHelper.deleteDir(DirBridge.dirUpdates, false);
-                            } catch (IOException ex) {
-                                logger.error("", ex);
-                                application.messageManager.createNotification(
-                                        application.getTranslation("runtime.scenes.settings.deletedir.fail.header"),
-                                        application.getTranslation(
-                                                "runtime.scenes.settings.deletedir.fail.description"));
-                            }
-                        }, () -> {}, true)));
+                        application.getTranslation("runtime.scenes.settings.deletedir.description"),
+                        this::deleteUpdatesDirectory, () -> {}, true)));
         LookupHelper.<ButtonBase>lookupIfPossible(layout, "#back").ifPresent(a -> a.setOnAction((e) -> {
             try {
                 switchToBackScene();
@@ -121,6 +111,25 @@ public class GlobalSettingsScene extends BaseSettingsScene {
             }
         }));
         reset();
+    }
+
+    private void deleteUpdatesDirectory() {
+        Path target = DirBridge.dirUpdates;
+        logger.debug("Delete dir: {}", target);
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
+            try {
+                IOHelper.deleteDir(target, false);
+            } catch (IOException error) {
+                throw new java.util.concurrent.CompletionException(error);
+            }
+        }, application.workers).whenComplete((ignored, error) -> contextHelper.runInFxThread(() -> {
+            if (error != null) {
+                logger.error("Could not delete updates directory {}", target, error);
+                application.messageManager.createNotification(
+                        application.getTranslation("runtime.scenes.settings.deletedir.fail.header"),
+                        application.getTranslation("runtime.scenes.settings.deletedir.fail.description"));
+            }
+        }));
     }
 
     @Override
