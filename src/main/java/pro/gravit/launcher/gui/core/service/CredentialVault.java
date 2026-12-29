@@ -92,10 +92,10 @@ public final class CredentialVault {
                 throw new java.util.concurrent.CompletionException(e);
             }
         });
-        try (var stdin = process.getOutputStream()) {
-            stdin.write(input.getBytes(StandardCharsets.UTF_8));
-        }
         try {
+            try (var stdin = process.getOutputStream()) {
+                stdin.write(input.getBytes(StandardCharsets.UTF_8));
+            }
             if (!process.waitFor(15, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
                 throw new IOException("Windows credential encryption timed out");
@@ -112,6 +112,15 @@ public final class CredentialVault {
         } catch (ExecutionException | java.util.concurrent.TimeoutException e) {
             process.destroyForcibly();
             throw new IOException("Could not read Windows credential encryption output", e);
+        } finally {
+            if (process.isAlive()) {
+                process.destroyForcibly();
+                try {
+                    process.waitFor(1, TimeUnit.SECONDS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
         }
     }
 
