@@ -10,14 +10,15 @@ class PositionHelperTest {
         LookupHelper.Point2D point = PositionHelper.calculate(
                 PositionHelper.PositionInfo.BOTTOM_LEFT, 100, 40, 0, 30, 800, 600);
 
-        assertEquals(100, point.x, 0.0001);
+        assertEquals(0, point.x, 0.0001);
         assertEquals(530, point.y, 0.0001);
     }
 
     @Test
     void calculatesEveryCornerInsideItsBounds() {
-        assertPoint(100, 70, PositionHelper.PositionInfo.TOP_LEFT);
-        assertPoint(700, 70, PositionHelper.PositionInfo.TOP_RIGHT);
+        assertPoint(0, 30, PositionHelper.PositionInfo.TOP_LEFT);
+        assertPoint(700, 30, PositionHelper.PositionInfo.TOP_RIGHT);
+        assertPoint(0, 530, PositionHelper.PositionInfo.BOTTOM_LEFT);
         assertPoint(700, 530, PositionHelper.PositionInfo.BOTTOM_RIGHT);
     }
 

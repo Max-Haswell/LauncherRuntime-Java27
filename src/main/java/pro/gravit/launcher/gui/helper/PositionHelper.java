@@ -25,24 +25,14 @@ public class PositionHelper {
 
     public static LookupHelper.Point2D calculate(PositionInfo info, double width, double height, double offsetX,
             double offsetY, double maxX, double maxY) {
-        double x = info.startX;
-        double y = info.startY;
-        x = Math.min(x, maxX);
-        y = Math.min(y, maxY);
-        if (info.offsetXPlus) {
-            x += width;
-            x += offsetX;
-        } else {
-            x -= width;
-            x -= offsetX;
-        }
-        if (info.offsetYPlus) {
-            y += height;
-            y += offsetY;
-        } else {
-            y -= height;
-            y -= offsetY;
-        }
+        double boundedMaxX = Math.max(0, maxX);
+        double boundedMaxY = Math.max(0, maxY);
+        double boundedWidth = Math.max(0, Math.min(width, boundedMaxX));
+        double boundedHeight = Math.max(0, Math.min(height, boundedMaxY));
+        double x = info.offsetXPlus ? offsetX : boundedMaxX - boundedWidth - offsetX;
+        double y = info.offsetYPlus ? offsetY : boundedMaxY - boundedHeight - offsetY;
+        x = Math.max(0, Math.min(x, boundedMaxX - boundedWidth));
+        y = Math.max(0, Math.min(y, boundedMaxY - boundedHeight));
         return new LookupHelper.Point2D(x, y);
     }
 }
