@@ -290,6 +290,11 @@ public class LoginScene extends FxScene {
                                loginScene.authFlow.isLoginStarted = false;
                            }
                            application.profileService.setProfiles(profiles);
+                           application.runtimeSettings.profiles = profiles == null ? List.of() : profiles.stream()
+                                   .filter(Objects::nonNull)
+                                   .filter(pro.gravit.launcher.base.profiles.ClientProfile.class::isInstance)
+                                   .map(pro.gravit.launcher.base.profiles.ClientProfile.class::cast)
+                                   .toList();
                            application.setMainScene(application.gui.serverMenuScene);
                        });
                    }, null);
