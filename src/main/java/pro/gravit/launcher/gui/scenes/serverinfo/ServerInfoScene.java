@@ -33,6 +33,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
 
     private static final Logger logger =
             LoggerFactory.getLogger(ServerInfoScene.class);
+    private static final int MAX_NEWS_BYTES = 256 * 1024;
 
     private ServerButton serverButton;
     private UserBlock userBlock;
@@ -100,10 +101,10 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
         Path newsFile = DirBridge.dir.resolve("server-news").resolve(profileId + ".txt");
         String resourceName = "runtime/server-news/" + profileId + ".txt";
         try {
-            if (Files.exists(newsFile)) return presentNews(Files.readString(newsFile, java.nio.charset.StandardCharsets.UTF_8));
+            if (Files.exists(newsFile)) return presentNews(readNews(Files.newInputStream(newsFile)));
             try (var stream = getClass().getClassLoader().getResourceAsStream(resourceName)) {
                 if (stream != null) {
-                    String initial = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    String initial = readNews(stream);
                     Files.createDirectories(newsFile.getParent());
                     Files.writeString(newsFile, initial, java.nio.charset.StandardCharsets.UTF_8);
                     return presentNews(initial);
@@ -111,7 +112,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             }
             try (var stream = getClass().getClassLoader().getResourceAsStream("runtime/server-news.txt")) {
                 if (stream != null) {
-                    String initial = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    String initial = readNews(stream);
                     Files.createDirectories(newsFile.getParent());
                     Files.writeString(newsFile, initial, java.nio.charset.StandardCharsets.UTF_8);
                     return presentNews(initial);
@@ -121,6 +122,16 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
             logger.warn("Unable to read news for profile {} from {}", profileId, newsFile, error);
         }
         return presentNews("");
+    }
+
+    private String readNews(java.io.InputStream stream) throws IOException {
+        try (stream) {
+            byte[] bytes = stream.readNBytes(MAX_NEWS_BYTES + 1);
+            if (bytes.length > MAX_NEWS_BYTES) {
+                throw new IOException("Server news exceeds the maximum size of " + MAX_NEWS_BYTES + " bytes");
+            }
+            return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        }
     }
 
     private String presentNews(String news) {
