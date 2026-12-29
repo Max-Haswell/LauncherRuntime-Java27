@@ -22,13 +22,18 @@ public class ProfileService {
     }
 
     public void setProfiles(List<ProfileFeatureAPI.ClientProfile> profiles) {
-        if (profiles == null || profiles.isEmpty()) {
-            this.profiles = List.of();
-            return;
-        }
-        ArrayList<ProfileFeatureAPI.ClientProfile> snapshot = new ArrayList<>(profiles);
+        ArrayList<ProfileFeatureAPI.ClientProfile> snapshot = profiles == null
+                ? new ArrayList<>() : new ArrayList<>(profiles);
         snapshot.removeIf(Objects::isNull);
         this.profiles = Collections.unmodifiableList(snapshot);
+
+        ProfileFeatureAPI.ClientProfile selected = currentProfile;
+        if (selected != null) {
+            currentProfile = snapshot.stream()
+                    .filter(profile -> Objects.equals(profile.getUUID(), selected.getUUID()))
+                    .findFirst()
+                    .orElse(null);
+        }
     }
 
     public ProfileFeatureAPI.ClientProfile getCurrentProfile() {
