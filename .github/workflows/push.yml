@@ -47,7 +47,13 @@ jobs:
           set -o pipefail
           for attempt in 1 2 3; do
             echo "Build attempt ${attempt}/3"
-            if ./gradlew --no-daemon clean build 2>&1 | tee build.log; then
+            if [[ "$attempt" -eq 1 ]]; then
+              build_args=(--no-daemon clean build)
+            else
+              # Force Gradle to refresh cached missing-SNAPSHOT metadata on retries.
+              build_args=(--no-daemon --refresh-dependencies clean build)
+            fi
+            if ./gradlew "${build_args[@]}" 2>&1 | tee build.log; then
               exit 0
             fi
             if [[ "$attempt" -lt 3 ]]; then
