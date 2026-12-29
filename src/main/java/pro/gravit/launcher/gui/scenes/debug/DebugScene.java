@@ -34,6 +34,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class DebugScene extends FxScene {
     private static final String PASTE_ENDPOINT = "https://paste.rs/";
+    private static final int MAX_PASTE_RESPONSE_BYTES = 16 * 1024;
     private static final DateTimeFormatter DIAGNOSTIC_TIME = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
     private volatile ProcessLogOutput processLogOutput;
     private WebView output;
@@ -181,7 +182,11 @@ public class DebugScene extends FxScene {
             }
             int status = connection.getResponseCode();
             var stream = status >= 200 && status < 300 ? connection.getInputStream() : connection.getErrorStream();
-            String response = stream == null ? "" : new String(stream.readAllBytes(), StandardCharsets.UTF_8).trim();
+            byte[] responseBytes = stream == null ? new byte[0] : stream.readNBytes(MAX_PASTE_RESPONSE_BYTES + 1);
+            if (responseBytes.length > MAX_PASTE_RESPONSE_BYTES) {
+                throw new IOException("paste.rs response exceeds the size limit");
+            }
+            String response = new String(responseBytes, StandardCharsets.UTF_8).trim();
             if (status < 200 || status >= 300) {
                 throw new IOException("paste.rs returned HTTP " + status + (response.isBlank() ? "" : ": " + response));
             }
