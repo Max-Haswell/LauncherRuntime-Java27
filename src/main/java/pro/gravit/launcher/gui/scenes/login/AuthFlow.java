@@ -186,7 +186,10 @@ public class AuthFlow {
                             (event) -> result.complete(new SuccessAuth(event, login, password, rawPassword)), (error) -> {
                     if (error == null) {
                         isLoginStarted = false;
-                        accessor.errorHandle(new IllegalStateException("Authentication failed without an error code"));
+                        IllegalStateException failure = new IllegalStateException(
+                                "Authentication failed without an error code");
+                        result.completeExceptionally(failure);
+                        accessor.errorHandle(failure);
                         return;
                     }
                     if (error.equals(AuthRequestEvent.OAUTH_TOKEN_INVALID)) {
@@ -228,7 +231,9 @@ public class AuthFlow {
                         isLoginStarted = false;
                         authFlow.clear();
                         authFlow.add(0);
-                        accessor.errorHandle(new RequestException(error));
+                        RequestException failure = new RequestException(error);
+                        result.completeExceptionally(failure);
+                        accessor.errorHandle(failure);
                     }
                 });
     }
