@@ -81,8 +81,16 @@ public class SettingsScene extends BaseSettingsScene implements SceneSupportUser
     public void reset() {
         ProfileFeatureAPI.ClientProfile profile = application.profileService.getCurrentProfile();
         if (profile == null) {
+            profileSettings = null;
+            super.reset();
+            ramSlider.setDisable(true);
+            ramLabel.setText("");
+            LookupHelper.<Pane>lookupIfPossible(layout, "#serverButton")
+                    .ifPresent(container -> container.getChildren().clear());
+            userBlock.reset();
             return;
         }
+        ramSlider.setDisable(false);
         applySceneState(profile, true);
     }
 
