@@ -78,7 +78,7 @@ public class VisualDownloader extends LauncherBackendAPI.DownloadCallback {
         double progress = total <= 0 ? 0.0 : Math.min(1.0, (double) newValue / total);
         long lastTime = lastUpdateTime.get();
         long currentTime = System.currentTimeMillis();
-        if (currentTime - lastTime >= 130) {
+        if (currentTime - lastTime >= 130 || (total > 0 && newValue >= total)) {
             double bytesSpeed = (double) (newValue - lastDownloaded.get()) / (double) (currentTime - lastTime) * 1000.0;
             String speedFormat = "%.1f".formatted(bytesSpeed * 8 / (1000.0 * 1000.0));
             long bytesLeft = Math.max(0, total - newValue);
@@ -94,8 +94,6 @@ public class VisualDownloader extends LauncherBackendAPI.DownloadCallback {
             });
             lastUpdateTime.set(currentTime);
             lastDownloaded.set(newValue);
-        } else {
-            ContextHelper.runInFxThreadStatic(() -> progressBar.progressProperty().set(progress));
         }
     }
 
