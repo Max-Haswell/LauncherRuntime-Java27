@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Base64;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -62,8 +63,19 @@ public final class CredentialVault {
         }
         String payload = Base64.getEncoder().encodeToString(credentialData);
         String encrypted = runPowerShell(PROTECT, payload);
-        Files.createDirectories(FILE.getParent());
-        Files.writeString(FILE, encrypted, StandardCharsets.US_ASCII);
+        Path parent = FILE.getParent();
+        Files.createDirectories(parent);
+        Path staged = Files.createTempFile(parent, "saved-login-", ".tmp");
+        try {
+            Files.writeString(staged, encrypted, StandardCharsets.US_ASCII);
+            try {
+                Files.move(staged, FILE, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                Files.move(staged, FILE, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(staged);
+        }
     }
 
     public static void clear() throws IOException {
