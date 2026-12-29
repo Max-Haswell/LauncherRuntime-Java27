@@ -377,13 +377,29 @@ public class JavaFXApplication extends Application {
         local.setProperty("windowHeight", Double.toString(savedWindowHeight));
         local.setProperty("theme", runtimeSettings.theme == null || runtimeSettings.theme.name == null
                 ? "common" : runtimeSettings.theme.name);
+        Path staged = null;
         try {
             Files.createDirectories(file.getParent());
-            try (var output = Files.newOutputStream(file)) {
+            staged = Files.createTempFile(file.getParent(), "launcher-ui-", ".tmp");
+            try (var output = Files.newOutputStream(staged)) {
                 local.store(output, "Launcher UI preferences");
+            }
+            try {
+                Files.move(staged, file, java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                Files.move(staged, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException | SecurityException error) {
             logger.warn("Could not save launcher UI preferences to {}", file, error);
+        } finally {
+            if (staged != null) {
+                try {
+                    Files.deleteIfExists(staged);
+                } catch (IOException | SecurityException cleanupError) {
+                    logger.warn("Could not remove staged launcher UI preferences file {}", staged, cleanupError);
+                }
+            }
         }
     }
 
