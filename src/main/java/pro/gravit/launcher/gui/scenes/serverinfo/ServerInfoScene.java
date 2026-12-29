@@ -327,6 +327,11 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                         || !Files.isDirectory(source)) {
                     throw new IOException("Invalid Java directory under updates: " + source);
                 }
+                Path realUpdatesRoot = updatesRoot.toRealPath();
+                Path realSource = source.toRealPath();
+                if (!realSource.startsWith(realUpdatesRoot) || realSource.equals(realUpdatesRoot)) {
+                    throw new IOException("Java directory resolves outside the updates directory: " + source);
+                }
                 Path aliasRoot = DirBridge.dir.toAbsolutePath().normalize().resolve("local-java");
                 if (aliasRoot.startsWith(updatesRoot)) {
                     Path parent = updatesRoot.getParent();
@@ -343,6 +348,9 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                     Files.createDirectories(alias);
                     try (var paths = Files.walk(source)) {
                         for (Path path : paths.toList()) {
+                            if (Files.isSymbolicLink(path)) {
+                                throw new IOException("Refusing to copy a symbolic link from Java runtime: " + path);
+                            }
                             Path target = alias.resolve(source.relativize(path).toString());
                             if (Files.isDirectory(path)) {
                                 Files.createDirectories(target);
