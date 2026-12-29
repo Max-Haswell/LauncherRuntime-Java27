@@ -83,7 +83,7 @@ public class OfflineService {
         try {
             Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize().toRealPath();
             Path candidate = updatesRoot.resolve(relativePath).normalize();
-            if (!candidate.startsWith(updatesRoot) || !Files.exists(candidate)) return false;
+            if (!candidate.startsWith(updatesRoot) || !Files.isDirectory(candidate)) return false;
             return candidate.toRealPath().startsWith(updatesRoot);
         } catch (IOException | SecurityException invalidPath) {
             return false;
