@@ -277,6 +277,7 @@ public class ServerInfoScene extends FxScene implements SceneSupportUserBlock {
                     .filter(java -> java.getMajorVersion() == 27 && java.getPath() != null)
                     .filter(java -> isUsableJavaPath(java.getPath()))
                     .findFirst().orElseGet(() -> available.stream()
+                            .filter(java -> java != null)
                             .filter(profileSettings::isCompatible)
                             .filter(java -> isUsableJavaPath(java.getPath()))
                             .findFirst().orElse(null));
