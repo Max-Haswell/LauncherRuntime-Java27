@@ -4,9 +4,11 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.ButtonType;
-import javafx.scene.web.WebView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.web.WebView;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.AnchorPane;
@@ -50,6 +52,21 @@ public class DebugScene extends FxScene {
         output = new WebView();
         output.setId("output");
         output.setStyle("-fx-background-color: #142231;");
+        output.setContextMenuEnabled(false);
+        output.setOnContextMenuRequested(event -> {
+            Object selected = output.getEngine().executeScript("window.getSelection().toString()");
+            if (!(selected instanceof String text) || text.isBlank()) return;
+            MenuItem copy = new MenuItem(application.getTranslation(
+                    "runtime.scenes.debug.context.copy", "Copy"));
+            copy.setOnAction(action -> {
+                ClipboardContent content = new ClipboardContent();
+                content.putString(text);
+                Clipboard.getSystemClipboard().setContent(content);
+            });
+            ContextMenu contextMenu = new ContextMenu(copy);
+            contextMenu.show(output, event.getScreenX(), event.getScreenY());
+            event.consume();
+        });
 
         // Rebuild this scene with explicit top and bottom anchors. Keep the toolbar at
         // the top and reserve the remaining area for the scrollable output.
