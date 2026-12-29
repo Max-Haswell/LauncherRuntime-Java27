@@ -14,8 +14,10 @@ import pro.gravit.launcher.gui.core.JavaFXApplication;
 import pro.gravit.launcher.runtime.client.DirBridge;
 import pro.gravit.utils.helper.SecurityHelper;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -32,10 +34,11 @@ public class OfflineService {
         if (application.guiModuleConfig.disableOfflineMode) {
             return false;
         }
-        if (application.runtimeSettings.profiles != null) {
-            return true;
-        }
-        return false;
+        List<ClientProfile> profiles = application.runtimeSettings.profiles;
+        return profiles != null && profiles.stream()
+                .filter(java.util.Objects::nonNull)
+                .anyMatch(profile -> isInstalledPath(profile.getDir())
+                        && isInstalledPath(profile.getAssetDir()));
     }
 
     public boolean isOfflineMode() {
@@ -64,14 +67,26 @@ public class OfflineService {
         service.registerRequestProcessor(
                 ProfilesRequest.class, (r) -> {
                     JavaFXApplication application = JavaFXApplication.getInstance();
-                    List<ClientProfile> profileList =
-                            application.runtimeSettings.profiles.stream()
-                                                                .filter(profile -> Files.exists(
-                                                                        DirBridge.dirUpdates.resolve(profile.getDir()))
-                                                                        && Files.exists(DirBridge.dirUpdates.resolve(
-                                                                        profile.getAssetDir())))
-                                                                .collect(Collectors.toList());
+                    List<ClientProfile> profileList = application.runtimeSettings.profiles == null
+                            ? List.of()
+                            : application.runtimeSettings.profiles.stream()
+                                    .filter(java.util.Objects::nonNull)
+                                    .filter(profile -> isInstalledPath(profile.getDir())
+                                            && isInstalledPath(profile.getAssetDir()))
+                                    .collect(Collectors.toList());
                     return new ProfilesRequestEvent(profileList);
                 });
+    }
+
+    private static boolean isInstalledPath(String relativePath) {
+        if (relativePath == null || relativePath.isBlank() || DirBridge.dirUpdates == null) return false;
+        try {
+            Path updatesRoot = DirBridge.dirUpdates.toAbsolutePath().normalize().toRealPath();
+            Path candidate = updatesRoot.resolve(relativePath).normalize();
+            if (!candidate.startsWith(updatesRoot) || !Files.exists(candidate)) return false;
+            return candidate.toRealPath().startsWith(updatesRoot);
+        } catch (IOException | SecurityException invalidPath) {
+            return false;
+        }
     }
 }
