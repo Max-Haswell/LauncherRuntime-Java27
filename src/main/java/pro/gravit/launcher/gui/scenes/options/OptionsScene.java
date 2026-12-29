@@ -33,6 +33,9 @@ public class OptionsScene extends FxScene implements SceneSupportUserBlock {
         serverButtonContainer.getChildren().clear();
         ProfileFeatureAPI.ClientProfile profile = application.profileService.getCurrentProfile();
         if (profile == null) {
+            profileSettings = null;
+            optionsTab.clear();
+            userBlock.reset();
             return;
         }
         reloadProfileSettings(profile);

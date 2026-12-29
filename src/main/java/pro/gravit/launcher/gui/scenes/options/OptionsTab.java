@@ -146,5 +146,6 @@ public class OptionsTab {
     public void clear() {
         tabPane.getTabs().clear();
         tabs.clear();
+        watchers.clear();
     }
 }
